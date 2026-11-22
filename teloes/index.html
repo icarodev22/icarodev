@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="pt-BR" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grupo Telões & Cia</title>
+<meta name="description" content="Grupo Telões & Cia — produção de eventos, painéis de LED, estrutura, cenografia e iluminação.">
+<meta name="theme-color" content="#060d1d">
+<link rel="icon" href="assets/img/logo/tc-assinatura-branca.png">
+<link rel="preload" href="assets/fonts/Archivo-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="assets/producoes/multiverso-verisure-2025/fotos/mul-569810158-1440.jpg"
+      imagesrcset="assets/producoes/multiverso-verisure-2025/fotos/mul-569810158-960.jpg 960w, assets/producoes/multiverso-verisure-2025/fotos/mul-569810158-1440.jpg 1440w" imagesizes="100vw">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>
+  /* Executa antes da pintura: define modo de movimento e se a abertura roda. */
+  (function (d) {
+    var h = d.documentElement, s = null;
+    h.className = h.className.replace('no-js', 'js');
+    var reduz = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var c = navigator.connection || {};
+    var leve = reduz || c.saveData || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || (navigator.deviceMemory && navigator.deviceMemory <= 2);
+    if (reduz) h.classList.add('rm');
+    if (leve) h.classList.add('lite');
+    try { s = sessionStorage.getItem('tc-abertura'); } catch (e) {}
+    if (!reduz && !s && !/[?&](semabertura|revisao)/.test(location.search) && !/^#(apresentacao|video\/)/.test(location.hash)) h.classList.add('com-abertura');
+  })(document);
+</script>
+</head>
+<body>
+
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<!-- 01 · LED REVEAL -->
+<div class="intro" id="intro" aria-hidden="true">
+  <canvas class="intro__grid"></canvas>
+  <img class="intro__logo" src="assets/img/logo/tc-assinatura-branca.png" alt="" width="570" height="272">
+  <button class="intro__skip" type="button" tabindex="0">Pular abertura</button>
+</div>
+
+<!-- 02 · TECH FLOW -->
+<canvas class="flow" id="flow" aria-hidden="true"></canvas>
+
+<!-- 08 · HEADER -->
+<header class="hd" id="hd">
+  <div class="hd__in">
+    <a class="hd__logo" href="#inicio" aria-label="Grupo Telões & Cia — início">
+      <img src="assets/img/logo/tc-assinatura-branca.png" alt="" width="570" height="272">
+      <span class="hd__nome">Grupo Telões&nbsp;&amp;&nbsp;Cia</span>
+    </a>
+    <nav class="hd__nav" aria-label="Principal">
+      <ul>
+        <li><a href="#inicio" data-nav="inicio">Início</a></li>
+        <li><a href="#historia" data-nav="historia">Nossa História</a></li>
+        <li><a href="#solucoes" data-nav="solucoes">Soluções</a></li>
+        <li><a href="#producoes" data-nav="producoes">Produções</a></li>
+        <li><a href="#videos" data-nav="videos">Vídeos</a></li>
+        <li><a href="#motions" data-nav="motions">Motions</a></li>
+        <li><a href="#contato" data-nav="contato">Contato</a></li>
+      </ul>
+      <span class="hd__bar" aria-hidden="true"></span>
+    </nav>
+    <div class="hd__acts">
+      <a class="lnk hd__apres" href="#apresentacao">Apresentação</a>
+      <a class="btn btn--sm" href="#contato"><span>Fale conosco</span><i class="arw" aria-hidden="true"></i></a>
+    </div>
+    <button class="hd__menu" type="button" aria-expanded="false" aria-controls="menu">
+      <span class="sr">Abrir menu</span><i></i><i></i>
+    </button>
+  </div>
+</header>
+
+<!-- MENU MOBILE -->
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+  <div class="menu__top">
+    <img src="assets/img/logo/tc-assinatura-branca.png" alt="Grupo Telões & Cia" width="570" height="272">
+    <button class="menu__close" type="button"><span class="sr">Fechar menu</span><i></i><i></i></button>
+  </div>
+  <ol class="menu__list">
+    <li><a href="#inicio"><span>01</span>Início</a></li>
+    <li><a href="#historia"><span>02</span>Nossa História</a></li>
+    <li><a href="#solucoes"><span>03</span>Soluções</a></li>
+    <li><a href="#producoes"><span>04</span>Produções realizadas</a></li>
+    <li><a href="#videos"><span>05</span>Vídeos</a></li>
+    <li><a href="#motions"><span>06</span>Motions</a></li>
+    <li><a href="#contato"><span>07</span>Contato</a></li>
+  </ol>
+  <a class="menu__apres lnk" href="#apresentacao">Apresentação comercial</a>
+</div>
+
+<main id="conteudo">
+
+  <!-- 04 · HERO -->
+  <section class="hero" id="inicio" data-sec="inicio" aria-label="Início">
+    <div class="hero__bg" data-depth="1">
+      <picture>
+        <img src="assets/producoes/multiverso-verisure-2025/fotos/mul-569810158-1440.jpg"
+             srcset="assets/producoes/multiverso-verisure-2025/fotos/mul-569810158-960.jpg 960w, assets/producoes/multiverso-verisure-2025/fotos/mul-569810158-1440.jpg 1440w"
+             sizes="100vw" width="1440" height="1440" alt="Entrada do Multiverso Verisure com painéis de LED" fetchpriority="high">
+      </picture>
+    </div>
+    <div class="hero__shade"></div>
+    <div class="hero__in wrap" data-depth="-1">
+      <p class="hero__kicker" data-reveal="text">Grupo Telões &amp; Cia · produção de eventos</p>
+      <h1 class="hero__title" data-reveal="title">
+        <span class="ln"><span>Painéis de LED, estrutura</span></span>
+        <span class="ln"><span>e produção para eventos.</span></span>
+      </h1>
+      <div class="hero__ctas" data-reveal="text">
+        <a class="btn" href="#historia"><span>Conhecer a T&amp;C</span><i class="arw" aria-hidden="true"></i></a>
+        <a class="btn btn--ghost" href="#producoes"><span>Explorar produções</span><i class="arw" aria-hidden="true"></i></a>
+      </div>
+    </div>
+    <p class="hero__credit wrap"><span>Multiverso Verisure</span> Convenção de Vendas 2025</p>
+  </section>
+
+  <!-- 06 · NOSSA HISTÓRIA -->
+  <section class="hist" id="historia" data-sec="historia" aria-labelledby="hist-t">
+    <div class="hist__film" data-reveal="photo">
+      <div class="film" id="film">
+        <img class="film__amb" src="assets/institucional/bastidores/bastidores-capa.jpg" alt="" width="720" height="1280" loading="lazy" aria-hidden="true">
+        <img class="film__cover" src="assets/institucional/bastidores/bastidores-capa.jpg" alt="Equipe Telões &amp; Cia reunida em sala" width="720" height="1280" loading="lazy">
+        <div class="film__stage" hidden></div>
+        <button class="film__play" type="button" aria-label="Reproduzir vídeo de bastidores da equipe T&amp;C">
+          <span class="film__ring" aria-hidden="true"><i></i></span>
+          <span class="film__lbl">Bastidores <em>0:32</em></span>
+        </button>
+      </div>
+    </div>
+    <div class="hist__txt wrap">
+      <p class="eyebrow" data-reveal="text"><span>02</span> Nossa História</p>
+      <h2 id="hist-t" class="h2" data-reveal="title"><span class="ln"><span>Planejamento é</span></span><span class="ln"><span>trabalho de equipe.</span></span></h2>
+      <div class="hist__body" data-reveal="text" data-slot="historia">
+        <p class="lead">Bastidores da equipe Telões &amp; Cia: alinhamento, troca de ideias e planejamento.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOLUÇÕES -->
+  <section class="sol" id="solucoes" data-sec="solucoes" aria-labelledby="sol-t">
+    <div class="wrap sol__grid">
+      <header class="sol__hd">
+        <p class="eyebrow" data-reveal="text"><span>03</span> Soluções</p>
+        <h2 id="sol-t" class="h2" data-reveal="title"><span class="ln"><span>O que a T&amp;C</span></span><span class="ln"><span>leva para o evento.</span></span></h2>
+      </header>
+      <ol class="sol__list" id="sol-list"></ol>
+      <figure class="sol__view" aria-hidden="true"><div class="sol__frame" id="sol-view"></div></figure>
+    </div>
+  </section>
+
+  <!-- 05 · PRODUÇÕES REALIZADAS (somente fotografias) -->
+  <section class="prod" id="producoes" data-sec="producoes" aria-labelledby="prod-t">
+    <header class="wrap prod__hd">
+      <p class="eyebrow" data-reveal="text"><span>04</span> Produções realizadas</p>
+      <h2 id="prod-t" class="h2 h2--xl" data-reveal="title"><span class="ln"><span>Registros de produção.</span></span></h2>
+      <p class="prod__count mono" id="prod-count" data-reveal="text"></p>
+    </header>
+    <div id="prod-chapters"></div>
+  </section>
+
+  <!-- 07 · VÍDEOS (somente vídeos de eventos) -->
+  <section class="vid" id="videos" data-sec="videos" aria-labelledby="vid-t">
+    <header class="wrap vid__hd">
+      <p class="eyebrow" data-reveal="text"><span>05</span> Vídeos</p>
+      <h2 id="vid-t" class="h2" data-reveal="title"><span class="ln"><span>Vídeos de eventos.</span></span></h2>
+    </header>
+    <div class="showcase" id="showcase-videos" data-tipo="videos"></div>
+  </section>
+
+  <!-- MOTIONS (somente motions, por evento) -->
+  <section class="vid vid--motion" id="motions" data-sec="motions" aria-labelledby="mot-t">
+    <header class="wrap vid__hd">
+      <p class="eyebrow" data-reveal="text"><span>06</span> Motions</p>
+      <h2 id="mot-t" class="h2" data-reveal="title"><span class="ln"><span>Motions para eventos.</span></span></h2>
+    </header>
+    <div class="showcase" id="showcase-motions" data-tipo="motions"></div>
+  </section>
+
+  <!-- 12 · CONTATO -->
+  <section class="ct" id="contato" data-sec="contato" aria-labelledby="ct-t">
+    <div class="ct__in wrap">
+      <img class="ct__logo" src="assets/img/logo/tc-assinatura-branca.png" alt="Grupo Telões & Cia" width="570" height="272" loading="lazy" data-reveal="fade">
+      <h2 id="ct-t" class="ct__title" data-reveal="title"><span class="ln"><span>Vamos falar sobre</span></span><span class="ln"><span>o seu próximo evento.</span></span></h2>
+      <div class="ct__acts" data-reveal="text" id="ct-acts"></div>
+    </div>
+    <footer class="ft wrap">
+      <span>© <span id="ano"></span> Grupo Telões &amp; Cia</span>
+      <a class="lnk" id="ft-ig" href="https://www.instagram.com/teloeseciaoficial/" target="_blank" rel="noopener">@teloeseciaoficial</a>
+      <a class="lnk" href="#apresentacao">Apresentação comercial</a>
+    </footer>
+  </section>
+</main>
+
+<!-- VISUALIZAÇÃO IMERSIVA DE FOTOS -->
+<div class="vw" id="viewer" role="dialog" aria-modal="true" aria-labelledby="vw-ev" hidden>
+  <div class="vw__top">
+    <p class="vw__ev"><strong id="vw-ev"></strong> <span id="vw-cp"></span></p>
+    <p class="vw__n mono" id="vw-n" aria-live="polite"></p>
+    <button class="vw__x" type="button" aria-label="Fechar visualização"><i></i><i></i></button>
+  </div>
+  <div class="vw__stage" id="vw-stage">
+    <button class="vw__nav vw__nav--p" type="button" aria-label="Foto anterior"><i class="arw arw--l"></i></button>
+    <figure class="vw__fig"><img id="vw-img" alt=""></figure>
+    <button class="vw__nav vw__nav--n" type="button" aria-label="Próxima foto"><i class="arw"></i></button>
+  </div>
+  <div class="vw__bot">
+    <div class="vw__strip" id="vw-strip" role="tablist" aria-label="Fotografias do evento"></div>
+    <div class="vw__evs">
+      <button class="lnk vw__evb" id="vw-prev-ev" type="button"></button>
+      <button class="lnk vw__evb" id="vw-next-ev" type="button"></button>
+    </div>
+  </div>
+</div>
+
+<!-- 10 · APRESENTAÇÃO COMERCIAL -->
+<div class="pr" id="apresentacao-view" role="dialog" aria-modal="true" aria-label="Apresentação comercial" hidden>
+  <div class="pr__deck" id="deck"></div>
+  <canvas class="pr__fx" id="deck-fx" aria-hidden="true"></canvas>
+  <div class="pr__ui">
+    <button class="pr__btn" id="pr-back" type="button"><i class="arw arw--l"></i><span>Voltar ao site</span></button>
+    <div class="pr__prog" aria-hidden="true"><i id="pr-bar"></i></div>
+    <p class="pr__n mono" id="pr-n" aria-live="polite"></p>
+    <div class="pr__ctl">
+      <button class="pr__btn pr__btn--ic" id="pr-prev" type="button" aria-label="Slide anterior"><i class="arw arw--l"></i></button>
+      <button class="pr__btn pr__btn--ic" id="pr-next" type="button" aria-label="Próximo slide"><i class="arw"></i></button>
+      <button class="pr__btn" id="pr-fs" type="button">Tela cheia</button>
+      <button class="pr__btn" id="pr-pdf" type="button">Exportar PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- 09 · TRANSIÇÃO DE VISUALIZAÇÃO -->
+<div class="wipe" id="wipe" aria-hidden="true"><i></i></div>
+
+<noscript><style>.intro,.flow{display:none}</style></noscript>
+<script src="assets/js/dados.js"></script>
+<script src="assets/js/movimento.js"></script>
+<script src="assets/js/abertura.js"></script>
+<script src="assets/js/fundo.js"></script>
+<script src="assets/js/player.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/apresentacao.js"></script>
+</body>
+</html>
