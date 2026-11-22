@@ -51,14 +51,23 @@ O espaçamento entre letras é de −0,03 a −0,04 em nos títulos e próximo d
 
 ## Seções
 
-1. **Hero THE STAGE.** Fotografia real em moldura arredondada, com a janela do vídeo de bastidores integrada.
+1. **Hero THE STAGE + marco 20.000.** Fotografia real em moldura arredondada, com a janela do vídeo de bastidores integrada e a composição "Mais de / 20.000+ / eventos pelo Brasil." (texto editável em `hero.marco`, no `dados.js`).
+   - **Impacto (cerca de 1,5 s):** logo após a abertura LED, ou já no início quando ela não roda, o número entra levemente ampliado, com revelação por máscara, e se acomoda na posição final. Um brilho azul discreto acompanha a entrada, e a luz do fundo reage.
+   - Na sequência entram "Mais de", "eventos pelo Brasil.", a janela de bastidores, os botões e o header.
+   - Não há contador de 0 a 20.000. A animação usa só transform, opacity e clip-path, sem filtros pesados.
+   - O impacto se repete a cada carregamento completo da página, mas não com movimento reduzido. Sem JavaScript, a composição final aparece direto. Se o script falhar, uma salvaguarda revela tudo em 4,5 s.
    - O vídeo começa sozinho, sem som e em loop.
    - Há botões de play/pause e de som.
    - O movimento do cursor revela a janela, com interpolação suave e limites.
    - Ao rolar, o recorte se expande, o vídeo ganha destaque e a imagem recua para revelar a seção seguinte.
    - No mobile, a composição é própria, com o vídeo visível sem rolar.
 2. **Nossa História.** Composição assimétrica com três fotogramas reais da equipe, tirados do vídeo institucional, e o texto distribuído entre as imagens.
-3. **Soluções.** Seletor editorial sobre a superfície azul.
+3. **Soluções.** Seletor editorial sobre a superfície azul. Os grupos abaixo são propostas de navegação, não departamentos oficiais:
+   - **Audiovisual:** painéis de LED, projeção, sonorização e iluminação.
+   - **Estruturas:** estruturas para eventos, box truss, palco e mobiliário.
+   - **Cenografia e stands:** cenografia, decoração, stands e projetos personalizados, com a frase da arte oficial "Um stand bem planejado posiciona sua marca.".
+   - **Comunicação visual:** backdrops e totens.
+   - **Projetos e suporte técnico:** assessoria técnica, projetos e informática. Como não há foto real desse serviço, o painel mostra a assinatura T&C em vez de uma foto emprestada de outro serviço.
    - A fotografia troca com uma máscara suave.
    - O serviço ativo ganha cor, peso e um pequeno indicador.
    - "Falar sobre…" leva ao contato já com o assunto preenchido.
@@ -68,7 +77,7 @@ O espaçamento entre letras é de −0,03 a −0,04 em nos títulos e próximo d
    - "Ver produção" abre a visualização exclusiva daquele evento.
 5. **Vídeos.** Sala de exibição minimalista, com seletor de eventos e player na proporção original (9:16 ganha composição própria). Ao lado ficam as capas reais dos outros eventos.
 6. **Motions.** Galeria de peças em proporção original, com player dedicado (loop, som, tela cheia). **A seção e o item de menu ficam ocultos enquanto não houver arquivos.** Ao cadastrar o primeiro motion, os dois aparecem sozinhos.
-7. **Contato.** Superfície azul com recorte orgânico, assinatura, título comercial e botão principal (WhatsApp quando configurado; Instagram até lá).
+7. **Contato.** Superfície azul com recorte orgânico, assinatura, a chamada oficial "Solicite seu orçamento", o Instagram @teloeseciaoficial e o site www.teloesecia.com.br. O WhatsApp entra quando o número for confirmado.
 
 A **apresentação comercial** (`#apresentacao` ou o link no header) tem 8 slides na nova identidade e exporta em PDF 16:9 (`apresentacao-teloes.pdf`).
 
@@ -104,7 +113,7 @@ node scripts/gerar_pdf.js http://localhost:8080/ apresentacao-teloes.pdf
 
 ## Validação
 
-O comando abaixo roda **63 verificações, e as 63 passam**:
+O comando abaixo roda **69 verificações, e as 69 passam**:
 
 ```bash
 node scripts/validar.js http://localhost:8080/ validacao/ [axe.min.js]
@@ -112,7 +121,7 @@ node scripts/validar.js http://localhost:8080/ validacao/ [axe.min.js]
 
 O que elas cobrem:
 - **Abertura:** duração, exibição uma vez por sessão e botão de pular.
-- **Hero:** autoplay silencioso, loop, revelação pelo cursor, som, play/pause e expansão na rolagem.
+- **Hero:** impacto do 20.000 (início, fim sem resíduos, texto "Mais de 20.000 eventos pelo Brasil"), autoplay silencioso, loop, revelação pelo cursor, som, play/pause e expansão na rolagem.
 - **Header e navegação:** comportamento do header e seção ativa.
 - **Mídias:** separação entre fotos, vídeos e motions.
 - **Nossa História e Soluções:** proporção das fotos e troca de foto na seleção.
@@ -129,12 +138,13 @@ Revisei também as larguras 1440, 1280, 768, 390 e 360 px, sem rolagem horizonta
 
 ## Materiais que ainda faltam
 
-1. Número de **WhatsApp** e **e-mail** comercial (`contato` em `dados.js`).
-2. **Texto institucional** oficial para Nossa História.
+1. Número de **WhatsApp/telefone** e **e-mail** comercial (`contato` em `dados.js`). O telefone que aparece numa arte do Instagram não foi usado porque as capturas não chegaram para conferência.
+2. **Texto institucional** oficial para Nossa História. O texto atual, curto, foi montado a partir dos temas dos materiais oficiais e pode ser trocado em `empresa.historia`.
 3. **Nome oficial** do evento do vídeo `video-01` (hoje aparece como "Nome a confirmar").
 4. **Arquivos de motion**, com o evento de cada um.
 5. **Fotos de montagem/operação** (estruturas em execução), para reforçar Nossa História e Soluções.
 6. **Logo em vetor (SVG)** e códigos de cor do manual da marca.
 7. Confirmação da lista de **Soluções** e dos nomes de eventos transcritos das peças.
 8. **Endereço público do site** (`siteUrl`), para os links do PDF abrirem cada vídeo. Hoje apontam para o Instagram.
-9. O documento de referência "Hyper-Saturated Fluid" e as capturas citadas nos pedidos não chegaram como anexo. A direção fluida seguiu a descrição escrita.
+9. O documento "Hyper-Saturated Fluid" e as **sete capturas do Instagram** não chegaram como anexo. A direção fluida seguiu a descrição escrita. Os dados oficiais (20.000+, serviços, frases da arte de stands, CTA, site e Instagram) vieram do texto do pedido.
+10. **Fotos reais de stands** e de **projetos/suporte técnico**, para os grupos de Soluções que hoje não têm imagem própria.

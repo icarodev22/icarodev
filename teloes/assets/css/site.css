@@ -633,3 +633,75 @@ html.rm *, html.rm *::before, html.rm *::after { animation-duration: 1ms !import
 /* sem animação: o Hero não reserva o percurso da transição */
 html.rm .stage { height: auto; }
 html.rm .stage__pin { position: relative; }
+
+/* =================================================================
+   HERO · MARCO 20.000 — composição final (visível sem JS e sem animação)
+   ================================================================= */
+.mk { display: block; font-family: var(--display); color: #fff; margin: 0; }
+.mk__pre, .mk__pos { display: block; font-weight: 500; text-transform: uppercase; letter-spacing: .02em; line-height: 1.1; }
+.mk__pre { font-size: clamp(15px, .6vw + 11px, 22px); color: rgba(255, 255, 255, .86); }
+.mk__num { display: block; font-size: clamp(64px, 9.4vw, 168px); font-weight: 800; line-height: .92; letter-spacing: -.055em; margin: .06em 0 .1em -.04em; white-space: nowrap; font-variant-numeric: lining-nums; }
+.mk__plus { color: var(--blue-2); margin-left: .02em; font-weight: 700; }
+.mk__pos { font-size: clamp(18px, 1.3vw + 10px, 32px); }
+.mk__pos em { font-style: normal; color: #5b87ff; }
+.stage__copy { width: min(640px, 50vw); }
+.stage__flash { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0;
+  background: radial-gradient(60% 55% at 22% 78%, rgba(59, 108, 242, .5), rgba(59, 108, 242, 0) 70%); }
+@media (max-width: 860px) {
+  .stage__copy { width: auto; }
+  .mk__num { font-size: clamp(60px, 21vw, 104px); }
+  .mk__pos { font-size: clamp(16px, 4.6vw, 20px); }
+  .mk__pre { font-size: 14px; }
+  .stage__flash { background: radial-gradient(80% 60% at 30% 20%, rgba(59, 108, 242, .45), rgba(59, 108, 242, 0) 70%); }
+}
+
+/* ---- O BOOM (≈1,5 s). Estados iniciais só com html.boom; salvaguarda revela tudo aos 4,5 s ---- */
+html.boom:not(.boom-go) .stage__id, html.boom:not(.boom-go) .mk > *, html.boom:not(.boom-go) .stage__ctas,
+html.boom:not(.boom-go) .win, html.boom:not(.boom-go) .stage__credit { opacity: 0; animation: boom-salva 0s linear 4.5s forwards; }
+@keyframes boom-salva { to { opacity: 1; } }
+html.boom-go .mk__num { animation: boom-num 1100ms cubic-bezier(.16, 1, .3, 1) both; transform-origin: 0 85%; }
+@keyframes boom-num {
+  0% { clip-path: inset(100% -12% -40% -12%); transform: scale(1.3) translateY(4%); text-shadow: 0 0 0 rgba(91, 135, 255, 0); }
+  35% { clip-path: inset(-40% -12% -40% -12%); text-shadow: 0 0 30px rgba(91, 135, 255, .4); }
+  100% { clip-path: inset(-40% -12% -40% -12%); transform: none; text-shadow: 0 0 0 rgba(91, 135, 255, 0); }
+}
+html.boom-go .mk__pre { animation: boom-up 520ms var(--e-out) 260ms both; }
+html.boom-go .mk__pos { animation: boom-up 560ms var(--e-out) 520ms both; }
+html.boom-go .stage__id { animation: boom-up 520ms var(--e-out) 820ms both; }
+html.boom-go .stage__ctas { animation: boom-up 520ms var(--e-out) 900ms both; }
+html.boom-go .stage__credit { animation: boom-fade 600ms var(--e-out) 1000ms both; }
+html.boom-go .win { animation: boom-win 800ms var(--e-out) 340ms both; }
+html.boom-go .stage__flash { animation: boom-luz 1300ms var(--e-out) 60ms both; }
+html.boom-go .stage__photo { animation: boom-foto 1500ms var(--e-out) both; }
+html.boom-go .hd { animation: boom-fade 500ms var(--e-out) 950ms both; }
+@keyframes boom-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes boom-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes boom-win { from { opacity: 0; transform: translate3d(24px, 0, 0) scale(.94); } to { opacity: 1; transform: translate3d(var(--wx, 0), var(--wy, 0), 0) scale(var(--ws, 1)); } }
+@keyframes boom-luz { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes boom-foto { from { transform: scale(1.14); } to { transform: translate3d(var(--px, 0), 0, 0) scale(var(--ps, 1.06)); } }
+@media (max-width: 860px) {
+  @keyframes boom-win { from { opacity: 0; transform: translate3d(0, 16px, 0) scale(.96); } to { opacity: 1; transform: none; } }
+  @keyframes boom-foto { from { transform: scale(1.1); } to { transform: none; } }
+}
+
+/* soluções: lista de serviços do grupo, citação oficial e painel sem foto */
+.svc__itens { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; }
+.svc__itens li { padding: 4px 11px; border-radius: 999px; background: rgba(255, 255, 255, .12); font-size: 13.5px; font-weight: 500; color: #fff; }
+.svc__cit { font-family: var(--display); font-weight: 500; letter-spacing: -.02em; color: #fff !important; font-size: 17px !important; margin-bottom: 4px; }
+.svc__media img.svc__none { inset: auto; left: 50%; top: 50%; width: 34%; height: auto; transform: translate(-50%, -50%); object-fit: contain; opacity: .9; }
+.svc__media img.svc__none.is-in { animation: svc-none 700ms var(--e-out) both; }
+@keyframes svc-none { from { opacity: 0; transform: translate(-50%, -46%); } to { opacity: .9; transform: translate(-50%, -50%); } }
+@media (max-width: 860px) {
+  @keyframes boom-num {
+    0% { clip-path: inset(100% -12% -40% -12%); transform: scale(1.15) translateY(4%); text-shadow: 0 0 0 rgba(91, 135, 255, 0); }
+    35% { clip-path: inset(-40% -12% -40% -12%); text-shadow: 0 0 26px rgba(91, 135, 255, .38); }
+    100% { clip-path: inset(-40% -12% -40% -12%); transform: none; text-shadow: 0 0 0 rgba(91, 135, 255, 0); }
+  }
+}
+/* hero mobile com o marco: sem blocos de texto empilhados antes do vídeo */
+@media (max-width: 860px) {
+  .stage__copy .stage__id { display: none; }
+  .stage__ctas { flex-wrap: nowrap; gap: 14px; margin-top: 16px; }
+  .stage__ct { font-size: 14px; white-space: nowrap; }
+}
+@media (max-width: 400px) { .stage__ct { display: none; } }

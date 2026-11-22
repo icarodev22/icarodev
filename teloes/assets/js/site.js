@@ -73,6 +73,19 @@
 
   /* =================== HERO · THE STAGE =================== */
   var H = TC.hero || {};
+  var mk = (TC.hero || {}).marco || {};
+  $$('[data-mk]').forEach(function (n) { if (mk[n.dataset.mk]) n.textContent = mk[n.dataset.mk]; });
+  /* O BOOM: roda a cada carregamento completo (não com movimento reduzido),
+     logo após a abertura LED quando ela existe. Sem JS, a composição final já está visível. */
+  var html = document.documentElement;
+  function boom() {
+    if (!html.classList.contains('boom')) return;
+    requestAnimationFrame(function () {
+      html.classList.add('boom-go');
+      setTimeout(function () { html.classList.remove('boom', 'boom-go'); }, 1700);
+    });
+  }
+  if (window.TC_ABERTURA) document.addEventListener('tc:abertura-fim', boom, { once: true }); else boom();
   $$('[data-txt]').forEach(function (n) {
     var v = n.dataset.txt.split('.').reduce(function (o, k) { return o && o[k]; }, TC);
     if (!v) return;
@@ -204,9 +217,14 @@
     });
     if (focar) svcList.children[i].firstChild.focus();
     var f = fotoPorId[TC.solucoes[i].foto];
-    if (!f) return;
-    var u = M.srcset(f);
-    var img = el('img', { src: u.src, srcset: u.srcset, sizes: '(min-width: 860px) 54vw, 100vw', alt: '' });
+    var img;
+    if (f) {
+      var u = M.srcset(f);
+      img = el('img', { src: u.src, srcset: u.srcset, sizes: '(min-width: 860px) 54vw, 100vw', alt: '' });
+    } else {
+      // sem fotografia real deste serviço: painel com a assinatura, sem imagem emprestada
+      img = el('img', { class: 'svc__none', src: 'assets/img/logo/tc-assinatura-branca.png', alt: '' });
+    }
     var antigos = $$('img', svcMedia);
     var pronto = function () {
       if (antigos.length && !M.reduz) img.classList.add('is-in');
@@ -217,9 +235,12 @@
   }
   TC.solucoes.forEach(function (s, i) {
     var b = el('button', { class: 'svc__btn', type: 'button', id: 'svc-' + i, 'aria-controls': 'svc-det-' + i, 'aria-expanded': 'false', text: s.nome });
-    var cta = el('a', { href: '#contato' }, [el('span', { text: 'Falar sobre ' + s.nome.toLowerCase() }), el('i', { class: 'arw', 'aria-hidden': 'true' })]);
+    var cta = el('a', { href: '#contato' }, [el('span', { text: 'Solicitar orçamento' }), el('i', { class: 'arw', 'aria-hidden': 'true' })]);
     cta.addEventListener('click', function () { definirAssunto(s.nome); });
-    var det = el('div', { class: 'svc__det', id: 'svc-det-' + i, role: 'region', 'aria-labelledby': 'svc-' + i }, [el('div', null, [el('p', { text: s.texto }), cta])]);
+    var det = el('div', { class: 'svc__det', id: 'svc-det-' + i, role: 'region', 'aria-labelledby': 'svc-' + i }, [el('div', null, [
+      s.itens ? el('ul', { class: 'svc__itens' }, s.itens.map(function (t) { return el('li', { text: t }); })) : null,
+      s.citacao ? el('p', { class: 'svc__cit', text: '“' + s.citacao + '”' }) : null,
+      el('p', { text: s.texto }), cta])]);
     b.addEventListener('click', function () { verSol(i); });
     if (!M.toque) b.addEventListener('pointerenter', function () { verSol(i); });
     b.addEventListener('keydown', function (e) {
@@ -419,6 +440,7 @@
   }
   if (principal) acts.appendChild(principal);
   if (ct.email) acts.appendChild(el('a', { class: 'lnk ct__alt', href: 'mailto:' + ct.email, text: ct.email }));
+  if (ct.site) acts.appendChild(el('a', { class: 'lnk ct__alt', href: 'https://' + ct.site.replace(/^https?:\/\//, '') + '/', target: '_blank', rel: 'noopener', text: ct.site }));
   if (revisao && !ct.whatsapp) acts.appendChild(el('p', { class: 'pend', text: '[WhatsApp e e-mail a configurar em assets/js/dados.js]' }));
   function definirAssunto(nome) {
     assunto = nome;

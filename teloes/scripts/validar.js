@@ -48,8 +48,13 @@ const cls = (p, sel, c) => p.evaluate(([s, k]) => document.querySelector(s).clas
   ok('Botão "Pular abertura"', !(await cls(p2, 'html', 'com-abertura')));
   await p2.context().close();
 
-  // HERO
-  await espera(2200);
+  // HERO — marco 20.000
+  ok('Hero: impacto 20.000 inicia após a abertura', await p.evaluate(() => document.documentElement.classList.contains('boom-go') || document.documentElement.classList.contains('boom')));
+  await espera(1900);
+  ok('Hero: impacto termina e libera o layout (sem classes residuais)', !(await p.evaluate(() => /boom/.test(document.documentElement.className))));
+  const marco = await p.evaluate(() => document.getElementById('stage-t').textContent.replace(/\s+/g, ' ').trim());
+  ok('Hero: marco com a qualificação oficial', /^Mais de 20\.000\+? eventos pelo Brasil\.$/.test(marco), marco);
+  await espera(300);
   const hero = await p.evaluate(() => { const v = document.getElementById('stage-video'), r = v.getBoundingClientRect(); return { t: v.currentTime, paused: v.paused, muted: v.muted, loop: v.loop, vis: r.top >= 0 && r.bottom <= innerHeight && r.width > 100 }; });
   ok('Hero: bastidores visível na primeira tela', hero.vis);
   ok('Hero: reprodução automática silenciosa em loop', !hero.paused && hero.t > 0.3 && hero.muted && hero.loop, JSON.stringify(hero));
@@ -113,7 +118,11 @@ const cls = (p, sel, c) => p.evaluate(([s, k]) => document.querySelector(s).clas
   ok('Soluções: seleção troca a fotografia', src1 !== src2 && await cls(p, '.svc__it:nth-child(3)', 'is-on'));
   await shot(p, '05-solucoes-selecao');
   await p.click('.svc__it.is-on .svc__det a'); await espera(900);
-  ok('Soluções: contato recebe o serviço escolhido', /Estrutura e montagem/.test(await p.textContent('#ct-svc')));
+  ok('Soluções: contato recebe o serviço escolhido', /Cenografia e stands/.test(await p.textContent('#ct-svc')));
+  await p.evaluate(() => document.getElementById('solucoes').scrollIntoView()); await espera(400);
+  await p.click('#svc-4'); await espera(900);
+  ok('Soluções: grupo sem foto real não usa foto de outro serviço', await p.evaluate(() => !!document.querySelector('#svc-media img.svc__none:last-child')));
+  ok('Contato: site institucional e Instagram oficiais', await p.evaluate(() => !!document.querySelector('#ct-acts a[href="https://www.teloesecia.com.br/"]') && !!document.querySelector('#ct-acts a[href*="instagram.com/teloeseciaoficial"]')));
 
   // galeria horizontal
   const g = await p.evaluate(() => { const w = document.getElementById('producoes'); return { top: w.offsetTop, h: w.offsetHeight }; });
@@ -207,9 +216,9 @@ const cls = (p, sel, c) => p.evaluate(([s, k]) => document.querySelector(s).clas
   const merr = []; m.on('pageerror', (e) => merr.push(e.message));
   await m.goto(BASE + '?semabertura'); await espera(1800);
   await shot(m, '20-mobile-hero');
-  const mh = await m.evaluate(() => { const r = document.getElementById('stage-win').getBoundingClientRect(); const t = document.querySelector('.stage__t').getBoundingClientRect(); return { videoNaTela: r.bottom <= innerHeight && r.top > 0, fonte: parseFloat(getComputedStyle(document.querySelector('.stage__t')).fontSize), titulo: t.top > 0 }; });
+  const mh = await m.evaluate(() => { const r = document.getElementById('stage-win').getBoundingClientRect(); const t = document.querySelector('.mk__num').getBoundingClientRect(); return { videoNaTela: r.bottom <= innerHeight && r.top > 0, numeroCabe: t.right <= innerWidth - 8 && t.left >= 0, titulo: t.top > 0, fonte: parseFloat(getComputedStyle(document.querySelector('.mk__num')).fontSize) }; });
   ok('Mobile: hero com vídeo visível sem rolar', mh.videoNaTela && mh.titulo, JSON.stringify(mh));
-  ok('Mobile: título com tamanho equilibrado', mh.fonte <= 36, mh.fonte + 'px');
+  ok('Mobile: 20.000+ protagonista sem ultrapassar a tela', mh.numeroCabe && mh.fonte >= 60, mh.fonte + 'px');
   await m.click('.hd__menu'); await espera(800);
   ok('Mobile: menu abre', await cls(m, '#menu', 'is-open'));
   ok('Mobile: foco no fechar', await m.evaluate(() => document.activeElement.classList.contains('menu__close')));
@@ -236,13 +245,14 @@ const cls = (p, sel, c) => p.evaluate(([s, k]) => document.querySelector(s).clas
   const r = await rc.newPage();
   await r.goto(BASE); await espera(700);
   ok('Reduzido: sem abertura', !(await cls(r, 'html', 'com-abertura')));
+  ok('Reduzido: sem animação do 20.000 e composição final visível', await r.evaluate(() => !/boom/.test(document.documentElement.className) && getComputedStyle(document.querySelector('.mk__num')).opacity === '1'));
   ok('Reduzido: hero não inicia vídeo sozinho', await r.evaluate(() => document.getElementById('stage-video').paused));
   ok('Reduzido: galeria sem fixação (rolagem nativa)', await r.evaluate(() => getComputedStyle(document.querySelector('.works__pin')).position !== 'sticky'));
   await rc.close();
   const nc = await browser.newContext({ viewport: { width: 1280, height: 800 }, javaScriptEnabled: false });
   const n = await nc.newPage();
   await n.goto(BASE); await espera(400);
-  ok('Sem JS: hero visível', await n.evaluate(() => getComputedStyle(document.querySelector('.stage__t')).opacity === '1' && getComputedStyle(document.querySelector('.intro')).display === 'none'));
+  ok('Sem JS: hero visível', await n.evaluate(() => getComputedStyle(document.querySelector('.mk__num')).opacity === '1' && getComputedStyle(document.querySelector('.intro')).display === 'none'));
   await nc.close();
 
   await browser.close();

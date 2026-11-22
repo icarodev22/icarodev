@@ -20,7 +20,7 @@
     h.className = h.className.replace('no-js', 'js');
     var reduz = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     var c = navigator.connection || {};
-    if (reduz) h.classList.add('rm');
+    if (reduz) h.classList.add('rm'); else h.classList.add('boom');
     if (reduz || c.saveData || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || (navigator.deviceMemory && navigator.deviceMemory <= 2)) h.classList.add('lite');
     try { s = sessionStorage.getItem('tc-abertura'); } catch (e) {}
     if (!reduz && !s && !/[?&](semabertura|revisao)/.test(location.search) && !/^#(apresentacao|video\/|motion\/)/.test(location.hash)) h.classList.add('com-abertura');
@@ -87,17 +87,22 @@
   <section class="stage" id="inicio" data-sec="inicio" aria-labelledby="stage-t">
     <div class="stage__pin">
       <div class="stage__copy">
-        <p class="stage__id"><img src="assets/img/logo/tc-assinatura-branca.png" alt="" width="570" height="272"><span data-txt="hero.identificacao">Grupo Telões &amp; Cia · produção de eventos</span></p>
-        <h1 id="stage-t" class="stage__t" data-txt="hero.titulo">A estrutura por trás<br>do espetáculo.</h1>
+        <p class="stage__id"><img src="assets/img/logo/tc-assinatura-branca.png" alt="" width="570" height="272"><span data-txt="hero.identificacao">Grupo Telões &amp; Cia</span></p>
+        <h1 id="stage-t" class="mk">
+          <span class="mk__pre" data-mk="antes">Mais de</span>
+          <span class="mk__num"><span data-mk="numero">20.000</span><span class="mk__plus" aria-hidden="true">+</span></span>
+          <span class="mk__pos"><span data-mk="depois">eventos pelo</span> <em data-mk="destaque">Brasil</em>.</span>
+        </h1>
         <div class="stage__ctas">
           <a class="pill pill--light" href="#producoes"><span>Explorar produções</span><i class="arw" aria-hidden="true"></i></a>
-          <a class="lnk stage__ct" href="#contato">Contato comercial</a>
+          <a class="lnk stage__ct" href="#contato">Solicite seu orçamento</a>
         </div>
       </div>
       <div class="stage__frame" id="stage-frame">
         <img class="stage__photo" id="stage-photo" src="assets/producoes/multiverso-verisure-2025/fotos/mul-569656212-1440.jpg"
              srcset="assets/producoes/multiverso-verisure-2025/fotos/mul-569656212-960.jpg 960w, assets/producoes/multiverso-verisure-2025/fotos/mul-569656212-1440.jpg 1440w" sizes="100vw" alt="Plenária lotada diante do palco com telões no Multiverso Verisure" width="1440" height="1440" fetchpriority="high">
         <div class="stage__shade" aria-hidden="true"></div>
+        <i class="stage__flash" aria-hidden="true"></i>
         <p class="stage__credit" id="stage-credit"></p>
         <figure class="win" id="stage-win" aria-label="Vídeo de bastidores da equipe T&amp;C">
           <i class="win__edge" aria-hidden="true"></i>
@@ -118,9 +123,7 @@
       <figure class="about__a" data-r="mask" id="about-a"></figure>
       <div class="about__txt">
         <h2 id="about-t" class="h2" data-r="title">Planejamento é trabalho de equipe.</h2>
-        <div class="about__body" data-r="up" data-slot="historia">
-          <p>Antes de cada produção, a equipe Telões &amp; Cia se reúne para alinhar o trabalho.</p>
-        </div>
+        <div class="about__body" data-r="up" data-slot="historia"></div>
       </div>
       <figure class="about__b" data-r="mask" id="about-b"></figure>
       <div class="about__links" data-r="up" id="about-links"></div>
@@ -182,7 +185,7 @@
     <div class="ct__surface" aria-hidden="true"></div>
     <div class="wrap ct__in">
       <img class="ct__logo" src="assets/img/logo/tc-assinatura-branca.png" alt="Grupo Telões & Cia" width="570" height="272" loading="lazy" data-r="up">
-      <h2 id="ct-t" class="ct__t" data-r="title">Vamos conversar sobre o seu próximo evento.</h2>
+      <h2 id="ct-t" class="ct__t" data-r="title" data-txt="contato.chamada">Solicite seu orçamento</h2>
       <p class="ct__svc" id="ct-svc" aria-live="polite" hidden></p>
       <div class="ct__acts" id="ct-acts" data-r="up"></div>
     </div>

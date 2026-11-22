@@ -36,16 +36,20 @@
     TC.fotos.forEach(function (f) { porId[f.arquivo] = f; if (!fotoPor[f.evento]) { fotoPor[f.evento] = []; evs.push(f.evento); } fotoPor[f.evento].push(f); });
     var data = new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
     var cliente = ''; try { cliente = localStorage.getItem('tc-apres-cliente') || ''; } catch (e) {}
-    var H = TC.hero || {}, b = TC.bastidores;
+    var H = TC.hero || {}, b = TC.bastidores, mk = H.marco || {};
 
     // 1 · capa — o palco + a janela de bastidores, como no site
     html.push('<section class="sl" aria-label="Capa">' +
       foto(porId[H.foto] || TC.fotos[0], 40, 40, 1520, 820, 28) +
       '<div style="' + box(40, 40, 1520, 820, 'border-radius:28px;background:linear-gradient(90deg,rgba(6,9,15,.86) 0%,rgba(6,9,15,.5) 38%,rgba(6,9,15,0) 62%),linear-gradient(0deg,rgba(6,9,15,.6),rgba(6,9,15,0) 45%)') + '"></div>' +
-      img(b.pasta + '/' + b.id + '-capa.jpg', 'Bastidores da equipe', 1200, 300, 300, 533, 'border-radius:20px;box-shadow:0 0 0 1px rgba(255,255,255,.18)') +
+      img(b.pasta + '/' + b.id + '-capa.jpg', 'Bastidores da equipe', 1230, 290, 290, 516, 'border-radius:20px;box-shadow:0 0 0 1px rgba(255,255,255,.18)') +
       '<img src="' + LOGO + '" alt="T&amp;C" style="' + box(110, 110, 150, 0, 'height:auto;border-radius:0') + '">' +
-      '<p class="sl__k" style="' + box(110, 520, 700) + '">Apresentação comercial</p>' +
-      '<h2 class="sl__h" style="' + box(110, 556, 760) + '">' + esc(H.titulo || 'Grupo Telões & Cia').replace(/\n/g, '<br>') + '</h2>' +
+      '<p class="sl__k" style="' + box(110, 300, 700) + '">Apresentação comercial</p>' +
+      (mk.numero ? '<h2 style="' + box(110, 400, 1000) + 'font-family:var(--display);color:#fff;margin:0">' +
+        '<span style="display:block;font-size:26px;font-weight:500;letter-spacing:.02em;text-transform:uppercase">' + esc(mk.antes) + '</span>' +
+        '<span style="display:block;font-size:190px;font-weight:800;line-height:.95;letter-spacing:-.055em;margin:6px 0 8px -8px">' + esc(mk.numero) + '<span style="color:#3b6cf2">+</span></span>' +
+        '<span style="display:block;font-size:36px;font-weight:500;letter-spacing:.01em;text-transform:uppercase">' + esc(mk.depois) + ' <span style="color:#5b87ff">' + esc(mk.destaque) + '</span>.</span></h2>'
+        : '<h2 class="sl__h" style="' + box(110, 556, 760) + '">Grupo Telões &amp; Cia</h2>') +
       '<p class="sl__s" style="' + box(110, 748, 700) + '">Preparado para <span class="sl__edit" contenteditable="true" spellcheck="false" data-ph="nome do cliente" id="sl-cliente">' + esc(cliente) + '</span></p>' +
       '<p class="sl__s" style="' + box(110, 784, 700) + '">Grupo Telões &amp; Cia · ' + esc(data) + '</p>' +
       '</section>');
@@ -64,12 +68,12 @@
     // 3 · soluções
     var fs = porId[TC.solucoes[0].foto];
     html.push('<section class="sl" aria-label="Soluções">' +
-      foto(fs, 80, 80, 700, 720, 24) +
-      '<h2 class="sl__h sl__h--s" style="' + box(860, 90, 600, 0, 'font-size:34px') + '">Soluções</h2>' +
-      '<ol style="' + box(860, 170, 660) + '">' + TC.solucoes.map(function (s) {
-        return '<li style="padding:18px 0;border-top:1px solid rgba(170,188,225,.16)">' +
-          '<b style="display:block;font-family:var(--display);font-weight:500;font-size:30px;letter-spacing:-.03em;line-height:1.15;color:#fff">' + esc(s.nome) + '</b>' +
-          '<span style="display:block;margin-top:6px;font-size:18px;color:#a3acbd">' + esc(s.texto) + '</span></li>';
+      foto(fs, 80, 80, 620, 720, 24) +
+      '<h2 class="sl__h sl__h--s" style="' + box(780, 84, 600, 0, 'font-size:34px') + '">Soluções</h2>' +
+      '<ol style="' + box(780, 150, 740) + '">' + TC.solucoes.map(function (s) {
+        return '<li style="padding:15px 0;border-top:1px solid rgba(170,188,225,.16)">' +
+          '<b style="display:block;font-family:var(--display);font-weight:600;font-size:26px;letter-spacing:-.03em;line-height:1.15;color:#fff">' + esc(s.nome) + '</b>' +
+          '<span style="display:block;margin-top:5px;font-size:18px;color:#a3acbd">' + esc((s.itens || []).join(' · ') || s.texto) + '</span></li>';
       }).join('') + '</ol>' + rodape(++n) + '</section>');
 
     // produções (somente fotos) — composição própria por evento
@@ -131,8 +135,9 @@
     var qrc = c.whatsapp ? 'whatsapp' : 'instagram';
     html.push('<section class="sl" aria-label="Contato" style="background:linear-gradient(170deg,#06090f 0%,#081436 35%,#0c2a7a 70%,#1d4ed0 100%)">' +
       '<img src="' + LOGO + '" alt="T&amp;C" style="' + box(80, 100, 200, 0, 'height:auto;border-radius:0') + '">' +
-      '<h2 class="sl__h" style="' + box(80, 330, 1000, 0, 'font-size:72px') + '">Vamos conversar sobre o seu próximo evento.</h2>' + canal +
-      (c.email ? '<p class="sl__s" style="' + box(80, 720, 900, 0, 'color:rgba(255,255,255,.85)') + '">' + esc(c.email) + '</p>' : '') +
+      '<h2 class="sl__h" style="' + box(80, 330, 1000, 0, 'font-size:84px') + '">' + esc(c.chamada || 'Solicite seu orçamento') + '</h2>' + canal +
+      (c.site ? '<p class="sl__s" style="' + box(80, 712, 900, 0, 'color:rgba(255,255,255,.85);font-size:24px') + '">' + esc(c.site) + '</p>' : '') +
+      (c.email ? '<p class="sl__s" style="' + box(80, 756, 900, 0, 'color:rgba(255,255,255,.85)') + '">' + esc(c.email) + '</p>' : '') +
       '<div class="sl__qr" style="' + box(1380, 660, 140, 140) + '"><img src="assets/qr/' + qrc + '.svg" alt="QR code de contato"></div>' +
       '</section>');
 

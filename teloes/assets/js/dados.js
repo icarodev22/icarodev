@@ -15,8 +15,16 @@ window.TC = {
   empresa: {
     nome: "Grupo Telões & Cia",
     sigla: "T&C",
-    // Texto institucional oficial (Nossa História). Aguardando envio pela empresa.
-    historia: [],
+    /*
+     * Nossa História — texto curto montado a partir dos temas da comunicação
+     * oficial (planejamento, precisão técnica, bastidores, equipe técnica
+     * especializada, tecnologia para eventos, preparação de estruturas).
+     * Substitua pelo texto institucional oficial quando a empresa enviar.
+     */
+    historia: [
+      "Por trás de cada evento, a Telões & Cia trabalha com planejamento, preparação das estruturas e precisão técnica na operação.",
+      "A equipe técnica cuida dos bastidores, da tecnologia para eventos à montagem, para que tudo esteja pronto quando o público chegar."
+    ],
     // Ano de fundação, cidade-sede etc. — só preencher com informação confirmada.
     fundacao: "",
     sede: ""
@@ -24,12 +32,15 @@ window.TC = {
 
   contato: {
     // Número no formato internacional, só dígitos. Ex.: "5581999999999"
+    // (o telefone que aparece numa arte do Instagram ainda não foi conferido)
     whatsapp: "",
     // Como o número deve aparecer no botão. Ex.: "(81) 99999-9999"
     whatsappExibicao: "",
-    whatsappMensagem: "Olá! Gostaria de falar com a Telões & Cia sobre um evento.",
+    whatsappMensagem: "Olá! Gostaria de solicitar um orçamento com a Telões & Cia.",
     email: "",
-    instagram: "teloeseciaoficial" // confirmado pelas peças enviadas
+    instagram: "teloeseciaoficial",          // perfil oficial
+    site: "www.teloesecia.com.br",           // site institucional informado nos materiais oficiais
+    chamada: "Solicite seu orçamento"        // CTA usado nos materiais oficiais
   },
 
   // Endereço público do site (usado nos links e QR codes do PDF).
@@ -101,8 +112,12 @@ window.TC = {
    * O título é uma sugestão editorial, não um slogan oficial.
    */
   hero: {
-    identificacao: "Grupo Telões & Cia · produção de eventos",
-    titulo: "A estrutura por trás\ndo espetáculo.",   // \n = quebra de linha
+    identificacao: "Grupo Telões & Cia",
+    /*
+     * Marco institucional (editável). Texto oficial: "Mais de 20.000 eventos pelo Brasil".
+     * O "+" é exibido junto ao número; mantenha "Mais de" para não afirmar um número exato.
+     */
+    marco: { antes: "Mais de", numero: "20.000", depois: "eventos pelo", destaque: "Brasil" },
     foto: "mul-569656212",          // fotografia principal (plenária Multiverso Verisure)
     loopVideo: true                  // vídeo de bastidores em loop silencioso
   },
@@ -130,15 +145,26 @@ window.TC = {
    * Cada item está associado a uma fotografia real onde a solução aparece.
    */
   solucoes: [
-    { nome: "Painéis de LED", foto: "mul-572602107",
-      texto: "Telões para palco, cenografia e áreas de circulação." },
-    { nome: "Cenografia", foto: "sel-716885932",
-      texto: "Painéis temáticos e ambientação visual alinhados à identidade de cada evento." },
-    { nome: "Estrutura e montagem", foto: "mul-569810158",
-      texto: "Montagem de palcos, portais e estruturas para painéis." },
-    { nome: "Iluminação", foto: "sel-716722789",
-      texto: "Iluminação de palco, plenária e ambientes." },
-    { nome: "Ambientação de espaços", foto: "sel-715870753",
-      texto: "Áreas de negócios, salas e plenárias prontas para receber o público." }
+    /*
+     * Agrupamentos de navegação (não são nomes oficiais de departamentos).
+     * itens: serviços citados na bio e nos materiais oficiais.
+     * foto: só quando existe fotografia real daquele tipo de serviço; null = sem foto.
+     */
+    { nome: "Audiovisual", foto: "mul-572602107",
+      itens: ["Painéis de LED", "Projeção", "Sonorização", "Iluminação"],
+      texto: "Imagem, som e luz para palcos, plenárias e ambientes." },
+    { nome: "Estruturas", foto: "con-576527816",
+      itens: ["Estruturas para eventos", "Box truss", "Palco", "Mobiliário"],
+      texto: "Estrutura física do evento, do palco ao mobiliário." },
+    { nome: "Cenografia e stands", foto: "sel-716885932",
+      itens: ["Cenografia", "Decoração", "Stands", "Projetos personalizados"],
+      citacao: "Um stand bem planejado posiciona sua marca.",
+      texto: "Projetos personalizados, estrutura de alto padrão e identidade visual em cada detalhe." },
+    { nome: "Comunicação visual", foto: "sel-715870753",
+      itens: ["Backdrops", "Totens"],
+      texto: "Peças que levam a identidade do evento e das marcas para o espaço." },
+    { nome: "Projetos e suporte técnico", foto: null,
+      itens: ["Assessoria técnica", "Projetos", "Informática"],
+      texto: "Planejamento técnico e suporte para o evento acontecer como foi projetado." }
   ]
 };
