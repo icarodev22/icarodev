@@ -1,8 +1,10 @@
 /*
- * 01 · LED REVEAL — abertura institucional (máx. 2 s, 1x por sessão)
- * Módulos de uma parede de LED acendem por regiões, formam uma composição
- * abstrata, a assinatura T&C aparece e os módulos se abrem revelando o Hero.
- * Se qualquer coisa falhar, o CSS remove a camada sozinho em 3,2 s.
+ * ABERTURA LED — 1x por sessão, ~1,8 s, com "Pular abertura" (ou Esc).
+ * Módulos de tamanho e espaçamento fixos (como um gabinete de LED) acendem
+ * progressivamente formando faixas diagonais discretas; a assinatura T&C
+ * aparece nítida e os módulos se apagam em onda, revelando o Hero.
+ * Brilho contido: nenhum módulo passa de ~55% de intensidade.
+ * Se o script falhar, o CSS remove a camada sozinho em 3 s.
  */
 (function () {
   'use strict';
@@ -15,107 +17,84 @@
   var cv = box && box.querySelector('canvas');
   var logo = box && box.querySelector('.intro__logo');
   var ctx = cv && cv.getContext && cv.getContext('2d');
-  var encerrado = false;
+  var encerrado = false, DUR = 1800;
 
   function encerrar(rapido) {
     if (encerrado) return;
     encerrado = true;
     try { sessionStorage.setItem('tc-abertura', '1'); } catch (e) {}
     var concluir = function () { html.classList.remove('com-abertura'); box.style.display = 'none'; fim(); };
-    if (rapido && box.animate) {
-      box.classList.add('is-out');
-      box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }).onfinish = concluir;
-    } else concluir();
+    if (rapido && box.animate) box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out', fill: 'forwards' }).onfinish = concluir;
+    else concluir();
   }
-
   if (!ctx) { encerrar(); return; }
-
   box.querySelector('.intro__skip').addEventListener('click', function () { encerrar(true); });
   addEventListener('keydown', function k(e) { if (e.key === 'Escape') { removeEventListener('keydown', k); encerrar(true); } });
 
-  var dpr = Math.min(devicePixelRatio || 1, 1.5);
+  var dpr = Math.min(devicePixelRatio || 1, 2);
   var W = innerWidth, H = innerHeight;
-  cv.width = W * dpr; cv.height = H * dpr;
-  ctx.scale(dpr, dpr);
-
-  var mobile = W < 760;
-  var cell = Math.max(mobile ? 16 : 14, Math.round(Math.min(W, H) / (mobile ? 22 : 30)));
-  var gap = Math.max(2, Math.round(cell * 0.16));
-  var cols = Math.ceil(W / cell) + 1, rows = Math.ceil(H / cell) + 1;
-  var ox = (W - cols * cell) / 2, oy = (H - rows * cell) / 2;
+  cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
+  var PASSO = W < 760 ? 16 : 20, GAP = 3, LADO = PASSO - GAP, RAIO = 2;
+  var cols = Math.ceil(W / PASSO) + 1, rows = Math.ceil(H / PASSO) + 1;
+  var ox = Math.round((W - cols * PASSO) / 2), oy = Math.round((H - rows * PASSO) / 2);
   var cx = W / 2, cy = H / 2, maxD = Math.hypot(cx, cy);
 
-  // hash determinístico (sem aleatoriedade entre acessos)
-  function h(i, j) { var n = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return n - Math.floor(n); }
-  function band(x, y, ax, ay, bx, by, w) {
+  function hash(i, j) { var n = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return n - Math.floor(n); }
+  function faixa(x, y, ax, ay, bx, by, w) {
     var dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
     var t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L));
     var px = ax + t * dx - x, py = ay + t * dy - y;
     return { v: Math.exp(-(px * px + py * py) / (2 * w * w)), t: t };
   }
-
   var cells = [];
   for (var j = 0; j < rows; j++) for (var i = 0; i < cols; i++) {
-    var x = ox + i * cell + cell / 2, y = oy + j * cell + cell / 2;
-    var nx = x / W, ny = y / H;
-    // três faixas diagonais e uma horizontal: composição abstrata de painel
-    var b1 = band(nx, ny, -0.05, 0.95, 0.62, 0.18, 0.075);
-    var b2 = band(nx, ny, 0.40, 1.05, 1.05, 0.42, 0.06);
-    var b3 = band(nx, ny, 0.70, 0.08, 1.05, 0.02, 0.05);
-    var b4 = band(nx, ny, 0.05, 0.62, 0.30, 0.62, 0.035);
-    var best = [b1, b2, b3, b4].reduce(function (a, b, k) { return b.v > a.v ? { v: b.v, t: b.t, k: k } : a; }, { v: 0, t: 0, k: 0 });
-    var r = h(i, j);
-    var I = best.v > 0.18 ? best.v * (0.55 + r * 0.45) : (r > 0.985 ? 0.25 : 0);
+    var x = ox + i * PASSO, y = oy + j * PASSO, nx = (x + LADO / 2) / W, ny = (y + LADO / 2) / H;
+    var a = faixa(nx, ny, -0.1, 0.92, 0.7, 0.12, 0.06), b = faixa(nx, ny, 0.35, 1.08, 1.1, 0.38, 0.05);
+    var m = a.v > b.v ? a : b, r = hash(i, j);
+    var I = m.v > 0.22 ? m.v * (0.3 + r * 0.25) : 0;
     var d = Math.hypot(x - cx, y - cy) / maxD;
     cells.push({
-      x: x, y: y, I: I, cyan: best.k === 1 || best.k === 3 ? 0.8 : 0.25 + r * 0.3,
-      on: 160 + best.t * 520 + r * 160,
-      dim: Math.max(0, 1 - Math.hypot((x - cx) / (W * 0.28), (y - cy) / (H * 0.24))),
-      off: 1240 + d * 460 + r * 60
+      x: x, y: y, I: I, tom: a.v > b.v ? 0.25 + r * 0.2 : 0.55 + r * 0.25,
+      on: 120 + m.t * 520 + r * 120,
+      dim: Math.max(0, 1 - Math.hypot((x - cx) / (W * 0.22), (y - cy) / (H * 0.2))),
+      off: 1180 + d * 420 + r * 50
     });
   }
+  function rr(x, y, s) { ctx.beginPath(); ctx.moveTo(x + RAIO, y); ctx.arcTo(x + s, y, x + s, y + s, RAIO); ctx.arcTo(x + s, y + s, x, y + s, RAIO); ctx.arcTo(x, y + s, x, y, RAIO); ctx.arcTo(x, y, x + s, y, RAIO); ctx.fill(); }
 
-  var t0 = performance.now();
-  box.style.background = 'transparent';
   if (logo.animate) {
     logo.animate([
-      { opacity: 0, transform: 'translate(-50%,-50%) scale(.985)' },
-      { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: 0.3 },
-      { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: 0.68 },
-      { opacity: 0, transform: 'translate(-50%,-50%) scale(1.035)' }
-    ], { duration: 1150, delay: 760, easing: 'cubic-bezier(.22,.61,.36,1)', fill: 'both' });
+      { opacity: 0, transform: 'translate(-50%,-50%) scale(.98)' },
+      { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: 0.35 },
+      { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: 0.7 },
+      { opacity: 0, transform: 'translate(-50%,-50%) scale(1)' }
+    ], { duration: 1050, delay: 640, easing: 'cubic-bezier(.22,.61,.36,1)', fill: 'both' });
   } else logo.style.opacity = 1;
 
-  var navy = [4, 9, 20], blue = [24, 70, 184], cyan = [67, 195, 236];
+  var A = [29, 78, 208], B = [159, 192, 255];
+  var t0 = performance.now();
+  box.style.background = 'transparent';
   function frame(now) {
     if (encerrado) return;
-    var t = now - t0;
-    // fundo: azul-marinho que se abre no fim
-    var bgA = t < 1350 ? 1 : Math.max(0, 1 - (t - 1350) / 600);
+    var t = now - t0, bg = t < 1250 ? 1 : Math.max(0, 1 - (t - 1250) / 550);
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = 'rgba(' + navy + ',' + bgA + ')';
+    ctx.fillStyle = 'rgba(6,9,15,' + bg + ')';
     ctx.fillRect(0, 0, W, H);
-
     for (var k = 0; k < cells.length; k++) {
-      var c = cells[k];
-      var s = cell - gap, a;
+      var c = cells[k], al;
       if (t < c.off) {
-        a = c.I * Math.min(1, Math.max(0, (t - c.on) / 220));
-        if (t > 760) a *= 1 - c.dim * 0.8 * Math.min(1, (t - 760) / 300); // abre espaço para a logo
-        a = Math.max(a, 0.045 * bgA);                                     // módulo apagado (grade visível)
+        al = c.I * Math.min(1, Math.max(0, (t - c.on) / 260));
+        if (t > 640) al *= 1 - c.dim * 0.85 * Math.min(1, (t - 640) / 280);
+        al = Math.max(al, 0.035 * bg); // módulo apagado: a grade aparece de leve
       } else {
-        var p = Math.min(1, (t - c.off) / 300);
-        a = (Math.max(c.I * (1 - c.dim * 0.8), 0.045)) * (1 - p) * bgA;
-        s = (cell - gap) * (1 + p * 0.9);                                  // módulos se expandem ao abrir
+        al = Math.max(c.I * (1 - c.dim * 0.85), 0.035) * (1 - Math.min(1, (t - c.off) / 260)) * bg;
       }
-      if (a <= 0.004) continue;
-      var m = c.cyan;
-      ctx.fillStyle = 'rgba(' + Math.round(blue[0] + (cyan[0] - blue[0]) * m) + ',' + Math.round(blue[1] + (cyan[1] - blue[1]) * m) + ',' + Math.round(blue[2] + (cyan[2] - blue[2]) * m) + ',' + a.toFixed(3) + ')';
-      ctx.fillRect(c.x - s / 2, c.y - s / 2, s, s);
+      if (al <= 0.004) continue;
+      ctx.fillStyle = 'rgba(' + Math.round(A[0] + (B[0] - A[0]) * c.tom) + ',' + Math.round(A[1] + (B[1] - A[1]) * c.tom) + ',' + Math.round(A[2] + (B[2] - A[2]) * c.tom) + ',' + al.toFixed(3) + ')';
+      rr(c.x, c.y, LADO);
     }
-    if (t < 2000) requestAnimationFrame(frame); else encerrar();
+    if (t < DUR) requestAnimationFrame(frame); else encerrar();
   }
   requestAnimationFrame(frame);
-  // salvaguarda caso requestAnimationFrame seja suspenso (aba em segundo plano)
-  setTimeout(function () { encerrar(); }, 2600);
+  setTimeout(function () { encerrar(); }, 2500);
 })();

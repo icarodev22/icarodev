@@ -1,8 +1,8 @@
 /*
  * SISTEMA DE MOVIMENTO — T&C
- * Sem bibliotecas: IntersectionObserver + transições CSS + Web Animations.
- * (GSAP não foi usado: os efeitos são de revelação e deslocamento simples,
- *  que o navegador executa nativamente em transform/opacity/clip-path.)
+ * Sem bibliotecas: IntersectionObserver + transições CSS + requestAnimationFrame.
+ * GSAP/ScrollTrigger não foram necessários: a galeria horizontal é um único
+ * transform calculado a partir da rolagem, sem interpolação que atrase o gesto.
  */
 (function () {
   'use strict';
@@ -28,47 +28,35 @@
     (kids || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return e;
   };
+  M.lerp = function (a, b, t) { return a + (b - a) * t; };
+  M.clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
 
-  /* ---------- revelação na rolagem ---------- */
+  /* ---------- revelação na rolagem ----------
+     data-r="up" | "title" | "mask" | "stagger" (filhos entram em sequência) */
   var io = null;
   if ('IntersectionObserver' in window && !M.reduz) {
     io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.1 });
   }
   M.observar = function (n) {
     if (n.classList.contains('is-in')) return;
+    if (n.dataset.r === 'stagger') Array.prototype.forEach.call(n.children, function (c, i) { c.style.setProperty('--i', i); });
     if (io) io.observe(n); else n.classList.add('is-in');
   };
   M.revelar = function (root, filtro) {
-    M.$$('[data-reveal]', root || document).filter(filtro || Boolean).forEach(M.observar);
+    M.$$('[data-r]', root || document).filter(filtro || Boolean).forEach(M.observar);
   };
 
-  /* ---------- parallax suave (só elementos visíveis) ---------- */
-  var plx = [], vis = new Set(), ticking = false;
-  var pio = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
-    es.forEach(function (e) { e.isIntersecting ? vis.add(e.target) : vis.delete(e.target); });
-    pedir();
-  }, { rootMargin: '10% 0px' }) : null;
-  M.parallax = function (node, f) {
-    if (M.reduz || M.leve || M.toque || !pio) return;
-    node.__f = f; plx.push(node); pio.observe(node);
+  /* ---------- visibilidade (para pausar o que está fora da tela) ---------- */
+  M.aoVer = function (node, cb, margem) {
+    if (!('IntersectionObserver' in window)) { cb(true); return; }
+    new IntersectionObserver(function (es) { es.forEach(function (e) { cb(e.isIntersecting); }); }, { rootMargin: margem || '0px' }).observe(node);
   };
-  function pedir() { if (!ticking) { ticking = true; requestAnimationFrame(quadro); } }
-  function quadro() {
-    ticking = false;
-    var vh = innerHeight;
-    vis.forEach(function (n) {
-      var r = n.getBoundingClientRect();
-      var d = (r.top + r.height / 2 - vh / 2) / vh;
-      n.style.transform = 'translate3d(0,' + (d * n.__f * 100).toFixed(2) + 'px,0)';
-    });
-  }
-  addEventListener('scroll', pedir, { passive: true });
 
-  /* ---------- transição entre visualizações (varredura de painel) ---------- */
+  /* ---------- transição entre visualizações ---------- */
   var wipe = null, emCurso = false;
   M.transicao = function (troca) {
     wipe = wipe || document.getElementById('wipe');
@@ -78,16 +66,16 @@
     setTimeout(function () {
       try { troca(); } finally {
         wipe.className = 'wipe is-out';
-        setTimeout(function () { wipe.className = 'wipe'; emCurso = false; }, 360);
+        setTimeout(function () { wipe.className = 'wipe'; emCurso = false; }, 340);
       }
-    }, 280);
+    }, 260);
   };
 
   /* ---------- foco preso em diálogos ---------- */
   M.prenderFoco = function (box, ev) {
     if (ev.key !== 'Tab') return;
-    var f = M.$$('a[href],button:not([disabled]),input,[tabindex]:not([tabindex="-1"]),video[controls]', box)
-      .filter(function (n) { return n.offsetParent !== null || n === document.activeElement; });
+    var f = M.$$('a[href],button:not([disabled]),input,[tabindex]:not([tabindex="-1"])', box)
+      .filter(function (n) { return n.offsetParent !== null; });
     if (!f.length) return;
     var a = f[0], z = f[f.length - 1];
     if (ev.shiftKey && document.activeElement === a) { z.focus(); ev.preventDefault(); }

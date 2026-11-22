@@ -1,110 +1,140 @@
 # Grupo Telões & Cia — site institucional
 
-Site estático (HTML + CSS + JavaScript, sem build e sem dependências em produção).
+Site estático em HTML, CSS e JavaScript puro. Não precisa de build e não usa dependências externas em produção.
 
 ## Como abrir
 
 - **Rápido:** dê dois cliques em `index.html`.
-- **Recomendado (mais fiel à hospedagem):** na pasta do projeto, rode
+- **Recomendado (mais próximo de um servidor real):** dentro da pasta do projeto, rode
   ```bash
   python3 -m http.server 8080
   ```
   e acesse `http://localhost:8080/`.
-- **Publicar:** envie a pasta inteira para qualquer hospedagem estática (Netlify, Vercel, GitHub Pages, cPanel…).
+- **Publicar:** envie a pasta inteira para uma hospedagem de arquivos estáticos.
 
 Parâmetros úteis no endereço:
-- `?revisao`: mostra um painel com o conteúdo que ainda falta preencher.
-- `?semabertura`: pula a abertura LED.
-- `#apresentacao`: abre direto o modo Apresentação Comercial.
-- `#video/<id>`: abre um vídeo específico (ex.: `#video/corrida-pink-01`).
 
-## Estrutura
+| Parâmetro | Efeito |
+|---|---|
+| `?revisao` | Mostra a lista do conteúdo que ainda falta. |
+| `?semabertura` | Pula a abertura LED. |
+| `#apresentacao` | Abre direto a apresentação comercial. |
+| `#video/<id>` e `#motion/<id>` | Abrem um vídeo ou motion específico. |
 
-```
-index.html
-apresentacao-teloes.pdf          PDF da apresentação comercial (8 slides)
-assets/
-  css/site.css                   estilos e sistema de movimento
-  fonts/                         Archivo, Source Serif 4 e IBM Plex Mono (locais, licença OFL)
-  img/logo/                      assinatura T&C (extraída do vídeo institucional)
-  qr/                            QR codes do PDF
-  js/
-    dados.js                     ← TODO o conteúdo do site (eventos, fotos, vídeos, motions, contato)
-    movimento.js                 revelação na rolagem, parallax e transições
-    abertura.js                  LED Reveal
-    fundo.js                     Background Tech Flow
-    player.js                    player + vitrine de Vídeos e Motions
-    site.js                      header, menu, galeria, história, contato
-    apresentacao.js              modo Apresentação Comercial
-  institucional/bastidores/      vídeo de bastidores (só em Nossa História)
-  producoes/<evento>/
-    fotos/                       só fotografias → Produções realizadas
-    videos/                      só vídeos      → Vídeos
-    motions/                     só motions     → Motions
-scripts/
-  preparar_midias.py             gera tamanhos responsivos, capas e logo a partir dos originais
-  gerar_qr.py                    gera os QR codes (pip install segno)
-  gerar_pdf.js                   gera o PDF da apresentação (Playwright)
-  validar.js                     testes automáticos (Playwright)
-previa/                          capturas de tela
-```
+## Direção visual (v3 — estrutura fluida)
+
+- **Fundo escuro contínuo.** Por trás de tudo há linhas finas e lentas que seguem o traço da assinatura T&C. Os quadrados luminosos ficam reservados à abertura LED.
+- **Superfícies azuis com bordas orgânicas.** Aparecem só em dois pontos: Soluções e Contato, cada uma com um recorte assimétrico próprio.
+- **Sobreposições controladas.** A terceira fotografia de Nossa História avança sobre a superfície de Soluções, e a fotografia de Soluções ultrapassa o topo da superfície azul.
+- **Bordas arredondadas.**
+  - Fotografias: 20 a 32 px.
+  - Players: 20 px.
+  - Botões: formato pílula.
+- **Vidro só onde faz sentido.** O efeito translúcido aparece no header flutuante, nos controles sobre vídeo e nos botões da janela de bastidores.
+- **Uma curva de movimento.** Entradas e mudanças de estado usam `cubic-bezier(.22, 1, .36, 1)`, sem efeito elástico.
+
+### Tipografia
+
+Os títulos usam **Manrope** (pesos 500 e 600). Textos e interface usam **Inter** (pesos 400 a 600). As fontes estão em `assets/fonts/` e funcionam sem internet.
+
+A escala é fluida, feita com `clamp()`:
+
+| Elemento | Tamanho |
+|---|---|
+| Título do Hero | 32 a 60 px |
+| Títulos de seção | 26 a 46 px |
+| Serviços | 19 a 27 px |
+| Texto | 15 a 17,5 px |
+| Navegação | 14 px |
+
+O espaçamento entre letras é de −0,03 a −0,04 em nos títulos e próximo de zero no texto. Não há rótulos repetidos acima dos títulos, numeração decorativa nem textos em caixa alta.
+
+## Seções
+
+1. **Hero THE STAGE.** Fotografia real em moldura arredondada, com a janela do vídeo de bastidores integrada.
+   - O vídeo começa sozinho, sem som e em loop.
+   - Há botões de play/pause e de som.
+   - O movimento do cursor revela a janela, com interpolação suave e limites.
+   - Ao rolar, o recorte se expande, o vídeo ganha destaque e a imagem recua para revelar a seção seguinte.
+   - No mobile, a composição é própria, com o vídeo visível sem rolar.
+2. **Nossa História.** Composição assimétrica com três fotogramas reais da equipe, tirados do vídeo institucional, e o texto distribuído entre as imagens.
+3. **Soluções.** Seletor editorial sobre a superfície azul.
+   - A fotografia troca com uma máscara suave.
+   - O serviço ativo ganha cor, peso e um pequeno indicador.
+   - "Falar sobre…" leva ao contato já com o assunto preenchido.
+4. **Produções realizadas.** Começa direto nas fotografias.
+   - No desktop, a galeria corre na horizontal conforme a rolagem vertical, com profundidade discreta.
+   - No mobile, cada evento é um carrossel com scroll snap.
+   - "Ver produção" abre a visualização exclusiva daquele evento.
+5. **Vídeos.** Sala de exibição minimalista, com seletor de eventos e player na proporção original (9:16 ganha composição própria). Ao lado ficam as capas reais dos outros eventos.
+6. **Motions.** Galeria de peças em proporção original, com player dedicado (loop, som, tela cheia). **A seção e o item de menu ficam ocultos enquanto não houver arquivos.** Ao cadastrar o primeiro motion, os dois aparecem sozinhos.
+7. **Contato.** Superfície azul com recorte orgânico, assinatura, título comercial e botão principal (WhatsApp quando configurado; Instagram até lá).
+
+A **apresentação comercial** (`#apresentacao` ou o link no header) tem 8 slides na nova identidade e exporta em PDF 16:9 (`apresentacao-teloes.pdf`).
 
 ## Separação das mídias
 
-Cada arquivo está ligado a **um evento** e a **um tipo**, em `assets/js/dados.js`:
+| Área | Conteúdo |
+|---|---|
+| Produções | 10 fotografias de 3 eventos: Multiverso Verisure, Seleção Pharmapele 2026, Conexão Fuiali |
+| Vídeos | 3 vídeos: 3º Congresso Estadual das APAEs/PE, Corrida Pink 2026, evento sem nome confirmado |
+| Motions | Nenhum arquivo recebido |
+| Hero | Vídeo de bastidores (não se repete em outro lugar) |
+| Nossa História | Três fotogramas do vídeo institucional (`assets/institucional/equipe/`) |
 
-| Área | Conteúdo | Eventos |
-|---|---|---|
-| Produções realizadas | 10 fotografias | Multiverso Verisure (4), Seleção Pharmapele 2026 (3), Conexão Fuiali (3) |
-| Vídeos | 3 vídeos | 3º Congresso Estadual das APAEs/PE, Corrida Pink 2026, evento sem nome confirmado |
-| Motions | nenhum arquivo recebido | estrutura pronta, mostra "Em breve." |
-| Nossa História | vídeo de bastidores | institucional |
+Todo o conteúdo fica em `assets/js/dados.js`:
+- O título do Hero é editável (`hero.titulo`, e `\n` quebra a linha).
+- Cada arquivo está ligado a um evento e a um tipo de mídia.
 
-Os nomes dos eventos foram **transcritos das peças visíveis** nas fotos e nos vídeos (painéis, telões e cenografia). Nenhum nome foi inventado.
+### Adicionar um motion
 
-### Como adicionar conteúdo
-
-1. Coloque o arquivo em `assets/producoes/<evento>/<fotos|videos|motions>/`.
-2. Fotos: rode `python3 scripts/preparar_midias.py <pasta_fotos> <pasta_videos>` (depois de acrescentar o arquivo ao mapeamento no topo do script) ou exporte manualmente as larguras 480/960/original.
-3. Vídeos e motions: deixe `<id>.mp4`, `<id>-capa.jpg` e `<id>-mini.jpg` na pasta e acrescente uma entrada em `dados.js`:
+1. Coloque `<id>.mp4`, `<id>-capa.jpg` e `<id>-mini.jpg` em `assets/producoes/<evento>/motions/`.
+2. Acrescente a entrada em `motions` no `dados.js`:
    ```js
    { id: "abertura-01", evento: "selecao-pharmapele-2026",
      pasta: "assets/producoes/selecao-pharmapele-2026/motions",
      w: 1920, h: 1080, duracao: 12, loop: true, audio: false }
    ```
-   O formato (16:9, 9:16, 1:1 ou painel especial) é calculado a partir de `w`/`h`, e a proporção original é sempre preservada.
-4. Para atualizar o PDF: `node scripts/gerar_pdf.js http://localhost:8080/ apresentacao-teloes.pdf`.
 
-## O que foi implementado
+### Atualizar o PDF
 
-- **LED Reveal:** módulos de painel acendem por regiões, a assinatura T&C aparece e os módulos se abrem sobre o Hero. Dura 2 s, roda uma vez por sessão e tem botão "Pular abertura" (ou Esc). Se o script falhar, a camada some sozinha em 3,2 s. Não roda com `prefers-reduced-motion`.
-- **Tech Flow:** linhas finas azul/ciano que seguem o traço da assinatura, sobre uma malha de módulos. Os pontos de luz correm sobre as linhas, sem partículas soltas. Roda a 30 fps no desktop e 15 fps no mobile, pausa quando a aba fica oculta ou quando uma visualização em tela cheia está aberta, e vira um quadro estático com movimento reduzido.
-- **Cinematic scroll:** as fotos principais aparecem com clip-path e escala; as secundárias, com opacidade e deslocamento; os títulos sobem por linha, com máscara. Há parallax leve, só no desktop e só em elementos visíveis. A página não sequestra a rolagem.
-- **Hero:** usa foto real (Multiverso Verisure) com deslocamento sutil de mouse no desktop e composição estável no mobile. Tem dois caminhos ("Conhecer a T&C" e "Explorar produções") e emenda na seção Nossa História por sobreposição, sem corte seco.
-- **Nossa História:** capa cinematográfica (quadro original nítido sobre um fundo ambiente). Ao clicar, a área se expande e o vídeo toca com controles e tela cheia, na proporção original.
-- **Produções:** cada evento tem uma composição assimétrica própria. Ao passar o mouse, aparecem o nome do evento e a posição da foto. A visualização imersiva troca as fotos com máscara e avança de um evento para o outro sem fechar (teclado, toque, miniaturas, PgUp/PgDn). No mobile, cada evento vira um carrossel com scroll-snap e indicadores discretos, sem setas.
-- **Vídeos e Motions:** player principal com seletor horizontal de eventos e miniaturas. O arquivo só é baixado no play. Há reprodução/pausa, barra de posição, som, tela cheia, aviso de carregamento e erro com botão "Tentar novamente". Só um vídeo toca por vez em todo o site.
-- **Header:** diminui e ganha fundo translúcido na rolagem, indica a seção ativa, some ao descer e volta ao subir. No mobile, o menu ocupa a tela, abre na vertical com itens em sequência, fecha ao escolher uma seção, prende o foco e fecha com Esc.
-- **Transições:** varredura de painel (máscara + linha de luz) ao entrar e sair da apresentação, máscara expandindo a partir da foto clicada na galeria, e máscara com deslocamento na troca de vídeo. Nenhuma tela de loading.
-- **Apresentação comercial:** 8 slides compostos de forma independente. A transição usa módulos de LED em diagonal. Funciona com teclado (← → espaço PgUp PgDn Home End F Esc), toque, barra de progresso, tela cheia e botão "Voltar ao site". "Exportar PDF" abre a impressão do navegador. O campo "Preparado para" é editável e fica salvo no navegador.
-- **Contato:** fundo em degradê do azul-marinho ao azul institucional, assinatura em destaque e botão de contorno fino com seta integrada.
-- **Sistema de movimento** (`site.css`, topo): microinterações de 200 ms, textos de 480 ms, fotos de 760 ms e transições de visualização de 560 ms, com curvas sem efeito elástico. As animações usam só transform, opacity e clip-path.
-- **GSAP:** não foi usado. Tudo funciona com IntersectionObserver, transições CSS e Web Animations nativos, sem dependências externas.
+```bash
+node scripts/gerar_pdf.js http://localhost:8080/ apresentacao-teloes.pdf
+```
 
 ## Validação
 
-O script `node scripts/validar.js http://localhost:8080/ validacao/ [axe.min.js]` passou em **49 de 49 verificações**, entre elas:
-abertura (duração, uma vez por sessão, pular), header, seção ativa, separação das mídias, galeria imersiva, troca de evento, play, pausa do vídeo anterior, link direto, apresentação, CLS 0,000, LCP local de 132 ms, axe-core WCAG 2 A/AA sem violações, menu mobile, carrossel com snap, ausência de rolagem horizontal, movimento reduzido e funcionamento sem JavaScript.
+O comando abaixo roda **63 verificações, e as 63 passam**:
 
-## Pendências — materiais que a T&C ainda precisa enviar
+```bash
+node scripts/validar.js http://localhost:8080/ validacao/ [axe.min.js]
+```
 
-1. **Número de WhatsApp.** Enquanto ele não chega, o botão de contato aponta para o Instagram. Preencha `contato.whatsapp` e `whatsappExibicao` em `dados.js`.
-2. **Texto institucional** de Nossa História (`empresa.historia`). Hoje a seção usa apenas as frases do próprio vídeo de bastidores.
-3. **Nome oficial do evento** do vídeo `video-01` (Fenacon/Sergipe aparecem nas imagens, mas o nome do evento não). Hoje ele aparece como "Nome a confirmar".
+O que elas cobrem:
+- **Abertura:** duração, exibição uma vez por sessão e botão de pular.
+- **Hero:** autoplay silencioso, loop, revelação pelo cursor, som, play/pause e expansão na rolagem.
+- **Header e navegação:** comportamento do header e seção ativa.
+- **Mídias:** separação entre fotos, vídeos e motions.
+- **Nossa História e Soluções:** proporção das fotos e troca de foto na seleção.
+- **Galeria horizontal:** avanço junto com a rolagem e liberação da rolagem depois dela.
+- **Visualização de produção e vídeos:** reprodução, troca de vídeo e link direto.
+- **Motions:** testados com um dado temporário (proporção, loop, abrir e fechar).
+- **Apresentação.**
+- **Desempenho:** CLS 0 e LCP local de cerca de 100 ms.
+- **Acessibilidade:** axe-core WCAG 2 A/AA sem violações.
+- **Mobile:** vídeo visível no Hero, menu, carrossel e ausência de rolagem horizontal.
+- **Sem animação e sem JavaScript:** o site continua funcionando.
+
+Revisei também as larguras 1440, 1280, 768, 390 e 360 px, sem rolagem horizontal em nenhuma.
+
+## Materiais que ainda faltam
+
+1. Número de **WhatsApp** e **e-mail** comercial (`contato` em `dados.js`).
+2. **Texto institucional** oficial para Nossa História.
+3. **Nome oficial** do evento do vídeo `video-01` (hoje aparece como "Nome a confirmar").
 4. **Arquivos de motion**, com o evento de cada um.
-5. **Fotos de montagem**, para a narrativa preparação → operação → entrega. Nenhuma foi recebida, então a narrativa não foi criada.
-6. **Logo oficial em vetor (SVG).** A atual foi extraída do quadro final do vídeo institucional.
-7. **Códigos de cor oficiais** (manual da marca), para confirmar os tons usados.
-8. **Confirmação** da lista de Soluções e dos nomes de eventos transcritos.
-9. **Endereço público do site** (`siteUrl`), para que os links e QR codes do PDF abram cada vídeo. Hoje eles apontam para o Instagram.
-10. A **prévia HTML da aba Vídeos** citada no briefing não veio nos anexos. A aba segue o conceito descrito: player principal, seletor de eventos e vídeos associados.
+5. **Fotos de montagem/operação** (estruturas em execução), para reforçar Nossa História e Soluções.
+6. **Logo em vetor (SVG)** e códigos de cor do manual da marca.
+7. Confirmação da lista de **Soluções** e dos nomes de eventos transcritos das peças.
+8. **Endereço público do site** (`siteUrl`), para os links do PDF abrirem cada vídeo. Hoje apontam para o Instagram.
+9. O documento de referência "Hyper-Saturated Fluid" e as capturas citadas nos pedidos não chegaram como anexo. A direção fluida seguiu a descrição escrita.

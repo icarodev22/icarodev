@@ -16,125 +16,124 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function box(x, y, w, h, extra) { return 'position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;' + (h ? 'height:' + h + 'px;' : '') + (extra || ''); }
-  function foto(f, x, y, w, h) {
+  function foto(f, x, y, w, h, raio) {
     if (!f) return '';
     var u = M.srcset(f);
-    return '<img src="' + u.max + '" alt="' + esc(f.alt) + '" style="' + box(x, y, w, h, 'object-fit:cover;background:' + f.cor) + '" loading="lazy">';
+    return '<img src="' + u.max + '" alt="' + esc(f.alt) + '" style="' + box(x, y, w, h, 'object-fit:cover;background:' + f.cor + (raio != null ? ';border-radius:' + raio + 'px' : '')) + '" loading="lazy">';
   }
+  function img(src, alt, x, y, w, h, extra) { return '<img src="' + src + '" alt="' + esc(alt) + '" style="' + box(x, y, w, h, 'object-fit:cover;' + (extra || '')) + '" loading="lazy">'; }
   function nome(slug) { return esc(M.nomeEvento(slug)); }
   function comp(slug) { var e = TC.eventos[slug] || {}; return e.complemento ? esc(e.complemento) : ''; }
   var LOGO = 'assets/img/logo/tc-assinatura-branca.png';
   function rodape(n) {
-    return '<div class="sl__foot"><img src="' + LOGO + '" alt=""><span>Grupo Telões &amp; Cia · @' + esc(TC.contato.instagram) + '</span><span class="mono">' + String(n).padStart(2, '0') + '</span></div>';
+    return '<div class="sl__foot"><span style="display:flex;align-items:center;gap:16px"><img src="' + LOGO + '" alt="">Grupo Telões &amp; Cia</span><span>' + String(n).padStart(2, '0') + '</span></div>';
   }
-  function linkVideo(tipo, id) {
-    return TC.siteUrl ? TC.siteUrl.replace(/\/$/, '') + '/#' + tipo + '/' + id : IG;
-  }
+  function linkVideo(tipo, id) { return TC.siteUrl ? TC.siteUrl.replace(/\/$/, '') + '/#' + tipo + '/' + id : IG; }
 
   /* ---------------- composição dos slides ---------------- */
   function montar() {
-    var html = [], n = 0, fotoPor = {}, evs = [];
-    TC.fotos.forEach(function (f) { if (!fotoPor[f.evento]) { fotoPor[f.evento] = []; evs.push(f.evento); } fotoPor[f.evento].push(f); });
+    var html = [], n = 1, fotoPor = {}, evs = [], porId = {};
+    TC.fotos.forEach(function (f) { porId[f.arquivo] = f; if (!fotoPor[f.evento]) { fotoPor[f.evento] = []; evs.push(f.evento); } fotoPor[f.evento].push(f); });
     var data = new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
     var cliente = ''; try { cliente = localStorage.getItem('tc-apres-cliente') || ''; } catch (e) {}
+    var H = TC.hero || {}, b = TC.bastidores;
 
-    // 1 · capa
+    // 1 · capa — o palco + a janela de bastidores, como no site
     html.push('<section class="sl" aria-label="Capa">' +
-      foto(TC.fotos[1], 700, 0, 900, 900) +
-      '<div style="' + box(560, 0, 520, 900, 'background:linear-gradient(90deg,#060d1d 0%,rgba(6,13,29,.85) 45%,rgba(6,13,29,0))') + '"></div>' +
-      '<img src="' + LOGO + '" alt="T&amp;C" style="' + box(80, 96, 260, 0, 'height:auto') + '">' +
-      '<p class="sl__k" style="' + box(80, 420, 600) + '">Apresentação comercial</p>' +
-      '<h2 class="sl__h" style="' + box(80, 460, 700) + '">Grupo Telões<br>&amp; Cia</h2>' +
-      '<p class="sl__s" style="' + box(80, 720, 620) + '">Preparado para <span class="sl__edit" contenteditable="true" spellcheck="false" data-ph="nome do cliente" id="sl-cliente">' + esc(cliente) + '</span></p>' +
-      '<p class="sl__s" style="' + box(80, 770, 620) + '">' + esc(data) + '</p>' +
+      foto(porId[H.foto] || TC.fotos[0], 40, 40, 1520, 820, 28) +
+      '<div style="' + box(40, 40, 1520, 820, 'border-radius:28px;background:linear-gradient(90deg,rgba(6,9,15,.86) 0%,rgba(6,9,15,.5) 38%,rgba(6,9,15,0) 62%),linear-gradient(0deg,rgba(6,9,15,.6),rgba(6,9,15,0) 45%)') + '"></div>' +
+      img(b.pasta + '/' + b.id + '-capa.jpg', 'Bastidores da equipe', 1200, 300, 300, 533, 'border-radius:20px;box-shadow:0 0 0 1px rgba(255,255,255,.18)') +
+      '<img src="' + LOGO + '" alt="T&amp;C" style="' + box(110, 110, 150, 0, 'height:auto;border-radius:0') + '">' +
+      '<p class="sl__k" style="' + box(110, 520, 700) + '">Apresentação comercial</p>' +
+      '<h2 class="sl__h" style="' + box(110, 556, 760) + '">' + esc(H.titulo || 'Grupo Telões & Cia').replace(/\n/g, '<br>') + '</h2>' +
+      '<p class="sl__s" style="' + box(110, 748, 700) + '">Preparado para <span class="sl__edit" contenteditable="true" spellcheck="false" data-ph="nome do cliente" id="sl-cliente">' + esc(cliente) + '</span></p>' +
+      '<p class="sl__s" style="' + box(110, 784, 700) + '">Grupo Telões &amp; Cia · ' + esc(data) + '</p>' +
       '</section>');
 
-    // 2 · a empresa
-    var b = TC.bastidores, hist = (TC.empresa.historia || [])[0] || 'Bastidores da equipe Telões & Cia: alinhamento, troca de ideias e planejamento.';
-    html.push('<section class="sl" aria-label="A T&amp;C">' +
-      '<img src="' + b.pasta + '/' + b.id + '-capa.jpg" alt="Equipe T&amp;C em reunião" style="' + box(80, 70, 410, 730, 'object-fit:cover') + '">' +
-      '<p class="sl__k" style="' + box(620, 90, 600) + '">A T&amp;C</p>' +
-      '<h2 class="sl__h sl__h--m" style="' + box(620, 130, 860) + '">Planejamento é<br>trabalho de equipe.</h2>' +
-      '<p class="sl__p" style="' + box(620, 330, 760) + '">' + esc(hist) + '</p>' +
-      '<p class="sl__s" style="' + box(620, 690, 860, 0, 'line-height:1.9') + '">' + TC.solucoes.map(function (s) { return esc(s.nome); }).join('&nbsp;&nbsp;·&nbsp;&nbsp;') + '</p>' +
-      rodape(++n + 1) + '</section>');
+    // 2 · nossa história — quadros reais da equipe
+    var q = TC.equipe || [];
+    var hist = (TC.empresa.historia || [])[0] || 'Antes de cada produção, a equipe Telões & Cia se reúne para alinhar o trabalho.';
+    html.push('<section class="sl" aria-label="Nossa história">' +
+      '<h2 class="sl__h sl__h--s" style="' + box(80, 120, 600) + '">Planejamento é<br>trabalho de equipe.</h2>' +
+      '<p class="sl__p" style="' + box(80, 300, 560) + '">' + esc(hist) + '</p>' +
+      (q[0] ? img(q[0].arquivo, q[0].alt, 760, 80, 420, 525, 'border-radius:22px') : '') +
+      (q[1] ? img(q[1].arquivo, q[1].alt, 1200, 80, 320, 400, 'border-radius:22px') : '') +
+      (q[2] ? img(q[2].arquivo, q[2].alt, 1200, 500, 320, 300, 'border-radius:22px;object-position:50% 40%') : '') +
+      rodape(++n) + '</section>');
 
     // 3 · soluções
-    var fs = TC.fotos.filter(function (f) { return f.arquivo === TC.solucoes[0].foto; })[0];
+    var fs = porId[TC.solucoes[0].foto];
     html.push('<section class="sl" aria-label="Soluções">' +
-      '<p class="sl__k" style="' + box(80, 90, 600) + '">Soluções</p>' +
-      '<ol style="' + box(80, 150, 760) + '">' + TC.solucoes.map(function (s, i) {
-        return '<li style="display:flex;gap:28px;align-items:baseline;padding:18px 0;border-bottom:1px solid rgba(150,180,235,.18)">' +
-          '<span class="mono" style="font-size:15px;color:#43c3ec">' + String(i + 1).padStart(2, '0') + '</span>' +
-          '<span><b style="display:block;font-family:var(--f-disp);font-stretch:80%;font-weight:600;font-size:44px;line-height:1.05;color:#fff">' + esc(s.nome) + '</b>' +
-          '<span style="font-size:19px;color:#a7b4cc">' + esc(s.texto) + '</span></span></li>';
-      }).join('') + '</ol>' +
-      foto(fs, 920, 70, 600, 730) + rodape(++n + 1) + '</section>');
+      foto(fs, 80, 80, 700, 720, 24) +
+      '<h2 class="sl__h sl__h--s" style="' + box(860, 90, 600, 0, 'font-size:34px') + '">Soluções</h2>' +
+      '<ol style="' + box(860, 170, 660) + '">' + TC.solucoes.map(function (s) {
+        return '<li style="padding:18px 0;border-top:1px solid rgba(170,188,225,.16)">' +
+          '<b style="display:block;font-family:var(--display);font-weight:500;font-size:30px;letter-spacing:-.03em;line-height:1.15;color:#fff">' + esc(s.nome) + '</b>' +
+          '<span style="display:block;margin-top:6px;font-size:18px;color:#a3acbd">' + esc(s.texto) + '</span></li>';
+      }).join('') + '</ol>' + rodape(++n) + '</section>');
 
-    // 4.. · produções (somente fotos), uma composição por evento
+    // produções (somente fotos) — composição própria por evento
     evs.forEach(function (slug, ei) {
       var f = fotoPor[slug], t = ei % 3, s = '';
       var titulo = function (x, y, w) {
-        return '<p class="sl__k" style="' + box(x, y, w) + '">Produção ' + String(ei + 1).padStart(2, '0') + ' · ' + f.length + ' fotografias</p>' +
-          '<h2 class="sl__h sl__h--m" style="' + box(x, y + 40, w) + '">' + nome(slug) + '</h2>' +
-          (comp(slug) ? '<p class="sl__p" style="' + box(x, y + 40 + (M.nomeEvento(slug).length * 30 > w ? 150 : 84), w, 0, 'font-style:italic;color:#a7b4cc') + '">' + comp(slug) + '</p>' : '');
+        var duas = M.nomeEvento(slug).length * 26 > w;
+        return '<h2 class="sl__h sl__h--s" style="' + box(x, y, w) + '">' + nome(slug) + '</h2>' +
+          (comp(slug) ? '<p class="sl__p" style="' + box(x, y + (duas ? 118 : 64), w, 0, 'font-size:22px') + '">' + comp(slug) + '</p>' : '');
       };
       if (t === 0) {
-        s = foto(f[0], 80, 70, 730, 730) + titulo(880, 90, 640) +
-          foto(f[1], 880, 600, 200, 200) + foto(f[2], 1100, 600, 200, 200) + foto(f[3], 1320, 600, 200, 200);
+        s = foto(f[0], 80, 80, 720, 720, 24) + titulo(860, 96, 660) +
+          foto(f[1], 860, 590, 206, 210, 18) + foto(f[2], 1087, 590, 206, 210, 18) + foto(f[3], 1314, 590, 206, 210, 18);
       } else if (t === 1) {
-        s = foto(f[0], 0, 0, 1600, 540) + titulo(80, 590, 700) +
-          foto(f[1], 880, 590, 300, 210) + foto(f[2], 1220, 590, 300, 210) + foto(f[3], 540, 590, 300, 210);
+        s = foto(f[0], 40, 40, 1520, 520, 28) + titulo(80, 610, 640) +
+          foto(f[1], 880, 600, 300, 200, 18) + foto(f[2], 1220, 600, 300, 200, 18) + foto(f[3], 540, 600, 300, 200, 18);
       } else {
-        s = titulo(80, 90, 540) + foto(f[0], 680, 70, 840, 500) +
-          foto(f[1], 80, 470, 540, 330) + foto(f[2], 680, 600, 300, 200) + foto(f[3], 1000, 600, 300, 200);
+        s = titulo(80, 96, 520) + foto(f[0], 660, 80, 860, 480, 24) +
+          foto(f[1], 80, 440, 520, 360, 20) + foto(f[2], 660, 590, 320, 210, 18) + foto(f[3], 1000, 590, 320, 210, 18);
       }
-      html.push('<section class="sl" aria-label="' + nome(slug) + '">' + s + rodape(++n + 1) + '</section>');
+      html.push('<section class="sl" aria-label="' + nome(slug) + '">' + s + rodape(++n) + '</section>');
     });
 
-    // vídeos e motions: thumbnails + link de reprodução / QR
-    function slideMidia(tipo, itens, rotulo, titulo) {
+    // vídeos / motions — capa real + link de reprodução
+    function slideMidia(tipo, itens, titulo, frase) {
       if (!itens.length) return;
       var grupos = [], idx = {};
       itens.forEach(function (it) { if (!(it.evento in idx)) { idx[it.evento] = grupos.length; grupos.push({ slug: it.evento, itens: [] }); } grupos[idx[it.evento]].itens.push(it); });
-      var porSlide = 4;
-      for (var p = 0; p < grupos.length; p += porSlide) {
-        var gs = grupos.slice(p, p + porSlide), colW = Math.floor((1440 - (gs.length - 1) * 40) / Math.max(gs.length, 3));
-        var umQR = !TC.siteUrl;
+      for (var p = 0; p < grupos.length; p += 4) {
+        var gs = grupos.slice(p, p + 4), colW = 300, gap = 60;
         var cols = gs.map(function (g, k) {
-          var it = g.itens[0], x = 80 + k * (colW + 40);
-          var th = Math.min(400, Math.round(colW * 0.62 * it.h / it.w)), tw = Math.round(th * it.w / it.h);
-          var href = '#' + (tipo === 'motions' ? 'motion' : 'video') + '/' + it.id;
-          return '<div style="' + box(x, 200, colW, 640) + '">' +
-            '<a href="' + href + '" data-print-href="' + esc(linkVideo(tipo === 'motions' ? 'motion' : 'video', it.id)) + '" style="display:block;width:' + tw + 'px;height:' + th + 'px;position:relative">' +
-            '<img src="' + it.pasta + '/' + it.id + '-capa.jpg" alt="" style="width:100%;height:100%;object-fit:cover">' +
-            '<span style="position:absolute;left:14px;bottom:14px;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.8)"><i style="position:absolute;left:19px;top:15px;border-left:13px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent"></i></span></a>' +
-            '<p style="margin-top:20px;font-family:var(--f-disp);font-stretch:80%;font-weight:600;font-size:28px;line-height:1.1;color:#fff">' + nome(g.slug) + '</p>' +
-            '<p class="mono" style="margin-top:8px;font-size:14px">' + g.itens.length + ' ' + rotulo.toLowerCase() + (g.itens.length > 1 ? 's' : '') + ' · ' + M.tempo(it.duracao) + '</p>' +
-            (umQR ? '' : '<div class="sl__qr" style="margin-top:14px"><img src="assets/qr/' + it.id + '.svg" alt="QR code para assistir"></div>') +
-            '</div>';
+          var it = g.itens[0], x = 80 + k * (colW + gap);
+          var th = Math.min(480, Math.round(colW * it.h / it.w)), tw = Math.round(th * it.w / it.h);
+          var rota = tipo === 'motions' ? 'motion' : 'video';
+          return '<div style="' + box(x, 230, colW, 600) + '">' +
+            '<a href="#' + rota + '/' + it.id + '" data-print-href="' + esc(linkVideo(rota, it.id)) + '" style="display:block;position:relative;width:' + tw + 'px;height:' + th + 'px">' +
+            '<img src="' + it.pasta + '/' + it.id + '-capa.jpg" alt="" style="width:100%;height:100%;border-radius:20px">' +
+            '<span style="position:absolute;left:16px;bottom:16px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.22)"><i style="position:absolute;left:18px;top:14px;border-left:14px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent"></i></span></a>' +
+            '<p style="margin-top:18px;font-family:var(--display);font-weight:600;font-size:21px;letter-spacing:-.02em;line-height:1.25;color:#fff">' + nome(g.slug) + '</p>' +
+            '<p style="margin-top:4px;font-size:16px;color:#6f788c">' + (g.itens.length > 1 ? g.itens.length + ' arquivos · ' : '') + M.tempo(it.duracao) + '</p></div>';
         }).join('');
-        var qr = umQR ? '<div style="' + box(1300, 70, 220) + 'display:flex;gap:16px;align-items:center"><div class="sl__qr"><img src="assets/qr/instagram.svg" alt="QR code do Instagram"></div></div>' +
-          '<p class="sl__s" style="' + box(80, 150, 900, 0, 'font-size:17px') + '">Vídeos completos no Instagram @' + esc(TC.contato.instagram) + '</p>' : '';
+        var canal = TC.siteUrl ? '' :
+          '<div style="' + box(1320, 90, 200) + 'text-align:right"><div class="sl__qr" style="margin-left:auto"><img src="assets/qr/instagram.svg" alt="QR code do Instagram"></div>' +
+          '<p style="margin-top:10px;font-size:15px;color:#a3acbd">Instagram @' + esc(TC.contato.instagram) + '</p></div>';
         html.push('<section class="sl" aria-label="' + titulo + '">' +
-          '<p class="sl__k" style="' + box(80, 70, 600) + '">' + titulo + '</p>' +
-          '<h2 class="sl__h sl__h--m" style="' + box(80, 96, 1100, 0, 'font-size:48px') + '">' + (tipo === 'motions' ? 'Motions produzidos por evento' : 'Registros em vídeo por evento') + '</h2>' +
-          qr + cols + rodape(++n + 1) + '</section>');
+          '<h2 class="sl__h sl__h--s" style="' + box(80, 100, 1000) + '">' + titulo + '</h2>' +
+          '<p class="sl__p" style="' + box(80, 160, 900, 0, 'font-size:20px') + '">' + frase + '</p>' +
+          canal + cols + rodape(++n) + '</section>');
       }
     }
-    slideMidia('videos', TC.videos, 'Vídeo', 'Vídeos de eventos');
-    slideMidia('motions', TC.motions, 'Motion', 'Motions');
+    slideMidia('videos', TC.videos || [], 'Vídeos', 'Organizados por evento.');
+    slideMidia('motions', TC.motions || [], 'Motions', 'Peças produzidas para eventos, na proporção original.');
 
     // contato
     var c = TC.contato;
     var canal = c.whatsapp
-      ? '<p class="sl__k" style="' + box(80, 610, 600, 0, 'color:rgba(255,255,255,.75)') + '">WhatsApp</p><p style="' + box(80, 640, 900, 0, 'font-size:52px;font-weight:560;color:#fff') + '">' + esc(c.whatsappExibicao || c.whatsapp) + '</p>'
-      : '<p class="sl__k" style="' + box(80, 610, 600, 0, 'color:rgba(255,255,255,.75)') + '">Instagram</p><p style="' + box(80, 640, 900, 0, 'font-size:52px;font-weight:560;color:#fff') + '">@' + esc(c.instagram) + '</p>';
-    html.push('<section class="sl" aria-label="Contato" style="background:linear-gradient(160deg,#060d1d 0%,#0a2459 45%,#1846b8 100%)">' +
-      '<img src="' + LOGO + '" alt="T&amp;C" style="' + box(80, 90, 330, 0, 'height:auto') + '">' +
-      '<h2 class="sl__h" style="' + box(80, 330, 1300, 0, 'font-size:112px') + '">Vamos falar sobre<br>o seu próximo evento.</h2>' + canal +
-      (c.email ? '<p class="sl__s" style="' + box(80, 730, 900, 0, 'color:rgba(255,255,255,.8)') + '">' + esc(c.email) + '</p>' : '') +
-      '<div class="sl__qr" style="' + box(1360, 640, 160, 160) + '"><img src="assets/qr/' + (c.whatsapp ? 'whatsapp' : 'instagram') + '.svg" alt="QR code de contato"></div>' +
+      ? '<p class="sl__k" style="' + box(80, 600, 600, 0, 'color:rgba(255,255,255,.72)') + '">WhatsApp</p><p style="' + box(80, 630, 900, 0, 'font-size:46px;font-weight:500;color:#fff') + '">' + esc(c.whatsappExibicao || c.whatsapp) + '</p>'
+      : '<p class="sl__k" style="' + box(80, 600, 600, 0, 'color:rgba(255,255,255,.72)') + '">Instagram</p><p style="' + box(80, 630, 900, 0, 'font-size:46px;font-weight:500;color:#fff') + '">@' + esc(c.instagram) + '</p>';
+    var qrc = c.whatsapp ? 'whatsapp' : 'instagram';
+    html.push('<section class="sl" aria-label="Contato" style="background:linear-gradient(170deg,#06090f 0%,#081436 35%,#0c2a7a 70%,#1d4ed0 100%)">' +
+      '<img src="' + LOGO + '" alt="T&amp;C" style="' + box(80, 100, 200, 0, 'height:auto;border-radius:0') + '">' +
+      '<h2 class="sl__h" style="' + box(80, 330, 1000, 0, 'font-size:72px') + '">Vamos conversar sobre o seu próximo evento.</h2>' + canal +
+      (c.email ? '<p class="sl__s" style="' + box(80, 720, 900, 0, 'color:rgba(255,255,255,.85)') + '">' + esc(c.email) + '</p>' : '') +
+      '<div class="sl__qr" style="' + box(1380, 660, 140, 140) + '"><img src="assets/qr/' + qrc + '.svg" alt="QR code de contato"></div>' +
       '</section>');
 
     deck.innerHTML = html.join('');
@@ -167,7 +166,7 @@
   function painel(dir, troca) {
     animando = true;
     fx.width = 1600; fx.height = 900;
-    var t0 = performance.now(), trocou = false, D_IN = 260, D_OUT = 300, SPREAD = 150, TILE = 100;
+    var t0 = performance.now(), trocou = false, D_IN = 240, D_OUT = 300, SPREAD = 160, TILE = 100;
     function prog(t, i, j, dur) {
       var ord = dir > 0 ? (i + j) / 23 : (15 - i + 8 - j) / 23;
       return Math.max(0, Math.min(1, (t - ord * SPREAD) / (dur - SPREAD)));
@@ -182,11 +181,11 @@
         var a = fase ? 1 - p : p;
         if (a <= 0) continue;
         var x = i * TILE, y = j * TILE;
-        ctx.fillStyle = 'rgba(4,9,20,' + a.toFixed(3) + ')';
+        ctx.fillStyle = 'rgba(6,9,15,' + a.toFixed(3) + ')';
         ctx.fillRect(x, y, TILE, TILE);
         var edge = Math.sin(p * Math.PI) * 0.5;
         if (edge > 0.02) {
-          ctx.strokeStyle = 'rgba(67,195,236,' + edge.toFixed(3) + ')';
+          ctx.strokeStyle = 'rgba(159,192,255,' + (edge * 0.6).toFixed(3) + ')';
           ctx.lineWidth = 1;
           ctx.strokeRect(x + 4.5, y + 4.5, TILE - 9, TILE - 9);
         }

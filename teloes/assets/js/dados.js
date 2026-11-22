@@ -96,7 +96,31 @@ window.TC = {
    */
   motions: [],
 
-  /* INSTITUCIONAL — Nossa História */
+  /*
+   * HERO "THE STAGE" — textos editáveis.
+   * O título é uma sugestão editorial, não um slogan oficial.
+   */
+  hero: {
+    identificacao: "Grupo Telões & Cia · produção de eventos",
+    titulo: "A estrutura por trás\ndo espetáculo.",   // \n = quebra de linha
+    foto: "mul-569656212",          // fotografia principal (plenária Multiverso Verisure)
+    loopVideo: true                  // vídeo de bastidores em loop silencioso
+  },
+
+  /*
+   * QUADROS DA EQUIPE — fotogramas reais do vídeo de bastidores, usados em Nossa História.
+   * rotulo: palavras que aparecem no próprio vídeo institucional.
+   */
+  equipe: [
+    { arquivo: "assets/institucional/equipe/equipe-reuniao.jpg", w: 720, h: 900, rotulo: "Alinhamento",
+      alt: "Equipe Telões & Cia reunida em sala, em roda" },
+    { arquivo: "assets/institucional/equipe/equipe-anotacoes.jpg", w: 720, h: 900, rotulo: "Planejamento",
+      alt: "Integrante da equipe fazendo anotações durante a reunião" },
+    { arquivo: "assets/institucional/equipe/equipe-time.jpg", w: 720, h: 900, rotulo: "Troca de ideias",
+      alt: "Integrantes da equipe com uniforme T&C sentados lado a lado" }
+  ],
+
+  /* INSTITUCIONAL — vídeo de bastidores (agora no Hero) */
   bastidores: {
     id: "bastidores", pasta: "assets/institucional/bastidores", w: 720, h: 1280, duracao: 31.7
   },

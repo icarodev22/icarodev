@@ -1,8 +1,6 @@
 /*
  * Validação automatizada (Playwright + Chromium).
  *   node scripts/validar.js http://localhost:8080/ <pasta-de-saida> [caminho-axe-core]
- * Verifica: abertura, rolagem, header, menu mobile, galeria, vídeos,
- * transições, apresentação, PDF, CLS/LCP e acessibilidade (axe-core, opcional).
  */
 const { chromium, devices } = require('playwright');
 const fs = require('fs');
@@ -16,12 +14,15 @@ const res = [];
 const ok = (nome, cond, info) => { res.push({ nome, ok: !!cond, info: info || '' }); console.log((cond ? 'OK   ' : 'FALHA') + ' ' + nome + (info ? ' — ' + info : '')); };
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const shot = (p, n, o) => p.screenshot(Object.assign({ path: path.join(OUT, n + '.png') }, o || {}));
+const cls = (p, sel, c) => p.evaluate(([s, k]) => document.querySelector(s).classList.contains(k), [sel, c]);
 
 (async () => {
   const browser = await chromium.launch();
+  const semSuave = (c) => c.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.scrollBehavior = 'auto'; }));
 
-  /* ---------------- DESKTOP ---------------- */
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  /* ================= DESKTOP ================= */
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await semSuave(ctx);
   const p = await ctx.newPage();
   const erros = [];
   p.on('pageerror', (e) => erros.push('pageerror: ' + e.message));
@@ -35,185 +36,214 @@ const shot = (p, n, o) => p.screenshot(Object.assign({ path: path.join(OUT, n + 
 
   const t0 = Date.now();
   await p.goto(BASE, { waitUntil: 'domcontentloaded' });
-  ok('Abertura: camada LED ativa no primeiro acesso', await p.evaluate(() => document.documentElement.classList.contains('com-abertura')));
-  await espera(850); await shot(p, '01-abertura-meio');
+  ok('Abertura LED ativa no primeiro acesso', await cls(p, 'html', 'com-abertura'));
+  await espera(700); await shot(p, '01-abertura');
   await p.waitForFunction(() => !document.documentElement.classList.contains('com-abertura'), null, { timeout: 4000 });
-  const dur = Date.now() - t0;
-  ok('Abertura: termina em até ~2 s', dur < 2900, dur + ' ms desde o carregamento');
-  ok('Abertura: marcada na sessão', await p.evaluate(() => sessionStorage.getItem('tc-abertura') === '1'));
-  await espera(900); await shot(p, '02-hero');
-
+  ok('Abertura termina em ~2 s', Date.now() - t0 < 2700, (Date.now() - t0) + ' ms');
   await p.reload({ waitUntil: 'domcontentloaded' });
-  ok('Abertura: não repete na mesma sessão', !(await p.evaluate(() => document.documentElement.classList.contains('com-abertura'))));
-
-  // pular
-  const p2 = await ctx.browser().newContext({ viewport: { width: 1280, height: 800 } }).then((c) => c.newPage());
+  ok('Abertura não repete na sessão', !(await cls(p, 'html', 'com-abertura')));
+  const p2 = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
   await p2.goto(BASE, { waitUntil: 'domcontentloaded' }); await espera(300);
-  await p2.click('.intro__skip');
-  await espera(400);
-  ok('Abertura: botão "Pular" encerra', !(await p2.evaluate(() => document.documentElement.classList.contains('com-abertura'))));
+  await p2.click('.intro__skip'); await espera(400);
+  ok('Botão "Pular abertura"', !(await cls(p2, 'html', 'com-abertura')));
   await p2.context().close();
 
+  // HERO
+  await espera(2200);
+  const hero = await p.evaluate(() => { const v = document.getElementById('stage-video'), r = v.getBoundingClientRect(); return { t: v.currentTime, paused: v.paused, muted: v.muted, loop: v.loop, vis: r.top >= 0 && r.bottom <= innerHeight && r.width > 100 }; });
+  ok('Hero: bastidores visível na primeira tela', hero.vis);
+  ok('Hero: reprodução automática silenciosa em loop', !hero.paused && hero.t > 0.3 && hero.muted && hero.loop, JSON.stringify(hero));
+  await p.mouse.move(1300, 450); await espera(900);
+  const wsDir = await p.evaluate(() => parseFloat(document.getElementById('stage-win').style.getPropertyValue('--ws')));
+  await p.mouse.move(200, 450); await espera(900);
+  const wsEsq = await p.evaluate(() => parseFloat(document.getElementById('stage-win').style.getPropertyValue('--ws')));
+  ok('Hero: cursor revela a janela de vídeo (interpolado e limitado)', wsDir > wsEsq && wsDir <= 1.03, wsEsq.toFixed(3) + ' → ' + wsDir.toFixed(3));
+  await shot(p, '02-hero');
+  await p.click('#win-som'); await espera(200);
+  ok('Hero: botão ativa o som', !(await p.evaluate(() => document.getElementById('stage-video').muted)));
+  await p.click('#win-som');
+  await p.click('#win-play'); await espera(200);
+  ok('Hero: play/pause', await p.evaluate(() => document.getElementById('stage-video').paused));
+  await p.click('#win-play');
+  await p.evaluate(() => scrollTo(0, innerHeight * 0.3)); await espera(500);
+  const tr = await p.evaluate(() => getComputedStyle(document.getElementById('stage-frame')).getPropertyValue('--it'));
+  ok('Hero: recorte se expande na rolagem', parseFloat(tr) < 76, '--it ' + tr);
+  await shot(p, '03-hero-rolagem');
+
   // header
-  await p.evaluate(() => window.scrollTo(0, 900)); await espera(500);
-  ok('Header: fica translúcido e reduzido na rolagem', await p.evaluate(() => document.getElementById('hd').classList.contains('is-solid')));
-  await p.evaluate(() => window.scrollTo(0, 1400)); await espera(400);
-  ok('Header: oculta ao rolar para baixo', await p.evaluate(() => document.getElementById('hd').classList.contains('is-hidden')));
+  await p.evaluate(() => scrollTo(0, 900)); await espera(400);
+  ok('Header: fundo adaptativo', await cls(p, '#hd', 'is-solid'));
+  await p.evaluate(() => scrollTo(0, 1800)); await espera(400);
+  ok('Header: oculta ao descer', await cls(p, '#hd', 'is-hidden'));
   await p.mouse.wheel(0, -300); await espera(500);
-  ok('Header: reaparece ao rolar para cima', !(await p.evaluate(() => document.getElementById('hd').classList.contains('is-hidden'))));
+  ok('Header: reaparece ao subir', !(await cls(p, '#hd', 'is-hidden')));
 
-  // rolagem por todas as seções + revelações
-  for (const id of ['historia', 'solucoes', 'producoes', 'videos', 'motions', 'contato']) {
-    await p.evaluate((i) => document.getElementById(i).scrollIntoView(), id);
+  for (const id of ['sobre', 'solucoes', 'producoes', 'videos', 'contato']) {
+    await p.evaluate((i) => { const s = document.getElementById(i); scrollTo(0, s.offsetTop + (i === 'producoes' ? 400 : 60)); }, id);
     await espera(900);
-    const ativo = await p.evaluate(() => (document.querySelector('.hd__nav a.is-on') || {}).dataset?.nav);
-    ok('Navegação: seção ativa = ' + id, ativo === id, 'ativo: ' + ativo);
-    await shot(p, '03-secao-' + id);
+    const ativo = await p.evaluate(() => (document.querySelector('#hd [data-nav].is-on') || {}).dataset?.nav);
+    ok('Seção ativa = ' + id, ativo === id, 'ativo: ' + ativo);
+    await shot(p, '04-' + id);
   }
-  // força as revelações restantes e tira página inteira
-  await p.evaluate(() => document.querySelectorAll('[data-reveal]').forEach((n) => n.classList.add('is-in')));
-  await espera(1200);
-  await p.evaluate(() => window.scrollTo(0, 0)); await espera(300);
-  await shot(p, '00-pagina-inteira-desktop', { fullPage: true });
+  ok('Motions oculta sem arquivos (seção e menu)', await p.evaluate(() => document.getElementById('motions').hidden && document.querySelector('.hd__nav [data-nav=motions]').hidden));
 
-  // separação de mídias
+  // separação
   const sep = await p.evaluate(() => ({
-    videosNaGaleria: document.querySelectorAll('#producoes video').length,
-    fotosNosVideos: document.querySelectorAll('#videos .ph').length,
-    bastidoresForaHistoria: [...document.querySelectorAll('video')].filter((v) => /bastidores/.test(v.poster) && !v.closest('#historia')).length,
-    capitulos: document.querySelectorAll('.chap').length,
-    fotos: document.querySelectorAll('#producoes .ph').length,
+    videoEmProducoes: document.querySelectorAll('#producoes video').length,
+    fotoEmVideos: document.querySelectorAll('#videos .wk__ph').length,
+    bastidoresFora: [...document.querySelectorAll('video')].filter((v) => /bastidores/.test(v.poster) && !v.closest('#inicio')).length,
+    eventos: document.querySelectorAll('.wk').length, fotos: document.querySelectorAll('.wk__ph').length,
+    equipe: document.querySelectorAll('.about figure img').length,
   }));
-  ok('Separação: nenhuma mídia de vídeo em Produções', sep.videosNaGaleria === 0);
-  ok('Separação: nenhuma foto em Vídeos', sep.fotosNosVideos === 0);
-  ok('Separação: bastidores só em Nossa História', sep.bastidoresForaHistoria === 0);
-  ok('Produções: 3 eventos / 10 fotos', sep.capitulos === 3 && sep.fotos === 10, JSON.stringify(sep));
+  ok('Separação: Produções só com fotos', sep.videoEmProducoes === 0);
+  ok('Separação: Vídeos sem fotos', sep.fotoEmVideos === 0);
+  ok('Bastidores não se repete fora do Hero', sep.bastidoresFora === 0);
+  ok('Produções: 3 eventos / 10 fotos', sep.eventos === 3 && sep.fotos === 10, JSON.stringify(sep));
 
-  // galeria imersiva
-  await p.evaluate(() => document.getElementById('producoes').scrollIntoView()); await espera(600);
-  await p.click('.chap .ph__btn');
-  await espera(700);
-  ok('Galeria: visualização imersiva abre', await p.evaluate(() => !document.getElementById('viewer').hidden));
-  await shot(p, '04-galeria-imersiva');
-  for (let i = 0; i < 4; i++) { await p.keyboard.press('ArrowRight'); await espera(250); }
-  const evNome = await p.textContent('#vw-ev');
-  ok('Galeria: avança para o próximo evento sem fechar', /Pharmapele/.test(evNome), evNome);
+  // nossa história
+  await p.evaluate(() => document.getElementById('sobre').scrollIntoView()); await espera(1200);
+  const hist = await p.evaluate(() => { const t = document.querySelector('#sobre .h2').getBoundingClientRect(), f = document.querySelector('.about__a img').getBoundingClientRect(); return { tituloVisivel: t.top > 0 && t.bottom < innerHeight, ratio: f.width / f.height }; });
+  ok('Nossa História: texto e fotografia principal em proporção', hist.tituloVisivel && Math.abs(hist.ratio - 0.8) < 0.02, JSON.stringify(hist));
+
+  // soluções
+  await p.evaluate(() => document.getElementById('solucoes').scrollIntoView()); await espera(800);
+  const src1 = await p.evaluate(() => document.querySelector('#svc-media img:last-child').src);
+  await p.click('#svc-2'); await espera(900);
+  const src2 = await p.evaluate(() => document.querySelector('#svc-media img:last-child').src);
+  ok('Soluções: seleção troca a fotografia', src1 !== src2 && await cls(p, '.svc__it:nth-child(3)', 'is-on'));
+  await shot(p, '05-solucoes-selecao');
+  await p.click('.svc__it.is-on .svc__det a'); await espera(900);
+  ok('Soluções: contato recebe o serviço escolhido', /Estrutura e montagem/.test(await p.textContent('#ct-svc')));
+
+  // galeria horizontal
+  const g = await p.evaluate(() => { const w = document.getElementById('producoes'); return { top: w.offsetTop, h: w.offsetHeight }; });
+  await p.evaluate((y) => scrollTo(0, y), g.top + 200); await espera(500);
+  const tx0 = await p.evaluate(() => parseFloat(document.getElementById('works-track').style.getPropertyValue('--tx')));
+  await p.evaluate((y) => scrollTo(0, y), g.top + g.h * 0.55); await espera(500);
+  const tx1 = await p.evaluate(() => parseFloat(document.getElementById('works-track').style.getPropertyValue('--tx')));
+  ok('Galeria horizontal acompanha a rolagem vertical', tx1 < tx0 - 300, tx0 + ' → ' + tx1);
+  await shot(p, '06-galeria-horizontal');
+  await p.evaluate((y) => scrollTo(0, y), g.top + g.h + 50); await espera(500);
+  ok('Rolagem segue normalmente após a galeria', await p.evaluate(() => document.getElementById('videos').getBoundingClientRect().top < innerHeight));
+
+  // visualização de produção
+  await p.evaluate((y) => scrollTo(0, y), g.top + 300); await espera(500);
+  await p.click('.wk .wk__open'); await espera(800);
+  ok('Produção: visualização exclusiva abre', await p.evaluate(() => !document.getElementById('viewer').hidden));
+  await shot(p, '07-producao-aberta');
+  for (let i = 0; i < 4; i++) { await p.keyboard.press('ArrowRight'); await espera(200); }
+  ok('Produção: avança para o próximo evento', /Pharmapele/.test(await p.textContent('#vw-ev')));
   await p.click('#vw-next-ev'); await espera(800);
-  ok('Galeria: botão "Próximo evento"', /Fuiali/.test(await p.textContent('#vw-ev')));
-  await espera(300); await shot(p, '05-galeria-outro-evento');
+  ok('Produção: botão de próximo evento', /Fuiali/.test(await p.textContent('#vw-ev')));
   await p.keyboard.press('Escape'); await espera(500);
-  ok('Galeria: fecha com Esc', await p.evaluate(() => document.getElementById('viewer').hidden));
+  ok('Produção: fecha com Esc', await p.evaluate(() => document.getElementById('viewer').hidden));
 
   // vídeos
-  await p.evaluate(() => document.getElementById('videos').scrollIntoView()); await espera(700);
-  const nTabs = await p.$$eval('#showcase-videos [role=tab]', (t) => t.map((x) => x.textContent));
-  ok('Vídeos: seletor de eventos', nTabs.length === 3, nTabs.join(' | '));
-  const srcAntes = await p.evaluate(() => document.querySelector('#showcase-videos video').getAttribute('src'));
-  ok('Vídeos: arquivo não é baixado antes do play', !srcAntes);
-  await p.click('#showcase-videos [role=tab]:nth-child(2)'); await espera(700);
-  ok('Vídeos: troca de evento atualiza o player', /Corrida Pink/.test(await p.textContent('#showcase-videos .sc__nm')));
-  await p.click('#showcase-videos .pl__big'); await espera(2200);
-  const tocando = await p.evaluate(() => { const v = document.querySelector('#showcase-videos video'); return { t: v.currentTime, paused: v.paused, err: v.error && v.error.code }; });
-  ok('Vídeos: reprodução inicia', tocando.t > 0.3 && !tocando.paused, JSON.stringify(tocando));
-  await shot(p, '06-videos-tocando');
-  // play no bastidores pausa o anterior
-  await p.evaluate(() => document.getElementById('historia').scrollIntoView()); await espera(500);
-  await p.click('.film__play'); await espera(2200);
-  const dois = await p.evaluate(() => ({
-    vitrine: document.querySelector('#showcase-videos video').paused,
-    bast: (document.querySelector('#film video') || {}).paused,
-  }));
-  ok('Vídeos: iniciar outro pausa o anterior', dois.vitrine === true && dois.bast === false, JSON.stringify(dois));
-  await shot(p, '07-bastidores-expandido');
-  ok('Motions: estado vazio sem conteúdo inventado', await p.evaluate(() => !!document.querySelector('#motions .sc__empty') && !document.querySelector('#motions video')));
-
-  // link direto
+  await p.evaluate(() => document.getElementById('videos').scrollIntoView()); await espera(900);
+  const abas = await p.$$eval('#videos [role=tab]', (t) => t.map((x) => x.textContent));
+  ok('Vídeos: seletor de eventos', abas.length === 3, abas.join(' | '));
+  ok('Vídeos: nada baixado antes do play', !(await p.evaluate(() => document.querySelector('#reel video').getAttribute('src'))));
+  const prop = await p.evaluate(() => { const r = document.querySelector('#reel .pl').getBoundingClientRect(); return { r: r.width / r.height, h: r.height }; });
+  ok('Vídeos: player vertical na proporção 9:16', Math.abs(prop.r - 9 / 16) < 0.01 && prop.h <= 900 * 0.75, JSON.stringify(prop));
+  await p.click('#videos [role=tab]:nth-child(2)'); await espera(700);
+  ok('Vídeos: troca de evento', /Corrida Pink/.test(await p.textContent('#reel .rv__nm')));
+  await p.click('#reel .pl__big'); await espera(2000);
+  const tv = await p.evaluate(() => { const v = document.querySelector('#reel video'); return { t: v.currentTime, paused: v.paused }; });
+  ok('Vídeos: reprodução', tv.t > 0.3 && !tv.paused, JSON.stringify(tv));
+  await shot(p, '08-videos');
+  await p.click('#reel .rv__card'); await espera(800);
+  ok('Vídeos: troca pausa o anterior e atualiza o player', await p.evaluate(() => document.querySelectorAll('#reel video').length === 1 && document.querySelector('#reel video').paused));
   await p.goto(BASE + '#video/video-01'); await espera(1200);
-  ok('Link direto #video/id abre o vídeo certo', /Nome a confirmar/.test(await p.textContent('#showcase-videos .sc__nm')));
+  ok('Link direto #video/id', /Nome a confirmar/.test(await p.textContent('#reel .rv__nm')));
 
   // apresentação
   await p.goto(BASE + '#apresentacao'); await espera(1200);
-  ok('Apresentação: abre via #apresentacao', await p.evaluate(() => !document.getElementById('apresentacao-view').hidden));
+  ok('Apresentação abre', await p.evaluate(() => !document.getElementById('apresentacao-view').hidden));
   const total = await p.evaluate(() => window.TCDeck.total());
-  for (let i = 0; i < total; i++) {
-    await espera(650);
-    await shot(p, '08-slide-' + String(i + 1).padStart(2, '0'));
-    await p.keyboard.press('ArrowRight');
-  }
-  ok('Apresentação: navegação por teclado', (await p.textContent('#pr-n')).startsWith(String(total).padStart(2, '0')), await p.textContent('#pr-n'));
-  await p.keyboard.press('Home'); await espera(700);
-  ok('Apresentação: Home volta ao início', (await p.textContent('#pr-n')).startsWith('01'));
+  for (let i = 0; i < total; i++) { await espera(620); await shot(p, '09-slide-' + String(i + 1).padStart(2, '0')); await p.keyboard.press('ArrowRight'); }
+  ok('Apresentação: teclado até o fim', (await p.textContent('#pr-n')).startsWith(String(total).padStart(2, '0')), await p.textContent('#pr-n'));
   await p.keyboard.press('Escape'); await espera(900);
-  ok('Apresentação: Esc retorna ao site', await p.evaluate(() => document.getElementById('apresentacao-view').hidden));
+  ok('Apresentação: Esc volta ao site', await p.evaluate(() => document.getElementById('apresentacao-view').hidden));
 
-  // métricas
+  // métricas e acessibilidade
   await p.goto(BASE + '?semabertura', { waitUntil: 'load' }); await espera(1500);
   const met = await p.evaluate(() => ({ cls: window.__cls, lcp: Math.round(window.__lcp) }));
-  ok('Performance: CLS < 0,1', met.cls < 0.1, 'CLS ' + met.cls.toFixed(4));
-  ok('Performance: LCP local < 2,5 s', met.lcp < 2500, 'LCP ' + met.lcp + ' ms');
-
-  // acessibilidade
+  ok('CLS < 0,1', met.cls < 0.1, met.cls.toFixed(4));
+  ok('LCP local < 2,5 s', met.lcp < 2500, met.lcp + ' ms');
   if (AXE) {
     await p.addScriptTag({ path: AXE });
-    await p.evaluate(() => document.querySelectorAll('[data-reveal]').forEach((n) => n.classList.add('is-in')));
+    await p.evaluate(() => document.querySelectorAll('[data-r]').forEach((n) => n.classList.add('is-in')));
     await espera(1300);
-    const ax = await p.evaluate(async () => {
-      const r = await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] });
-      return r.violations.map((v) => v.id + ' (' + v.impact + ', ' + v.nodes.length + ')' + ' → ' + v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' ; '));
-    });
-    ok('Acessibilidade: axe-core WCAG 2 A/AA sem violações', ax.length === 0, ax.join(' | '));
+    const ax = await p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] })).violations.map((v) => v.id + ' (' + v.nodes.length + ') ' + v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' ; ')));
+    ok('axe-core WCAG 2 A/AA sem violações', ax.length === 0, ax.join(' | '));
   }
   ok('Sem erros de script/console/requisição', erros.length === 0, erros.join(' | '));
+  await shot(p, '00-pagina-inteira', { fullPage: false });
   await ctx.close();
 
-  /* ---------------- MOBILE ---------------- */
-  const mctx = await browser.newContext(Object.assign({}, devices['iPhone 13']));
-  const m = await mctx.newPage();
-  const merr = [];
-  m.on('pageerror', (e) => merr.push(e.message));
-  await m.goto(BASE + '?semabertura'); await espera(1200);
-  await shot(m, '10-mobile-hero');
-  await m.click('.hd__menu'); await espera(800);
-  ok('Mobile: menu em tela cheia abre', await m.evaluate(() => document.getElementById('menu').classList.contains('is-open')));
-  ok('Mobile: foco vai para o botão fechar', await m.evaluate(() => document.activeElement.classList.contains('menu__close')));
-  await shot(m, '11-mobile-menu');
-  await m.click('.menu__list a[href="#producoes"]'); await espera(1200);
-  ok('Mobile: menu fecha ao selecionar seção', await m.evaluate(() => !document.getElementById('menu').classList.contains('is-open')));
-  await m.evaluate(() => document.querySelectorAll('[data-reveal]').forEach((n) => n.classList.add('is-in'))); await espera(900);
-  await shot(m, '12-mobile-producoes');
-  const car = await m.evaluate(() => { const g = document.querySelector('.chap__grid'); const s = getComputedStyle(g); return { snap: s.scrollSnapType, ov: s.overflowX, larg: g.scrollWidth > g.clientWidth }; });
-  ok('Mobile: carrossel horizontal com scroll-snap', /x/.test(car.snap) && car.larg, JSON.stringify(car));
-  ok('Mobile: sem setas sobre as fotos', await m.evaluate(() => !document.querySelector('.chap .arw') || [...document.querySelectorAll('.chap .arw')].every((a) => !a.closest('.chap__grid'))));
-  await m.evaluate(() => { const g = document.querySelector('.chap__grid'); g.scrollLeft = g.clientWidth; }); await espera(500);
-  ok('Mobile: indicador acompanha o arraste', await m.evaluate(() => document.querySelector('.dots i:nth-child(2)').classList.contains('is-on')));
-  await m.evaluate(() => document.getElementById('videos').scrollIntoView()); await espera(700);
-  await shot(m, '13-mobile-videos');
-  const thumbsH = await m.evaluate(() => getComputedStyle(document.querySelector('#showcase-videos .sc__thumbs')).flexWrap);
-  ok('Mobile: miniaturas em linha horizontal', thumbsH === 'nowrap');
-  const ovf = await m.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
-  ok('Mobile: sem rolagem horizontal da página', ovf);
-  await m.evaluate(() => document.getElementById('contato').scrollIntoView()); await espera(800);
-  await shot(m, '14-mobile-contato');
-  await m.goto(BASE + '?semabertura#apresentacao'); await espera(1300);
-  await shot(m, '15-mobile-apresentacao');
-  await m.touchscreen.tap(200, 300).catch(() => {});
-  ok('Mobile: sem erros de script', merr.length === 0, merr.join(' | '));
+  /* ================= MOTIONS (dados de teste, só nesta verificação) ================= */
+  const mctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const mp = await mctx.newPage();
+  await mp.route('**/assets/js/dados.js', async (r) => {
+    const resp = await r.fetch(); let t = await resp.text();
+    t += '\nwindow.TC.motions=[{id:"apaes-pe-01",evento:"congresso-apaes-pe-3",pasta:"assets/producoes/congresso-apaes-pe-3/videos",w:720,h:1280,duracao:18.5,loop:true}];';
+    r.fulfill({ response: resp, body: t });
+  });
+  await mp.goto(BASE + '?semabertura'); await espera(800);
+  ok('Motions: seção e menu aparecem quando há arquivos', await mp.evaluate(() => !document.getElementById('motions').hidden && !document.querySelector('.hd__nav [data-nav=motions]').hidden));
+  await mp.evaluate(() => document.getElementById('motions').scrollIntoView()); await espera(600);
+  await mp.click('.mg__it'); await espera(1500);
+  const mv = await mp.evaluate(() => { const v = document.querySelector('#mv-stage video'), r = document.querySelector('#mv-stage .pl').getBoundingClientRect(); return { open: !document.getElementById('mot-view').hidden, loop: v.loop, playing: !v.paused, ratio: r.width / r.height }; });
+  ok('Motions: player dedicado, loop e proporção original', mv.open && mv.loop && mv.playing && Math.abs(mv.ratio - 0.5625) < 0.01, JSON.stringify(mv));
+  await shot(mp, '10-motion-teste');
+  await mp.keyboard.press('Escape'); await espera(300);
+  ok('Motions: fecha com Esc', await mp.evaluate(() => document.getElementById('mot-view').hidden));
   await mctx.close();
 
-  /* ---------------- MOVIMENTO REDUZIDO ---------------- */
-  const rctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
-  const r = await rctx.newPage();
-  await r.goto(BASE); await espera(400);
-  ok('Movimento reduzido: sem abertura', !(await r.evaluate(() => document.documentElement.classList.contains('com-abertura'))));
-  ok('Movimento reduzido: conteúdo visível sem esperar animações', await r.evaluate(() => getComputedStyle(document.querySelector('.hero__title .ln > span')).transform === 'none'));
-  await rctx.close();
+  /* ================= MOBILE ================= */
+  const mo = await browser.newContext(Object.assign({}, devices['iPhone 13']));
+  await semSuave(mo);
+  const m = await mo.newPage();
+  const merr = []; m.on('pageerror', (e) => merr.push(e.message));
+  await m.goto(BASE + '?semabertura'); await espera(1800);
+  await shot(m, '20-mobile-hero');
+  const mh = await m.evaluate(() => { const r = document.getElementById('stage-win').getBoundingClientRect(); const t = document.querySelector('.stage__t').getBoundingClientRect(); return { videoNaTela: r.bottom <= innerHeight && r.top > 0, fonte: parseFloat(getComputedStyle(document.querySelector('.stage__t')).fontSize), titulo: t.top > 0 }; });
+  ok('Mobile: hero com vídeo visível sem rolar', mh.videoNaTela && mh.titulo, JSON.stringify(mh));
+  ok('Mobile: título com tamanho equilibrado', mh.fonte <= 36, mh.fonte + 'px');
+  await m.click('.hd__menu'); await espera(800);
+  ok('Mobile: menu abre', await cls(m, '#menu', 'is-open'));
+  ok('Mobile: foco no fechar', await m.evaluate(() => document.activeElement.classList.contains('menu__close')));
+  await shot(m, '21-mobile-menu');
+  await m.click('#menu a[href="#producoes"]'); await espera(1200);
+  ok('Mobile: menu fecha ao escolher seção', !(await cls(m, '#menu', 'is-open')));
+  await m.evaluate(() => document.querySelectorAll('[data-r]').forEach((n) => n.classList.add('is-in'))); await espera(900);
+  await shot(m, '22-mobile-producoes');
+  const car = await m.evaluate(() => { const r = document.querySelector('.wk__row'); return { snap: getComputedStyle(r).scrollSnapType, larg: r.scrollWidth > r.clientWidth, pin: getComputedStyle(document.querySelector('.works__pin')).position }; });
+  ok('Mobile: carrossel nativo com snap e sem fixação', /x/.test(car.snap) && car.larg && car.pin !== 'sticky', JSON.stringify(car));
+  await m.evaluate(() => { const r = document.querySelector('.wk__row'); r.scrollLeft = r.firstChild.getBoundingClientRect().width + 10; }); await espera(500);
+  ok('Mobile: indicador acompanha o arraste', await m.evaluate(() => document.querySelector('.works__dots i:nth-child(2)').classList.contains('is-on')));
+  for (const id of ['sobre', 'solucoes', 'videos', 'contato']) { await m.evaluate((i) => document.getElementById(i).scrollIntoView(), id); await espera(700); await shot(m, '23-mobile-' + id); }
+  const mv2 = await m.evaluate(() => { const r = document.querySelector('#reel .pl').getBoundingClientRect(); return { w: r.width, h: r.height, vh: innerHeight }; });
+  ok('Mobile: player proporcional', mv2.h <= mv2.vh * 0.75 && Math.abs(mv2.w / mv2.h - 0.5625) < 0.01, JSON.stringify(mv2));
+  ok('Mobile: sem rolagem horizontal', await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  await m.goto(BASE + '?semabertura#apresentacao'); await espera(1300);
+  await shot(m, '24-mobile-apresentacao');
+  ok('Mobile: sem erros de script', merr.length === 0, merr.join(' | '));
+  await mo.close();
 
-  /* ---------------- SEM JAVASCRIPT ---------------- */
-  const nctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, javaScriptEnabled: false });
-  const n = await nctx.newPage();
+  /* ================= MOVIMENTO REDUZIDO / SEM JS ================= */
+  const rc = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+  const r = await rc.newPage();
+  await r.goto(BASE); await espera(700);
+  ok('Reduzido: sem abertura', !(await cls(r, 'html', 'com-abertura')));
+  ok('Reduzido: hero não inicia vídeo sozinho', await r.evaluate(() => document.getElementById('stage-video').paused));
+  ok('Reduzido: galeria sem fixação (rolagem nativa)', await r.evaluate(() => getComputedStyle(document.querySelector('.works__pin')).position !== 'sticky'));
+  await rc.close();
+  const nc = await browser.newContext({ viewport: { width: 1280, height: 800 }, javaScriptEnabled: false });
+  const n = await nc.newPage();
   await n.goto(BASE); await espera(400);
-  ok('Sem JS: Hero e navegação visíveis', await n.evaluate(() => getComputedStyle(document.querySelector('.hero__title')).opacity === '1' && getComputedStyle(document.querySelector('.intro')).display === 'none'));
-  await nctx.close();
+  ok('Sem JS: hero visível', await n.evaluate(() => getComputedStyle(document.querySelector('.stage__t')).opacity === '1' && getComputedStyle(document.querySelector('.intro')).display === 'none'));
+  await nc.close();
 
   await browser.close();
   fs.writeFileSync(path.join(OUT, 'resultado.json'), JSON.stringify(res, null, 1));
