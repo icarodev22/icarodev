@@ -33,14 +33,16 @@
   /* ---------------- composição dos slides ---------------- */
   function montar() {
     var html = [], n = 1, fotoPor = {}, evs = [], porId = {};
-    TC.fotos.forEach(function (f) { porId[f.arquivo] = f; if (!fotoPor[f.evento]) { fotoPor[f.evento] = []; evs.push(f.evento); } fotoPor[f.evento].push(f); });
+    // mesma distribuição do site: cada imagem em uma única posição
+    TC.imagens.forEach(function (f) { porId[f.id] = f; });
+    TC.galeria.forEach(function (f) { if (!fotoPor[f.evento]) { fotoPor[f.evento] = []; evs.push(f.evento); } fotoPor[f.evento].push(f); });
     var data = new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
     var cliente = ''; try { cliente = localStorage.getItem('tc-apres-cliente') || ''; } catch (e) {}
     var H = TC.hero || {}, b = TC.bastidores, mk = H.marco || {};
 
     // 1 · capa — fotografia real + marco institucional
     html.push('<section class="sl" aria-label="Capa">' +
-      foto(porId[H.foto] || TC.fotos[0], 40, 40, 1520, 820, 28) +
+      foto(TC.porUso('hero')[0], 40, 40, 1520, 820, 28) +
       '<div style="' + box(40, 40, 1520, 820, 'border-radius:28px;background:linear-gradient(90deg,rgba(6,9,15,.86) 0%,rgba(6,9,15,.5) 38%,rgba(6,9,15,0) 62%),linear-gradient(0deg,rgba(6,9,15,.6),rgba(6,9,15,0) 45%)') + '"></div>' +
       '<img src="' + LOGO + '" alt="T&amp;C" style="' + box(110, 110, 150, 0, 'height:auto;border-radius:0') + '">' +
       '<p class="sl__k" style="' + box(110, 300, 700) + '">Apresentação comercial</p>' +
@@ -54,16 +56,12 @@
       '</section>');
 
     // 2 · nossa história — fotografias dos espaços fixos (imagens.historia)
-    var q = ((TC.imagens || {}).historia || []).map(function (sl) {
-      if (sl.foto && porId[sl.foto]) { var f = porId[sl.foto]; return { arquivo: M.srcset(f).max, alt: f.alt, pos: sl.posicao }; }
-      if (sl.arte) return { arquivo: sl.arte, alt: sl.alt || '', pos: sl.posicao };
-      return null;
-    }).filter(Boolean);
+    var q = TC.porUso('historia').map(function (f) { return { arquivo: M.srcset(f).max, alt: f.alt, pos: '50% 50%' }; });
     var hist = (TC.empresa.historia || [])[0] || 'Antes de cada produção, a equipe Telões & Cia se reúne para alinhar o trabalho.';
     html.push('<section class="sl" aria-label="Nossa história">' +
       '<h2 class="sl__h sl__h--s" style="' + box(80, 120, 600) + '">Planejamento é<br>trabalho de equipe.</h2>' +
       '<p class="sl__p" style="' + box(80, 300, 560) + '">' + esc(hist) + '</p>' +
-      (q[0] ? img(q[0].arquivo, q[0].alt, 760, 80, 420, 525, 'border-radius:22px;object-position:' + (q[0].pos || '50% 50%')) : '') +
+      (q[0] ? (q.length === 1 ? img(q[0].arquivo, q[0].alt, 760, 80, 760, 620, 'border-radius:24px') : img(q[0].arquivo, q[0].alt, 760, 80, 420, 525, 'border-radius:22px;object-position:' + (q[0].pos || '50% 50%'))) : '') +
       (q[1] ? img(q[1].arquivo, q[1].alt, 1200, 80, 320, 400, 'border-radius:22px;object-position:' + (q[1].pos || '50% 50%')) : '') +
       (q[2] ? img(q[2].arquivo, q[2].alt, 1200, 500, 320, 300, 'border-radius:22px;object-position:' + (q[2].pos || '50% 50%')) : '') +
       rodape(++n) + '</section>');
@@ -80,23 +78,17 @@
       }).join('') + '</ol>' + rodape(++n) + '</section>');
 
     // produções (somente fotos) — composição própria por evento
-    evs.forEach(function (slug, ei) {
-      var f = fotoPor[slug], t = ei % 3, s = '';
-      var titulo = function (x, y, w) {
-        var duas = M.nomeEvento(slug).length * 26 > w;
-        return '<h2 class="sl__h sl__h--s" style="' + box(x, y, w) + '">' + nome(slug) + '</h2>' +
-          (comp(slug) ? '<p class="sl__p" style="' + box(x, y + (duas ? 118 : 64), w, 0, 'font-size:22px') + '">' + comp(slug) + '</p>' : '');
-      };
-      if (t === 0) {
-        s = foto(f[0], 80, 80, 720, 720, 24) + titulo(860, 96, 660) +
-          foto(f[1], 860, 590, 206, 210, 18) + foto(f[2], 1087, 590, 206, 210, 18) + foto(f[3], 1314, 590, 206, 210, 18);
-      } else if (t === 1) {
-        s = foto(f[0], 40, 40, 1520, 520, 28) + titulo(80, 610, 640) +
-          foto(f[1], 880, 600, 300, 200, 18) + foto(f[2], 1220, 600, 300, 200, 18) + foto(f[3], 540, 600, 300, 200, 18);
-      } else {
-        s = titulo(80, 96, 520) + foto(f[0], 660, 80, 860, 480, 24) +
-          foto(f[1], 80, 440, 520, 360, 20) + foto(f[2], 660, 590, 320, 210, 18) + foto(f[3], 1000, 590, 320, 210, 18);
-      }
+    evs.forEach(function (slug) {
+      // fotos do evento numa linha de altura única, sem cortar (largura pela proporção)
+      var f = fotoPor[slug].slice(0, 4), gap = 24, W = 1440, H = 560;
+      var somaAr = f.reduce(function (t, x) { return t + x.w / x.h; }, 0);
+      H = Math.min(H, Math.floor((W - gap * (f.length - 1)) / somaAr));
+      var larg = f.map(function (x) { return Math.round(H * x.w / x.h); });
+      var total = larg.reduce(function (t, x) { return t + x; }, 0) + gap * (f.length - 1);
+      var x = 80, fotos = '';
+      f.forEach(function (ph, k) { fotos += foto(ph, x, 790 - H, larg[k], H, 22); x += larg[k] + gap; });
+      var s = '<h2 class="sl__h sl__h--s" style="' + box(80, 84, 1100) + '">' + nome(slug) + '</h2>' +
+        (comp(slug) ? '<p class="sl__p" style="' + box(80, 146, 1100, 0, 'font-size:22px') + '">' + comp(slug) + '</p>' : '') + fotos;
       html.push('<section class="sl" aria-label="' + nome(slug) + '">' + s + rodape(++n) + '</section>');
     });
 
@@ -128,18 +120,21 @@
     slideMidia('videos', TC.videos || [], 'Vídeos', 'Organizados por evento.');
     slideMidia('motions', TC.motions || [], 'Motions', 'Peças produzidas para eventos, na proporção original.');
 
-    // contato
+    // contato — informações à esquerda, fotografia à direita (sem texto sobre a foto)
     var c = TC.contato;
-    var canal = c.whatsapp
-      ? '<p class="sl__k" style="' + box(80, 600, 600, 0, 'color:rgba(255,255,255,.72)') + '">WhatsApp</p><p style="' + box(80, 630, 900, 0, 'font-size:46px;font-weight:500;color:#fff') + '">' + esc(c.whatsappExibicao || c.whatsapp) + '</p>'
-      : '<p class="sl__k" style="' + box(80, 600, 600, 0, 'color:rgba(255,255,255,.72)') + '">Instagram</p><p style="' + box(80, 630, 900, 0, 'font-size:46px;font-weight:500;color:#fff') + '">@' + esc(c.instagram) + '</p>';
+    var linhas = '';
+    var y = 470;
+    if (c.whatsapp) { linhas += '<p class="sl__k" style="' + box(80, y, 700, 0, 'color:rgba(255,255,255,.72)') + '">WhatsApp</p><p style="' + box(80, y + 28, 860, 0, 'font-family:var(--display);font-size:52px;font-weight:600;letter-spacing:-.02em;color:#fff') + '">' + esc(c.whatsappExibicao || c.whatsapp) + '</p>'; y += 120; }
+    if (c.email) { linhas += '<p class="sl__k" style="' + box(80, y, 700, 0, 'color:rgba(255,255,255,.72)') + '">E-mail</p><p style="' + box(80, y + 28, 860, 0, 'font-size:30px;font-weight:500;color:#fff') + '">' + esc(c.email) + '</p>'; y += 100; }
+    var canaisPdf = [c.instagram ? '@' + c.instagram : '', c.site || ''].filter(Boolean).join('   ·   ');
+    if (canaisPdf) linhas += '<p class="sl__s" style="' + box(80, y + 10, 860, 0, 'color:rgba(255,255,255,.85)') + '">' + esc(canaisPdf) + '</p>';
     var qrc = c.whatsapp ? 'whatsapp' : 'instagram';
     html.push('<section class="sl" aria-label="Contato" style="background:linear-gradient(170deg,#06090f 0%,#081436 35%,#0c2a7a 70%,#1d4ed0 100%)">' +
-      '<img src="' + LOGO + '" alt="T&amp;C" style="' + box(80, 100, 200, 0, 'height:auto;border-radius:0') + '">' +
-      '<h2 class="sl__h" style="' + box(80, 330, 1000, 0, 'font-size:84px') + '">' + esc(c.chamada || 'Solicite seu orçamento') + '</h2>' + canal +
-      (c.site ? '<p class="sl__s" style="' + box(80, 712, 900, 0, 'color:rgba(255,255,255,.85);font-size:24px') + '">' + esc(c.site) + '</p>' : '') +
-      (c.email ? '<p class="sl__s" style="' + box(80, 756, 900, 0, 'color:rgba(255,255,255,.85)') + '">' + esc(c.email) + '</p>' : '') +
-      '<div class="sl__qr" style="' + box(1380, 660, 140, 140) + '"><img src="assets/qr/' + qrc + '.svg" alt="QR code de contato"></div>' +
+      '<img src="' + LOGO + '" alt="T&amp;C" style="' + box(80, 100, 170, 0, 'height:auto;border-radius:0') + '">' +
+      '<h2 class="sl__h" style="' + box(80, 290, 860, 0, 'font-size:72px') + '">' + esc(c.chamada || 'Solicite seu orçamento') + '</h2>' + linhas +
+      foto(TC.porUso('contato')[0], 1010, 80, 510, 560, 24) +
+      '<div class="sl__qr" style="' + box(1010, 680, 130, 130) + '"><img src="assets/qr/' + qrc + '.svg" alt="QR code de contato"></div>' +
+      '<p class="sl__s" style="' + box(1160, 720, 360, 0, 'font-size:17px;color:rgba(255,255,255,.8)') + '">' + (c.whatsapp ? 'Aponte a câmera para abrir o WhatsApp.' : 'Aponte a câmera para abrir o Instagram.') + '</p>' +
       '</section>');
 
     deck.innerHTML = html.join('');

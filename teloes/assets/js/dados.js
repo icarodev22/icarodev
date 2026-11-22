@@ -1,26 +1,35 @@
 /*
  * DADOS DO SITE — GRUPO TELÕES & CIA
  *
- * REGRA DE MÍDIA: vídeos são vídeos, fotografias são fotografias, artes são artes.
- * Nenhuma imagem do site é gerada a partir de arquivos de vídeo (sem frames,
- * capas ou miniaturas extraídas de MP4).
+ * REGRAS DE MÍDIA (verificadas automaticamente por assets/js/registro.js)
+ *  1. Vídeos são vídeos, motions são motions, fotografias são fotografias, artes são artes.
+ *     Nenhuma imagem é gerada a partir de vídeo ou motion (sem frames, capas ou miniaturas).
+ *  2. Cada fotografia ou arte aparece UMA ÚNICA VEZ no site: o campo "uso" define
+ *     a posição pública dela. Não repetir a mesma imagem com outro corte ou zoom.
+ *  3. Cada arquivo pertence a um evento (quando aplicável) e a um tipo.
+ *
+ * CADASTRO — campos de cada mídia
+ *   id        identificador único (sem espaços)
+ *   tipo      "fotografia" | "arte" | "video" | "motion"
+ *   evento    slug do evento (bloco "eventos"); null em artes institucionais
+ *   arquivo / pasta   caminho do arquivo (fotos: assets/fotos/<evento>/<id>-<largura>.jpg;
+ *             vídeos/motions: pasta + arquivo com o nome original — sem "arquivo", usa <id>.mp4)
+ *   w, h      dimensões originais (a proporção vem daqui)
+ *   ordem     ordem de exibição dentro do evento/galeria
+ *   uso       (fotos e artes) onde a imagem aparece. Valores possíveis:
+ *               "galeria"           Produções realizadas (padrão)
+ *               "hero"              fotografia principal do Hero
+ *               "historia"          Nossa História
+ *               "solucao:<id>"      foto de um grupo de Soluções (id do bloco solucoes)
+ *               "contato"           fotografia da seção de contato
+ *               "reserva"           cadastrada, mas fora do site público
  *
  * Pastas por categoria:
- *   assets/fotos/<evento>/      fotografias originais (versões 480/960/original)
- *   assets/artes/               artes e banners oficiais
- *   assets/videos/<evento>/     vídeos de eventos  ·  assets/videos/institucional/  bastidores
- *   assets/motions/<evento>/    motions
- *   assets/identidade/          assinatura T&C
- * ---------------------------------------------------------------
- * Toda a interface é montada a partir deste arquivo.
- * Regra: cada arquivo pertence a UM evento e a UM tipo de mídia.
- *   fotos   -> aparecem somente em "Produções realizadas"
- *   videos  -> aparecem somente em "Vídeos"
- *   motions -> aparecem somente em "Motions"
- * O vídeo de bastidores é institucional e fica só no Hero.
+ *   assets/fotos/<evento>/  ·  assets/artes/  ·  assets/videos/<evento>/  ·  assets/videos/institucional/
+ *   assets/motions/<evento>/  ·  assets/identidade/
  *
  * Campos vazios ("" ou null) NÃO aparecem no site público.
- * Abra o site com ?revisao no endereço para ver o que falta preencher.
+ * Abra o site com ?revisao para ver pendências e o resultado da verificação.
  */
 window.TC = {
   empresa: {
@@ -42,13 +51,12 @@ window.TC = {
   },
 
   contato: {
-    // Número no formato internacional, só dígitos. Ex.: "5581999999999"
-    // (o telefone que aparece numa arte do Instagram ainda não foi conferido)
-    whatsapp: "",
-    // Como o número deve aparecer no botão. Ex.: "(81) 99999-9999"
-    whatsappExibicao: "",
+    // dados comerciais do material oficial
+    whatsapp: "5581982792866",                 // formato internacional, só dígitos
+    whatsappExibicao: "(81) 9 8279-2866",
     whatsappMensagem: "Olá! Gostaria de solicitar um orçamento com a Telões & Cia.",
-    email: "",
+    email: "comercial@teloesecia.com.br",
+    texto: "Envie a data, o local e o formato do seu evento pelo WhatsApp ou por e-mail.",
     instagram: "teloeseciaoficial",          // perfil oficial
     site: "www.teloesecia.com.br",           // site institucional informado nos materiais oficiais
     chamada: "Solicite seu orçamento"        // CTA usado nos materiais oficiais
@@ -72,49 +80,60 @@ window.TC = {
     "evento-nao-identificado-a": { nome: null, complemento: "" }
   },
 
-  /* FOTOGRAFIAS — Produções realizadas (somente fotos) */
+  /*
+   * FOTOGRAFIAS — registros reais, cada uma vinculada ao seu evento.
+   * Com 10 fotos disponíveis e a regra de não repetir, 5 ficam na galeria e
+   * 5 ocupam as posições fixas (hero, história, soluções, contato).
+   */
   fotos: [
-    { evento: "multiverso-verisure-2025", arquivo: "mul-569810158", w: 1440, h: 1440, larguras: [480, 960, 1440], cor: "#575152",
-      alt: "Entrada do evento com painéis de LED e a marca Verisure" },
-    { evento: "multiverso-verisure-2025", arquivo: "mul-569656212", w: 1440, h: 1440, larguras: [480, 960, 1440], cor: "#2d2117",
-      alt: "Plenária lotada diante do palco com telões laterais" },
-    { evento: "multiverso-verisure-2025", arquivo: "mul-572602107", w: 1440, h: 1440, larguras: [480, 960, 1440], cor: "#631d31",
-      alt: "Palestrante no palco com painel de LED ao fundo" },
-    { evento: "multiverso-verisure-2025", arquivo: "mul-571804588", w: 1440, h: 1440, larguras: [480, 960, 1440], cor: "#4b2f31",
-      alt: "Participantes com bastões luminosos durante a convenção" },
+    { id: "mul-569810158", tipo: "fotografia", evento: "multiverso-verisure-2025", uso: "galeria", ordem: 1,
+      w: 1440, h: 1440, larguras: [480, 960, 1440], cor: "#575152", alt: "Entrada do evento com painéis de LED e a marca Verisure" },
+    { id: "mul-571804588", tipo: "fotografia", evento: "multiverso-verisure-2025", uso: "galeria", ordem: 2,
+      w: 1440, h: 1440, larguras: [480, 960, 1440], cor: "#4b2f31", alt: "Participantes com bastões luminosos durante a convenção" },
+    { id: "mul-569656212", tipo: "fotografia", evento: "multiverso-verisure-2025", uso: "hero", ordem: 1,
+      w: 1440, h: 1440, larguras: [480, 960, 1440], cor: "#2d2117", alt: "Plenária lotada diante do palco com telões laterais" },
+    { id: "mul-572602107", tipo: "fotografia", evento: "multiverso-verisure-2025", uso: "solucao:audiovisual", ordem: 1,
+      w: 1440, h: 1440, larguras: [480, 960, 1440], cor: "#631d31", alt: "Palestrante no palco com painel de LED ao fundo" },
 
-    { evento: "selecao-pharmapele-2026", arquivo: "sel-716885932", w: 1254, h: 1022, larguras: [480, 960, 1254], cor: "#3f4247",
-      alt: "Cenografia com painel de estádio e o escudo Seleção Pharmapele 2026" },
-    { evento: "selecao-pharmapele-2026", arquivo: "sel-716722789", w: 1254, h: 1022, larguras: [480, 960, 1254], cor: "#4a4642",
-      alt: "Salão montado com mesas, carpete azul e palco ao fundo" },
-    { evento: "selecao-pharmapele-2026", arquivo: "sel-715870753", w: 1254, h: 1022, larguras: [480, 960, 1254], cor: "#706f81",
-      alt: "Arena de Negócios com parede azul iluminada e balcões brancos" },
+    { id: "sel-715870753", tipo: "fotografia", evento: "selecao-pharmapele-2026", uso: "galeria", ordem: 1,
+      w: 1254, h: 1022, larguras: [480, 960, 1254], cor: "#706f81", alt: "Arena de Negócios com parede azul iluminada e balcões brancos" },
+    { id: "sel-716722789", tipo: "fotografia", evento: "selecao-pharmapele-2026", uso: "historia", ordem: 1,
+      w: 1254, h: 1022, larguras: [480, 960, 1254], cor: "#4a4642", alt: "Salão montado com mesas, carpete azul e palco ao fundo" },
+    { id: "sel-716885932", tipo: "fotografia", evento: "selecao-pharmapele-2026", uso: "solucao:cenografia-stands", ordem: 1,
+      w: 1254, h: 1022, larguras: [480, 960, 1254], cor: "#3f4247", alt: "Cenografia com painel de estádio e o escudo Seleção Pharmapele 2026" },
 
-    { evento: "conexao-fuiali-3a-edicao", arquivo: "con-576527816", w: 1080, h: 720, larguras: [480, 960, 1080], cor: "#807c74",
-      alt: "Palco com poltronas e telas de projeção da Conexão Fuiali" },
-    { evento: "conexao-fuiali-3a-edicao", arquivo: "con-580649572", w: 1080, h: 720, larguras: [480, 960, 1080], cor: "#796d6a",
-      alt: "Auditório preparado com cadeiras e materiais sobre os assentos" },
-    { evento: "conexao-fuiali-3a-edicao", arquivo: "con-580729848", w: 1080, h: 721, larguras: [480, 960, 1080], cor: "#909da3",
-      alt: "Mesa com prisma de identificação, taça e kit do participante" }
-  ],
-
-  /* VÍDEOS DE EVENTOS — somente vídeos, agrupados por evento */
-  videos: [
-    { id: "apaes-pe-01", evento: "congresso-apaes-pe-3", pasta: "assets/videos/congresso-apaes-pe-3",
-      w: 720, h: 1280, duracao: 18.5 },
-    { id: "corrida-pink-01", evento: "corrida-pink-2026-granado", pasta: "assets/videos/corrida-pink-2026-granado",
-      w: 720, h: 1280, duracao: 19.5 },
-    { id: "video-01", evento: "evento-nao-identificado-a", pasta: "assets/videos/evento-nao-identificado-a",
-      w: 720, h: 1280, duracao: 36.2 }
+    { id: "con-576527816", tipo: "fotografia", evento: "conexao-fuiali-3a-edicao", uso: "galeria", ordem: 1,
+      w: 1080, h: 720, larguras: [480, 960, 1080], cor: "#807c74", alt: "Palco com poltronas e telas de projeção da Conexão Fuiali" },
+    { id: "con-580729848", tipo: "fotografia", evento: "conexao-fuiali-3a-edicao", uso: "galeria", ordem: 2,
+      w: 1080, h: 721, larguras: [480, 960, 1080], cor: "#909da3", alt: "Mesa com prisma de identificação, taça e kit do participante" },
+    { id: "con-580649572", tipo: "fotografia", evento: "conexao-fuiali-3a-edicao", uso: "contato", ordem: 1,
+      w: 1080, h: 720, larguras: [480, 960, 1080], cor: "#796d6a", alt: "Auditório preparado com cadeiras e materiais sobre os assentos" }
   ],
 
   /*
-   * MOTIONS — conteúdo visual produzido para eventos.
+   * ARTES E BANNERS oficiais — assets/artes/<arquivo>. Mesmas regras de "uso" das fotos.
+   * Modelo: { id: "arte-stand-01", tipo: "arte", evento: null, arquivo: "assets/artes/stand-01.jpg",
+   *           w: 1080, h: 1350, ordem: 1, uso: "solucao:cenografia-stands", alt: "..." }
+   */
+  artes: [],
+
+  /* VÍDEOS DE EVENTOS — somente vídeos, agrupados por evento */
+  videos: [
+    { id: "apaes-pe-01", tipo: "video", evento: "congresso-apaes-pe-3", pasta: "assets/videos/congresso-apaes-pe-3",
+      w: 720, h: 1280, duracao: 18.5, ordem: 1 },
+    { id: "corrida-pink-01", tipo: "video", evento: "corrida-pink-2026-granado", pasta: "assets/videos/corrida-pink-2026-granado",
+      w: 720, h: 1280, duracao: 19.5, ordem: 1 },
+    { id: "video-01", tipo: "video", evento: "evento-nao-identificado-a", pasta: "assets/videos/evento-nao-identificado-a",
+      w: 720, h: 1280, duracao: 36.2, ordem: 1 }
+  ],
+
+  /*
+   * MOTIONS — peças produzidas para eventos (carrossel próprio, agrupado por evento).
    * Nenhum arquivo recebido até o momento. Modelo de entrada:
-   * { id: "nome-do-arquivo", evento: "slug-do-evento",
-   *   pasta: "assets/motions/slug-do-evento",
+   * { id: "abertura-01", tipo: "motion", evento: "slug-do-evento",
+   *   pasta: "assets/motions/slug-do-evento", arquivo: "nome-original.mp4", ordem: 1,
    *   w: 1920, h: 1080, duracao: 12, loop: true, audio: false }
-   * O formato (16:9, 9:16, 1:1, painel especial) é lido de w/h.
+   * O arquivo é exibido como vídeo original (sem capa). A proporção vem de w/h.
    */
   motions: [],
 
@@ -129,25 +148,7 @@ window.TC = {
      * O "+" é exibido junto ao número; mantenha "Mais de" para não afirmar um número exato.
      */
     marco: { antes: "Mais de", numero: "20.000", depois: "eventos pelo", destaque: "Brasil" },
-    foto: "mul-569656212",          // fotografia principal (plenária Multiverso Verisure)
     loopVideo: true                  // vídeo de bastidores em loop silencioso
-  },
-
-  /*
-   * IMAGENS DO LAYOUT — espaços fixos que recebem fotografias ou artes.
-   * Cada item: { foto: "<arquivo do bloco fotos>" }  ou
-   *            { arte: "assets/artes/arquivo.jpg", w: 1600, h: 1000, alt: "..." }
-   * posicao: enquadramento (object-position) para adaptar a mesma imagem a outro corte.
-   * temporaria: true = reaproveitamento provisório de foto já existente; troque quando
-   *             chegarem fotos da equipe/operação (basta mudar a linha).
-   * Nestes espaços a foto aparece sem nome de evento, para não se passar por outra produção.
-   */
-  imagens: {
-    historia: [
-      { foto: "sel-716722789", posicao: "50% 60%", temporaria: true },
-      { foto: "con-580649572", posicao: "45% 55%", temporaria: true },
-      { foto: "mul-569810158", posicao: "50% 40%", temporaria: true }
-    ]
   },
 
   /* INSTITUCIONAL — vídeo de bastidores (somente no Hero) */
@@ -157,29 +158,28 @@ window.TC = {
 
   /*
    * SOLUÇÕES — lista a validar com a empresa.
-   * Cada item está associado a uma fotografia real onde a solução aparece.
+   * A foto de cada grupo é a fotografia/arte cadastrada com uso "solucao:<id>".
+   * Grupo sem imagem própria recebe uma composição tipográfica (sem foto emprestada).
    */
   solucoes: [
     /*
      * Agrupamentos de navegação (não são nomes oficiais de departamentos).
      * itens: serviços citados na bio e nos materiais oficiais.
-     * foto: só quando existe fotografia real daquele tipo de serviço; null = sem foto.
-     * As fotos atuais são reaproveitamentos temporários dos registros existentes.
      */
-    { nome: "Audiovisual", foto: "mul-572602107",
+    { id: "audiovisual", nome: "Audiovisual",
       itens: ["Painéis de LED", "Projeção", "Sonorização", "Iluminação"],
       texto: "Imagem, som e luz para palcos, plenárias e ambientes." },
-    { nome: "Estruturas", foto: "con-576527816",
+    { id: "estruturas", nome: "Estruturas",
       itens: ["Estruturas para eventos", "Box truss", "Palco", "Mobiliário"],
       texto: "Estrutura física do evento, do palco ao mobiliário." },
-    { nome: "Cenografia e stands", foto: "sel-716885932",
+    { id: "cenografia-stands", nome: "Cenografia e stands",
       itens: ["Cenografia", "Decoração", "Stands", "Projetos personalizados"],
       citacao: "Um stand bem planejado posiciona sua marca.",
       texto: "Projetos personalizados, estrutura de alto padrão e identidade visual em cada detalhe." },
-    { nome: "Comunicação visual", foto: "sel-715870753",
+    { id: "comunicacao-visual", nome: "Comunicação visual",
       itens: ["Backdrops", "Totens"],
       texto: "Peças que levam a identidade do evento e das marcas para o espaço." },
-    { nome: "Projetos e suporte técnico", foto: null,
+    { id: "projetos-suporte", nome: "Projetos e suporte técnico",
       itens: ["Assessoria técnica", "Projetos", "Informática"],
       texto: "Planejamento técnico e suporte para o evento acontecer como foi projetado." }
   ]

@@ -21,7 +21,7 @@
   function Player(item, opts) {
     opts = opts || {};
     var self = this;
-    var src = item.pasta + '/' + item.id + '.mp4';
+    var src = item.src || (item.pasta + '/' + (item.arquivo || item.id + '.mp4'));
     var nome = opts.rotulo || 'vídeo';
     // sem poster: nenhuma imagem é gerada a partir do vídeo. Quando o player entra
     // na tela, o navegador carrega só os metadados e exibe o próprio vídeo parado.
@@ -215,11 +215,12 @@
     M.$$('[data-se-motions]').forEach(function (n) { n.hidden = false; });
     var view = document.getElementById('mot-view'), stage = document.getElementById('mv-stage'), evEl = document.getElementById('mv-ev');
     var atual = null, origem = null;
-    function fmt(w, h) { var r = w / h; return Math.abs(r - 16 / 9) < .03 ? '16:9' : Math.abs(r - 9 / 16) < .02 ? '9:16' : Math.abs(r - 1) < .02 ? '1:1' : w + '×' + h; }
     function abrirItem(it, de) {
       origem = de || document.activeElement;
       if (atual) atual.destruir();
       atual = new Player(it, { rotulo: 'Motion — ' + M.nomeEvento(it.evento) });
+      // pausa as prévias enquanto a peça ampliada toca
+      M.$$('.mg__it video').forEach(function (v) { v.pause(); });
       stage.innerHTML = '';
       // tamanho máximo preservando a proporção
       var W = innerWidth - 48, H = innerHeight - 120, r = it.w / it.h;
@@ -242,20 +243,40 @@
     }
     view.querySelector('.vw__x').addEventListener('click', fechar);
     view.addEventListener('keydown', function (e) { if (e.key === 'Escape') fechar(); M.prenderFoco(view, e); });
+    // arraste horizontal com o mouse (no toque o carrossel já é nativo)
+    function arrastavel(row) {
+      var x0 = 0, s0 = 0, ativo = false, moveu = false;
+      row.addEventListener('pointerdown', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        ativo = true; moveu = false; x0 = e.clientX; s0 = row.scrollLeft; row.classList.add('is-drag');
+      });
+      addEventListener('pointermove', function (e) {
+        if (!ativo) return;
+        var dx = e.clientX - x0; if (Math.abs(dx) > 4) moveu = true;
+        row.scrollLeft = s0 - dx;
+      });
+      addEventListener('pointerup', function () { if (ativo) { ativo = false; row.classList.remove('is-drag'); } });
+      row.addEventListener('click', function (e) { if (moveu) { e.stopPropagation(); e.preventDefault(); moveu = false; } }, true);
+    }
     grupos.forEach(function (g) {
-      var row = el('div', { class: 'mg__row', role: 'list' });
-      g.itens.forEach(function (it) {
-        var b = el('button', { class: 'mg__it', type: 'button', role: 'listitem', style: '--ar:' + it.w + '/' + it.h, 'aria-label': 'Abrir motion — ' + M.nomeEvento(g.slug) },
-          [el('video', { muted: true, playsinline: true, loop: true, preload: 'none', tabindex: '-1', 'aria-hidden': 'true' }), el('span', { text: fmt(it.w, it.h) })]);
+      // o nome do evento aparece uma vez, no agrupamento; as peças não têm legenda
+      var row = el('div', { class: 'mg__row', role: 'list', 'aria-label': 'Motions — ' + M.nomeEvento(g.slug) });
+      g.itens.forEach(function (it, k) {
+        var b = el('button', { class: 'mg__it', type: 'button', role: 'listitem', style: '--ar:' + it.w + '/' + it.h,
+          'aria-label': 'Ampliar motion ' + (k + 1) + ' de ' + g.itens.length + ' — ' + M.nomeEvento(g.slug) },
+          [el('video', { muted: true, playsinline: true, loop: true, preload: 'none', tabindex: '-1', 'aria-hidden': 'true' })]);
         var pv = b.firstChild; pv.muted = true;
-        M.aoVer(b, function (vis) { if (vis && !pv.getAttribute('src')) { pv.preload = 'metadata'; pv.src = it.pasta + '/' + it.id + '.mp4#t=0.1'; } }, '200px');
-        if (!M.reduz) {
-          b.addEventListener('pointerenter', function () { var q = pv.play(); if (q && q.catch) q.catch(function () {}); });
-          b.addEventListener('pointerleave', function () { pv.pause(); });
-        }
+        // a prévia é o próprio motion: em loop e sem som enquanto visível; pausa fora da tela
+        M.aoVer(b, function (vis) {
+          if (vis) {
+            if (!pv.getAttribute('src')) { pv.preload = 'auto'; pv.src = it.src; }
+            if (!M.reduz) { var q = pv.play(); if (q && q.catch) q.catch(function () {}); }
+          } else if (!pv.paused) pv.pause();
+        }, '0px');
         b.addEventListener('click', function () { abrirItem(it, b); });
         row.appendChild(b);
       });
+      arrastavel(row);
       host.appendChild(el('div', { class: 'mg', 'data-r': 'up' }, [el('h3', { class: 'mg__nm', text: M.nomeEvento(g.slug) }), row]));
     });
     this.abrir = function (id) {

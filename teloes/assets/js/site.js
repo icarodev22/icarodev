@@ -92,9 +92,7 @@
     n.textContent = '';
     String(v).split('\n').forEach(function (t, i) { if (i) n.appendChild(el('br')); n.appendChild(document.createTextNode(t)); });
   });
-  var fotoPorId = {};
-  TC.fotos.forEach(function (f) { fotoPorId[f.arquivo] = f; });
-  var hf = fotoPorId[H.foto];
+  var hf = TC.porUso('hero')[0];
   if (hf) {
     var u0 = M.srcset(hf), img0 = $('#stage-photo');
     if (img0.getAttribute('src') !== u0.max) { img0.src = u0.max; img0.srcset = u0.srcset; }
@@ -190,35 +188,28 @@
   var corpo = $('[data-slot="historia"]');
   (TC.empresa.historia || []).forEach(function (p) { corpo.appendChild(el('p', { text: p })); });
   if (revisao && !(TC.empresa.historia || []).length) corpo.appendChild(el('p', { class: 'pend', text: '[Texto institucional da T&C — aguardando envio]' }));
-  /* imagens dos espaços fixos (fotos existentes ou artes), sem nome de evento */
-  function imagemSlot(slot, sizes) {
-    if (!slot) return null;
-    var attrs;
-    if (slot.foto && fotoPorId[slot.foto]) {
-      var f = fotoPorId[slot.foto], u = M.srcset(f);
-      attrs = { src: u.src, srcset: u.srcset, sizes: sizes, alt: f.alt || '', width: f.w, height: f.h };
-    } else if (slot.arte) {
-      attrs = { src: slot.arte, alt: slot.alt || '', width: slot.w, height: slot.h };
-    } else return null;
-    attrs.loading = 'lazy'; attrs.decoding = 'async';
-    if (slot.posicao) attrs.style = 'object-position:' + slot.posicao;
-    if (slot.temporaria) attrs['data-temporaria'] = '';
-    return el('img', attrs);
+  /* imagem de uma posição fixa (foto ou arte), sem nome de evento */
+  function imagemDe(m, sizes, extra) {
+    var u = M.srcset(m);
+    var a = { src: u.src, alt: m.alt || '', width: m.w, height: m.h, loading: 'lazy', decoding: 'async' };
+    if (u.srcset) { a.srcset = u.srcset; a.sizes = sizes; }
+    for (var k in extra || {}) a[k] = extra[k];
+    return el('img', a);
   }
-  var hs = (TC.imagens || {}).historia || [];
-  ['#about-a', '#about-b', '#about-c'].forEach(function (sel, k) {
-    var im = imagemSlot(hs[k], k === 0 ? '(max-width: 860px) 84vw, 46vw' : '(max-width: 860px) 60vw, 26vw'), box = $(sel);
-    if (!im) { box.hidden = true; return; }
-    box.appendChild(im);
+  var hs = TC.porUso('historia'), media = $('#about-media');
+  media.dataset.n = hs.length;
+  hs.forEach(function (m) {
+    media.appendChild(el('figure', { class: 'about__ph', 'data-r': 'mask', style: '--ar:' + m.w + '/' + m.h }, [imagemDe(m, '(max-width: 860px) 92vw, 50vw')]));
   });
-  var nEv = {}; TC.fotos.forEach(function (f) { nEv[f.evento] = 1; });
+  if (!hs.length) media.hidden = true;
+  var nEv = {}; TC.galeria.forEach(function (f) { nEv[f.evento] = 1; });
   var nVid = {}; (TC.videos || []).forEach(function (v) { nVid[v.evento] = 1; });
   var links = $('#about-links');
   [
-    ['#producoes', 'Produções realizadas', Object.keys(nEv).length + ' eventos · ' + TC.fotos.length + ' fotos'],
+    ['#producoes', 'Produções realizadas', Object.keys(nEv).length + ' eventos'],
     ['#videos', 'Vídeos de eventos', Object.keys(nVid).length + ' eventos'],
-    (TC.motions || []).length ? ['#motions', 'Motions', TC.motions.length + ' peças'] : null
-  ].forEach(function (x) { if (x) links.appendChild(el('a', { href: x[0] }, [el('span', { text: x[2] }), el('b', null, [x[1], el('i', { class: 'arw', 'aria-hidden': 'true' })])])); });
+    (TC.motions || []).length ? ['#motions', 'Motions', Object.keys((TC.motions || []).reduce(function (o, m) { o[m.evento] = 1; return o; }, {})).length + ' eventos'] : null
+  ].forEach(function (x) { if (x) links.appendChild(el('a', { href: x[0] }, [el('b', null, [x[1], el('i', { class: 'arw', 'aria-hidden': 'true' })]), el('span', { text: x[2] })])); });
 
   /* =================== SOLUÇÕES =================== */
   var svcList = $('#svc-list'), svcMedia = $('#svc-media'), svcAtual = -1;
@@ -232,16 +223,22 @@
       $$('a', li).forEach(function (a) { a.tabIndex = k === i ? 0 : -1; });
     });
     if (focar) svcList.children[i].firstChild.focus();
-    var f = fotoPorId[TC.solucoes[i].foto];
-    var img;
+    var sol = TC.solucoes[i], f = TC.porUso('solucao:' + sol.id)[0];
+    var img, antigos = Array.prototype.slice.call(svcMedia.children);
     if (f) {
       var u = M.srcset(f);
       img = el('img', { src: u.src, srcset: u.srcset, sizes: '(min-width: 860px) 54vw, 100vw', alt: '' });
     } else {
-      // sem fotografia real deste serviço: painel com a assinatura, sem imagem emprestada
-      img = el('img', { class: 'svc__none', src: 'assets/identidade/tc-assinatura-branca.png', alt: '' });
+      // sem imagem própria: composição tipográfica com os serviços do grupo (nenhuma foto emprestada)
+      img = el('div', { class: 'svc__type' }, [
+        el('img', { src: 'assets/identidade/tc-assinatura-branca.png', alt: '', class: 'svc__type-logo' }),
+        el('ul', null, (sol.itens || [sol.nome]).map(function (t) { return el('li', { text: t }); }))
+      ]);
+      img.classList.add('is-in');
+      setTimeout(function () { antigos.forEach(function (o) { o.remove(); }); }, 30);
+      svcMedia.appendChild(img);
+      return;
     }
-    var antigos = $$('img', svcMedia);
     var pronto = function () {
       if (antigos.length && !M.reduz) img.classList.add('is-in');
       setTimeout(function () { antigos.forEach(function (o) { o.remove(); }); }, antigos.length ? 840 : 0);
@@ -269,11 +266,11 @@
 
   /* =================== PRODUÇÕES — galeria horizontal =================== */
   var eventosFoto = [], porEv = {};
-  TC.fotos.forEach(function (f) {
+  TC.galeria.forEach(function (f) {
     if (!porEv[f.evento]) { porEv[f.evento] = []; eventosFoto.push(f.evento); }
     porEv[f.evento].push(f);
   });
-  var works = $('#producoes'), track = $('#works-track'), view = $('#works-view'), ALT = ['64vh', '48vh', '56vh', '44vh'], DEP = [0, 1, -0.6, 0.8];
+  var works = $('#producoes'), track = $('#works-track'), view = $('#works-view');
   eventosFoto.forEach(function (slug, ei) {
     var fotos = porEv[slug], ev = TC.eventos[slug] || {};
     var abrir = el('button', { class: 'wk__open', type: 'button', 'aria-label': 'Ver produção — ' + M.nomeEvento(slug) }, [el('span', { text: 'Ver produção' }), el('i', { class: 'arw', 'aria-hidden': 'true' })]);
@@ -284,29 +281,22 @@
       abrir
     ]);
     var row = el('div', { class: 'wk__row' });
-    var dots = el('div', { class: 'works__dots', 'aria-hidden': 'true' });
     fotos.forEach(function (f, fi) {
       var u = M.srcset(f);
       var img = el('img', { src: u.src, srcset: u.srcset, sizes: '(max-width: 860px) 80vw, 60vh', alt: f.alt || '', width: f.w, height: f.h, loading: ei === 0 ? 'eager' : 'lazy', decoding: 'async', class: 'is-loading' });
       img.addEventListener('load', function () { img.classList.remove('is-loading'); });
       img.addEventListener('error', function () { img.classList.remove('is-loading'); img.style.visibility = 'hidden'; });
       if (img.complete && img.naturalWidth) img.classList.remove('is-loading');
-      var b = el('button', { class: 'wk__ph', type: 'button', style: '--ar:' + f.w + '/' + f.h + ';--h:' + ALT[(fi + ei) % 4] + ';--c:' + f.cor, 'data-dep': DEP[(fi + ei) % 4],
+      var b = el('button', { class: 'wk__ph', type: 'button', style: '--ar:' + f.w + '/' + f.h + ';--c:' + f.cor,
         'aria-label': 'Abrir fotografia ' + (fi + 1) + ' de ' + fotos.length + ' — ' + M.nomeEvento(slug) }, [img]);
       b.addEventListener('click', function () { Viewer.abrir(ei, fi, b.getBoundingClientRect(), b); });
       row.appendChild(b);
-      dots.appendChild(el('i', { class: fi === 0 ? 'is-on' : '' }));
     });
-    row.addEventListener('scroll', function () {
-      var w = row.firstChild.getBoundingClientRect().width + 10, k = Math.round(row.scrollLeft / w);
-      Array.prototype.forEach.call(dots.children, function (d, j) { d.classList.toggle('is-on', j === k); });
-    }, { passive: true });
-    track.appendChild(el('article', { class: 'wk', 'aria-label': M.nomeEvento(slug), 'data-ev': ei }, [intro, row, dots]));
+    track.appendChild(el('article', { class: 'wk', 'aria-label': M.nomeEvento(slug), 'data-ev': ei }, [intro, row]));
   });
 
-  $('#works-count').textContent = eventosFoto.length + ' eventos · ' + TC.fotos.length + ' fotografias';
-  var hz = { dist: 0, ativo: false, inicio: 0 }, fotosHz = $$('.wk__ph', track);
-  var bar = $('#works-bar'), agora = $('#works-now'), meta = $('.works__meta');
+  $('#works-count').textContent = eventosFoto.length + ' eventos';
+  var hz = { dist: 0, ativo: false, inicio: 0 };
   function horizontalAtivo() { return desktop.matches && !M.reduz && !M.leve; }
   function medirHz() {
     hz.ativo = horizontalAtivo();
@@ -317,20 +307,11 @@
     hz.inicio = works.offsetTop + pad;
     rolarHz();
   }
-  var wkEls = $$('.wk', track), ultimoEv = -1;
   function rolarHz() {
     if (!hz.ativo) return;
     hz.inicio = works.getBoundingClientRect().top + scrollY + (parseFloat(getComputedStyle(works).paddingTop) || 0);
     var bruto = (scrollY - hz.inicio) / Math.max(1, hz.dist), p = M.clamp(bruto, 0, 1);
-    meta.classList.toggle('is-on', bruto > -0.02 && bruto < 1.02);
     track.style.setProperty('--tx', (-p * hz.dist).toFixed(1) + 'px');
-    bar.parentNode.style.setProperty('--p', p.toFixed(4)); bar.style.setProperty('--p', p.toFixed(4));
-    var x = p * hz.dist + innerWidth * 0.45, ev = 0;
-    wkEls.forEach(function (w, k) { if (w.offsetLeft <= x) ev = k; });
-    if (ev !== ultimoEv) { ultimoEv = ev; agora.textContent = M.nomeEvento(eventosFoto[ev]); }
-    // profundidade discreta: cada foto desloca levemente na vertical conforme cruza a tela
-    var tx = -p * hz.dist;
-    fotosHz.forEach(function (n) { var d = +n.dataset.dep; if (!d) return; var c = (n.offsetLeft + tx + n.offsetWidth / 2) / innerWidth - 0.5; if (c < -1 || c > 1.5) return; n.style.setProperty('--dy', (c * d * -36).toFixed(1) + 'px'); });
   }
   addEventListener('scroll', function () { if (hz.ativo) requestAnimationFrame(rolarHz); }, { passive: true });
   addEventListener('resize', medirHz);
@@ -454,9 +435,17 @@
       el('span', { class: 'cta__a' }, [el('i', { class: 'arw', 'aria-hidden': 'true' })])
     ]);
   }
+  // ordem: botão principal (WhatsApp) → e-mail → canais (Instagram, site). Cada dado aparece uma vez.
   if (principal) acts.appendChild(principal);
-  if (ct.email) acts.appendChild(el('a', { class: 'lnk ct__alt', href: 'mailto:' + ct.email, text: ct.email }));
-  if (ct.site) acts.appendChild(el('a', { class: 'lnk ct__alt', href: 'https://' + ct.site.replace(/^https?:\/\//, '') + '/', target: '_blank', rel: 'noopener', text: ct.site }));
+  if (ct.email) acts.appendChild(el('a', { class: 'ct__mail', href: 'mailto:' + ct.email + '?subject=' + encodeURIComponent('Solicitação de orçamento') }, [
+    el('small', { text: 'E-mail' }), el('span', { class: 'lnk', text: ct.email })]));
+  var canais = el('p', { class: 'ct__canais' });
+  if (ct.whatsapp && ct.instagram) canais.appendChild(el('a', { class: 'lnk', href: 'https://www.instagram.com/' + ct.instagram + '/', target: '_blank', rel: 'noopener', text: '@' + ct.instagram }));
+  if (ct.site) canais.appendChild(el('a', { class: 'lnk', href: 'https://' + ct.site.replace(/^https?:\/\//, '') + '/', target: '_blank', rel: 'noopener', text: ct.site }));
+  if (canais.children.length) acts.appendChild(canais);
+  if (ct.texto) $('#ct-txt').textContent = ct.texto; else $('#ct-txt').hidden = true;
+  var cf = TC.porUso('contato')[0], ctFoto = $('#ct-foto');
+  if (cf) ctFoto.appendChild(imagemDe(cf, '(max-width: 860px) 92vw, 42vw')); else ctFoto.hidden = true;
   if (revisao && !ct.whatsapp) acts.appendChild(el('p', { class: 'pend', text: '[WhatsApp e e-mail a configurar em assets/js/dados.js]' }));
   function definirAssunto(nome) {
     assunto = nome;
@@ -487,6 +476,9 @@
     if (!(TC.motions || []).length) falta.push('Arquivos de motion (a seção fica oculta até haver arquivos).');
     if (!TC.siteUrl) falta.push('Endereço público do site (links do PDF).');
     falta.push('Fotos de montagem/operação (estrutura em execução).');
+    (TC.verificacao.erros || []).forEach(function (e) { falta.push('Mídia: ' + e); });
+    (TC.verificacao.avisos || []).forEach(function (e) { falta.push('Mídia: ' + e); });
+    TC.solucoes.forEach(function (x) { if (!x.foto) falta.push('Soluções: grupo "' + x.nome + '" sem fotografia própria.'); });
     falta.push('Confirmar a lista de Soluções e os nomes de eventos transcritos.');
     document.body.appendChild(el('aside', { class: 'rev', 'aria-label': 'Pendências' }, [
       el('h4', { text: 'Modo revisão · conteúdo pendente' }), el('ul', null, falta.map(function (t) { return el('li', { text: t }); }))

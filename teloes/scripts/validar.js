@@ -105,13 +105,22 @@ const cls = (p, sel, c) => p.evaluate(([s, k]) => document.querySelector(s).clas
   ok('Separação: Vídeos sem fotos', sep.fotoEmVideos === 0);
   ok('Bastidores não se repete fora do Hero', sep.bastidoresFora === 0);
   ok('Nenhuma imagem/poster extraído de vídeo no site', sep.imagensDeVideo === 0, String(sep.imagensDeVideo));
-  ok('Produções: 3 eventos / 10 fotos', sep.eventos === 3 && sep.fotos === 10, JSON.stringify(sep));
+  const gal = await p.evaluate(() => ({ cadastradas: window.TC.galeria.length, eventos: new Set(window.TC.galeria.map((f) => f.evento)).size }));
+  ok('Produções: galeria = fotos com uso "galeria", agrupadas por evento', sep.fotos === gal.cadastradas && sep.eventos === gal.eventos, JSON.stringify([sep, gal]));
+  const rep = await p.evaluate(() => {
+    const base = (u) => (u || '').split('/').pop().replace(/-(\d+)\.(jpe?g|png|webp)$/i, '').replace(/\.(jpe?g|png|webp)$/i, '');
+    const vis = [...document.querySelectorAll('main img')].filter((i) => !i.closest('[hidden]') && !/identidade\//.test(i.src)).map((i) => base(i.currentSrc || i.src));
+    const cont = {}; vis.forEach((b) => { cont[b] = (cont[b] || 0) + 1; });
+    return { total: vis.length, repetidas: Object.keys(cont).filter((k) => cont[k] > 1) };
+  });
+  ok('Nenhuma fotografia ou arte repetida no site público', rep.repetidas.length === 0, JSON.stringify(rep));
+  ok('Verificação do cadastro de mídias sem erros', await p.evaluate(() => window.TC.verificacao.erros.length === 0), await p.evaluate(() => window.TC.verificacao.erros.join(' | ')));
 
   // nossa história
   await p.evaluate(() => document.getElementById('sobre').scrollIntoView()); await espera(1200);
-  const hist = await p.evaluate(() => { const t = document.querySelector('#sobre .h2').getBoundingClientRect(), f = document.querySelector('.about__a img').getBoundingClientRect(); return { tituloVisivel: t.top > 0 && t.bottom < innerHeight, ratio: f.width / f.height }; });
-  ok('Nossa História: texto e fotografia principal em proporção', hist.tituloVisivel && Math.abs(hist.ratio - 0.8) < 0.02, JSON.stringify(hist));
-  ok('Nossa História: fotos dos espaços fixos sem nome de evento', await p.evaluate(() => document.querySelectorAll('.about img').length === 3 && !/Verisure|Pharmapele|Fuiali/.test(document.getElementById('sobre').textContent)));
+  const hist = await p.evaluate(() => { const t = document.querySelector('#sobre .h2').getBoundingClientRect(), f = document.querySelector('.about__ph img').getBoundingClientRect(); return { tituloVisivel: t.top > 0 && t.bottom < innerHeight, ratio: f.width / f.height }; });
+  ok('Nossa História: texto e fotografia em proporção original', hist.tituloVisivel && Math.abs(hist.ratio - 1254 / 1022) < 0.02, JSON.stringify(hist));
+  ok('Nossa História: fotos dos espaços fixos sem nome de evento', await p.evaluate(() => document.querySelectorAll('.about img').length >= 1 && !/Verisure|Pharmapele|Fuiali/.test(document.getElementById('sobre').textContent)));
 
   // soluções
   await p.evaluate(() => document.getElementById('solucoes').scrollIntoView()); await espera(800);
@@ -124,7 +133,15 @@ const cls = (p, sel, c) => p.evaluate(([s, k]) => document.querySelector(s).clas
   ok('Soluções: contato recebe o serviço escolhido', /Cenografia e stands/.test(await p.textContent('#ct-svc')));
   await p.evaluate(() => document.getElementById('solucoes').scrollIntoView()); await espera(400);
   await p.click('#svc-4'); await espera(900);
-  ok('Soluções: grupo sem foto real não usa foto de outro serviço', await p.evaluate(() => !!document.querySelector('#svc-media img.svc__none:last-child')));
+  ok('Soluções: grupo sem foto real não usa foto de outro serviço', await p.evaluate(() => !!document.querySelector('#svc-media .svc__type:last-child') && !document.querySelector('#svc-media img:last-child:not(.svc__type-logo)')));
+  const ctd = await p.evaluate(() => ({
+    wa: (document.querySelector('#ct-acts a.cta') || {}).href || '',
+    mail: (document.querySelector('#ct-acts a[href^="mailto:"]') || {}).href || '',
+    nWa: document.querySelectorAll('#contato a[href*="wa.me"]').length, nMail: document.querySelectorAll('#contato a[href^="mailto:"]').length,
+    sobre: (() => { const f = document.getElementById('ct-foto').getBoundingClientRect(), i = document.querySelector('.ct__info').getBoundingClientRect(); return f.left < i.right && i.left < f.right && f.top < i.bottom && i.top < f.bottom; })()
+  }));
+  ok('Contato: WhatsApp (81) 9 8279-2866 com mensagem de orçamento e e-mail comercial', /wa\.me\/5581982792866\?text=.*or%C3%A7amento/.test(ctd.wa) && /mailto:comercial@teloesecia\.com\.br/.test(ctd.mail), JSON.stringify(ctd));
+  ok('Contato: cada dado uma vez e nenhum texto sobre a fotografia', ctd.nWa === 1 && ctd.nMail === 1 && !ctd.sobre, JSON.stringify(ctd));
   ok('Contato: site institucional e Instagram oficiais', await p.evaluate(() => !!document.querySelector('#ct-acts a[href="https://www.teloesecia.com.br/"]') && !!document.querySelector('#ct-acts a[href*="instagram.com/teloeseciaoficial"]')));
 
   // galeria horizontal
@@ -134,6 +151,9 @@ const cls = (p, sel, c) => p.evaluate(([s, k]) => document.querySelector(s).clas
   await p.evaluate((y) => scrollTo(0, y), g.top + g.h * 0.55); await espera(500);
   const tx1 = await p.evaluate(() => parseFloat(document.getElementById('works-track').style.getPropertyValue('--tx')));
   ok('Galeria horizontal acompanha a rolagem vertical', tx1 < tx0 - 300, tx0 + ' → ' + tx1);
+  const alt = await p.evaluate(() => [...new Set([...document.querySelectorAll('.wk__ph')].map((b) => Math.round(b.getBoundingClientRect().height)))]);
+  ok('Galeria: altura de referência única', alt.length === 1, alt.join(','));
+  ok('Galeria: sem barra de progresso nem contadores', await p.evaluate(() => !document.querySelector('.works__prog, .works__meta, .works__now, .works__dots')));
   await shot(p, '06-galeria-horizontal');
   await p.evaluate((y) => scrollTo(0, y), g.top + g.h + 50); await espera(500);
   ok('Rolagem segue normalmente após a galeria', await p.evaluate(() => document.getElementById('videos').getBoundingClientRect().top < innerHeight));
@@ -143,7 +163,8 @@ const cls = (p, sel, c) => p.evaluate(([s, k]) => document.querySelector(s).clas
   await p.click('.wk .wk__open'); await espera(800);
   ok('Produção: visualização exclusiva abre', await p.evaluate(() => !document.getElementById('viewer').hidden));
   await shot(p, '07-producao-aberta');
-  for (let i = 0; i < 4; i++) { await p.keyboard.press('ArrowRight'); await espera(200); }
+  const nVer = await p.evaluate(() => window.TC.galeria.filter((f) => f.evento === 'multiverso-verisure-2025').length);
+  for (let i = 0; i < nVer; i++) { await p.keyboard.press('ArrowRight'); await espera(200); }
   ok('Produção: avança para o próximo evento', /Pharmapele/.test(await p.textContent('#vw-ev')));
   await p.click('#vw-next-ev'); await espera(800);
   ok('Produção: botão de próximo evento', /Fuiali/.test(await p.textContent('#vw-ev')));
@@ -198,14 +219,21 @@ const cls = (p, sel, c) => p.evaluate(([s, k]) => document.querySelector(s).clas
   const mp = await mctx.newPage();
   await mp.route('**/assets/js/dados.js', async (r) => {
     const resp = await r.fetch(); let t = await resp.text();
-    t += '\nwindow.TC.motions=[{id:"apaes-pe-01",evento:"congresso-apaes-pe-3",pasta:"assets/videos/congresso-apaes-pe-3",w:720,h:1280,duracao:18.5,loop:true}];';
+    t += '\nwindow.TC.motions=[{id:"teste-motion-1",evento:"congresso-apaes-pe-3",pasta:"assets/videos/congresso-apaes-pe-3",arquivo:"apaes-pe-01.mp4",w:720,h:1280,duracao:18.5,loop:true,ordem:1},{id:"apaes-pe-01",evento:"congresso-apaes-pe-3",pasta:"assets/videos/congresso-apaes-pe-3",w:720,h:1280,duracao:18.5}];';
+    t += '\nwindow.TC.fotos.push(Object.assign({}, window.TC.fotos[0], { id: "foto-duplicada", arquivo: window.TC.fotos[0].id }));';
     r.fulfill({ response: resp, body: t });
   });
   await mp.goto(BASE + '?semabertura'); await espera(800);
+  const ver = await mp.evaluate(() => window.TC.verificacao.erros);
+  ok('Cadastro: id repetido e arquivo repetido são bloqueados', ver.some((e) => /id repetido "apaes-pe-01"/.test(e)) && ver.some((e) => /cadastrado duas vezes/.test(e)), ver.join(' | '));
+  ok('Cadastro: duplicatas ficam fora do site público', await mp.evaluate(() => window.TC.motions.length === 1 && !window.TC.galeria.some((f) => f.id === 'foto-duplicada')));
   ok('Motions: seção e menu aparecem quando há arquivos', await mp.evaluate(() => !document.getElementById('motions').hidden && !document.querySelector('.hd__nav [data-nav=motions]').hidden));
   await mp.evaluate(() => document.getElementById('motions').scrollIntoView()); await espera(600);
   await mp.click('.mg__it'); await espera(1500);
   const mv = await mp.evaluate(() => { const v = document.querySelector('#mv-stage video'), r = document.querySelector('#mv-stage .pl').getBoundingClientRect(); return { open: !document.getElementById('mot-view').hidden, loop: v.loop, playing: !v.paused, ratio: r.width / r.height }; });
+  ok('Motions: prévias sem textos sobre as peças', await mp.evaluate(() => [...document.querySelectorAll('.mg__it')].every((b) => b.textContent.trim() === '')));
+  ok('Motions: nome do evento uma vez por grupo', await mp.evaluate(() => document.querySelectorAll('.mg__nm').length === new Set(window.TC.motions.map((m) => m.evento)).size));
+  ok('Motions: carrossel horizontal', await mp.evaluate(() => getComputedStyle(document.querySelector('.mg__row')).overflowX === 'auto'));
   ok('Motions: player dedicado, loop e proporção original', mv.open && mv.loop && mv.playing && Math.abs(mv.ratio - 0.5625) < 0.01, JSON.stringify(mv));
   await shot(mp, '10-motion-teste');
   await mp.keyboard.press('Escape'); await espera(300);
@@ -232,10 +260,13 @@ const cls = (p, sel, c) => p.evaluate(([s, k]) => document.querySelector(s).clas
   await shot(m, '22-mobile-producoes');
   const car = await m.evaluate(() => { const r = document.querySelector('.wk__row'); return { snap: getComputedStyle(r).scrollSnapType, larg: r.scrollWidth > r.clientWidth, pin: getComputedStyle(document.querySelector('.works__pin')).position }; });
   ok('Mobile: carrossel nativo com snap e sem fixação', /x/.test(car.snap) && car.larg && car.pin !== 'sticky', JSON.stringify(car));
-  await m.evaluate(() => { const r = document.querySelector('.wk__row'); r.scrollLeft = r.firstChild.getBoundingClientRect().width + 10; }); await espera(500);
-  ok('Mobile: indicador acompanha o arraste', await m.evaluate(() => document.querySelector('.works__dots i:nth-child(2)').classList.contains('is-on')));
+  const peek = await m.evaluate(() => { const r = [...document.querySelectorAll('.wk__row')].find((x) => x.children.length > 1); if (!r) return null; const b = r.children[1].getBoundingClientRect(); return b.left < innerWidth && b.right > innerWidth; });
+  ok('Mobile: parte da próxima foto visível, sem indicadores extras', peek !== false && await m.evaluate(() => !document.querySelector('.works__dots')), String(peek));
   for (const id of ['sobre', 'solucoes', 'videos', 'contato']) { await m.evaluate((i) => document.getElementById(i).scrollIntoView(), id); await espera(700); await shot(m, '23-mobile-' + id); }
   const mv2 = await m.evaluate(() => { const r = document.querySelector('#reel .pl').getBoundingClientRect(); return { w: r.width, h: r.height, vh: innerHeight }; });
+  await m.evaluate(() => document.getElementById('contato').scrollIntoView()); await espera(700);
+  const mct = await m.evaluate(() => { const b = document.querySelector('.cta').getBoundingClientRect(), n = document.querySelector('.cta__t b').getBoundingClientRect(), f = document.getElementById('ct-foto').getBoundingClientRect(); return { cabe: b.right <= innerWidth && n.right <= b.right, fotoDepois: f.top >= b.bottom, fonte: parseFloat(getComputedStyle(document.querySelector('.cta__t b')).fontSize) }; });
+  ok('Mobile: telefone inteiro, legível e antes da fotografia', mct.cabe && mct.fotoDepois && mct.fonte >= 18, JSON.stringify(mct));
   ok('Mobile: player proporcional', mv2.h <= mv2.vh * 0.75 && Math.abs(mv2.w / mv2.h - 0.5625) < 0.01, JSON.stringify(mv2));
   ok('Mobile: sem rolagem horizontal', await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   await m.goto(BASE + '?semabertura#apresentacao'); await espera(1300);

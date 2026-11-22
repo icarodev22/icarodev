@@ -31,7 +31,7 @@ Parâmetros úteis no endereço:
   - os 3 fotogramas da equipe;
   - a assinatura antiga, que tinha sido recortada do vídeo de bastidores.
 - A assinatura atual (`assets/identidade/`) foi recortada do selo T&C que aparece na faixa do Instagram de uma **fotografia** oficial. O vetor oficial continua pendente.
-- Enquanto não chegam novos materiais, os espaços fixos reaproveitam **fotografias já existentes**, marcadas como `temporaria: true` em `dados.js`. Nesses espaços a foto aparece sem nome de evento, para não se passar por outra produção.
+- Nas posições fixas (Hero, Nossa História, Soluções, Contato) a foto aparece sem nome de evento, para não se passar por outra produção.
 
 ### Organização por categoria
 
@@ -45,12 +45,47 @@ assets/
   identidade/              assinatura T&C (branca e azul)
 ```
 
-### Trocar imagens temporárias
+### Nenhuma imagem repetida
 
-Em `assets/js/dados.js`:
-- **Espaços fixos:** em `imagens.historia`, troque a linha por `{ foto: "<arquivo>" }` (uma foto cadastrada em `fotos`) ou por `{ arte: "assets/artes/arquivo.jpg", w: 1600, h: 1000, alt: "..." }`. Use `posicao` (por exemplo `"50% 40%"`) para ajustar o enquadramento.
-- **Soluções:** troque a `foto` de cada grupo. Use `null` quando não houver imagem real daquele serviço.
-- **Hero:** troque `hero.foto`.
+Cada fotografia ou arte aparece **uma única vez** no site. A posição é definida pelo campo `uso` de cada imagem em `dados.js`:
+
+| Posição (`uso`) | Imagem atual |
+|---|---|
+| `hero` | Plenária, Multiverso Verisure |
+| `historia` | Salão montado, Seleção Pharmapele 2026 |
+| `solucao:audiovisual` | Palestrante com painel de LED, Multiverso Verisure |
+| `solucao:cenografia-stands` | Cenografia de estádio, Seleção Pharmapele 2026 |
+| `contato` | Auditório preparado, Conexão Fuiali |
+| `galeria` | Verisure (2), Pharmapele (1), Fuiali (2) |
+
+Com só 10 fotos e a regra de não repetir, a galeria ficou com 5. Os grupos "Estruturas", "Comunicação visual" e "Projetos e suporte técnico" mostram uma composição tipográfica até chegarem fotos próprias. Para mudar uma imagem de lugar, basta trocar o `uso` dela.
+
+### Verificação automática (`assets/js/registro.js`)
+
+Roda antes do site e checa:
+- ids únicos em todas as mídias;
+- arquivo cadastrado duas vezes;
+- posição com capacidade excedida (hero, contato e cada grupo de soluções recebem 1 imagem; Nossa História recebe até 3);
+- grupo de soluções inexistente;
+- nomes que indiquem imagem extraída de vídeo (`-capa`, `frame`, `thumb`, `print`, `screenshot`, pastas de vídeo/motion);
+- vídeos e motions que não sejam arquivos de vídeo;
+- evento não cadastrado.
+
+O que falhar sai do site público e aparece no console e no modo `?revisao`.
+
+### Cadastrar novos materiais
+
+1. **Identificar o tipo:** fotografia, arte, vídeo ou motion.
+2. **Copiar o arquivo para a pasta da categoria:**
+   - fotos em `assets/fotos/<evento>/`;
+   - artes em `assets/artes/`;
+   - vídeos em `assets/videos/<evento>/`;
+   - motions em `assets/motions/<evento>/`.
+
+   Vídeos e motions podem manter o nome original: use o campo `arquivo`.
+3. **Cadastrar no bloco correspondente de `dados.js`** com `id`, `tipo`, `evento`, `w`/`h`, `ordem` e, para fotos e artes, `uso`.
+4. **Evento desconhecido:** cadastre o evento com `nome: null`. Ele aparece como "Nome a confirmar" e fica sinalizado no modo `?revisao`.
+5. **Conferir:** abra o site com `?revisao`. A galeria, os vídeos e os motions se atualizam sozinhos a partir do cadastro.
 
 ## Direção visual (v3 — estrutura fluida)
 
@@ -92,7 +127,7 @@ O espaçamento entre letras é de −0,03 a −0,04 em nos títulos e próximo d
    - O movimento do cursor revela a janela, com interpolação suave e limites.
    - Ao rolar, o recorte se expande, o vídeo ganha destaque e a imagem recua para revelar a seção seguinte.
    - No mobile, a composição é própria, com o vídeo visível sem rolar.
-2. **Nossa História.** Composição assimétrica com três fotografias reais (reaproveitadas temporariamente até chegarem fotos da equipe e da operação) e o texto distribuído entre as imagens.
+2. **Nossa História.** Grid editorial: fotografia à esquerda, texto e caminhos (Produções e Vídeos) à direita, alinhados pela base. Com 2 ou 3 imagens cadastradas em `historia`, a composição se ajusta sozinha.
 3. **Soluções.** Seletor editorial sobre a superfície azul. Os grupos abaixo são propostas de navegação, não departamentos oficiais:
    - **Audiovisual:** painéis de LED, projeção, sonorização e iluminação.
    - **Estruturas:** estruturas para eventos, box truss, palco e mobiliário.
@@ -104,11 +139,20 @@ O espaçamento entre letras é de −0,03 a −0,04 em nos títulos e próximo d
    - "Falar sobre…" leva ao contato já com o assunto preenchido.
 4. **Produções realizadas.** Começa direto nas fotografias.
    - No desktop, a galeria corre na horizontal conforme a rolagem vertical, com profundidade discreta.
-   - No mobile, cada evento é um carrossel com scroll snap.
+   - Todas as fotos têm a mesma altura de referência, sem cortes (a largura segue a proporção). Cada evento fica separado do seguinte por uma linha fina, com o nome junto às suas fotos.
+   - Sem barra de progresso, contadores ou indicadores.
+   - No mobile, cada evento é um carrossel com scroll snap, deixando visível parte da próxima foto.
    - "Ver produção" abre a visualização exclusiva daquele evento.
 5. **Vídeos.** Sala de exibição minimalista, com seletor de eventos e player na proporção original (9:16 ganha composição própria). Ao lado, uma lista com os outros eventos (sem imagens extraídas dos vídeos).
-6. **Motions.** Galeria de peças em proporção original, com player dedicado (loop, som, tela cheia). **A seção e o item de menu ficam ocultos enquanto não houver arquivos.** Ao cadastrar o primeiro motion, os dois aparecem sozinhos.
-7. **Contato.** Superfície azul com recorte orgânico, assinatura, a chamada oficial "Solicite seu orçamento", o Instagram @teloeseciaoficial e o site www.teloesecia.com.br. O WhatsApp entra quando o número for confirmado.
+6. **Motions.** Um carrossel horizontal por evento, que pode ser arrastado com mouse ou toque.
+   - O nome do evento aparece uma vez, sobre o grupo. As peças não têm legenda, número ou selo.
+   - Cada prévia é o próprio motion, em loop e sem som enquanto está visível, e pausa fora da tela.
+   - Clicar abre o player ampliado (som, tela cheia, loop), na proporção original.
+   - **A seção e o item de menu ficam ocultos enquanto não houver arquivos.**
+7. **Contato.** Duas áreas: informações comerciais à esquerda e fotografia à direita, sem nenhum texto sobre a foto.
+   - Informações, nesta ordem: título, texto curto, botão de WhatsApp **(81) 9 8279-2866** com mensagem de orçamento, e-mail **comercial@teloesecia.com.br** (mailto), Instagram e site.
+   - Cada dado aparece uma vez.
+   - No mobile, a ordem é título, texto, WhatsApp, e-mail e, por último, a fotografia.
 
 A **apresentação comercial** (`#apresentacao` ou o link no header) tem 8 slides na nova identidade e exporta em PDF 16:9 (`apresentacao-teloes.pdf`).
 
@@ -116,11 +160,11 @@ A **apresentação comercial** (`#apresentacao` ou o link no header) tem 8 slide
 
 | Área | Conteúdo |
 |---|---|
-| Produções | 10 fotografias de 3 eventos: Multiverso Verisure, Seleção Pharmapele 2026, Conexão Fuiali |
+| Produções | 5 fotografias (uso `galeria`) de 3 eventos: Multiverso Verisure, Seleção Pharmapele 2026, Conexão Fuiali |
 | Vídeos | 3 vídeos: 3º Congresso Estadual das APAEs/PE, Corrida Pink 2026, evento sem nome confirmado |
 | Motions | Nenhum arquivo recebido |
 | Hero | Vídeo de bastidores (não se repete em outro lugar) |
-| Nossa História | Três fotografias existentes reaproveitadas temporariamente (`imagens.historia`) |
+| Nossa História | Uma fotografia própria da posição `historia` (sem repetir as da galeria) |
 
 Todo o conteúdo fica em `assets/js/dados.js`:
 - O título do Hero é editável (`hero.titulo`, e `\n` quebra a linha).
@@ -144,7 +188,7 @@ node scripts/gerar_pdf.js http://localhost:8080/ apresentacao-teloes.pdf
 
 ## Validação
 
-O comando abaixo roda **71 verificações, e as 71 passam**:
+O comando abaixo roda **83 verificações, e as 83 passam**:
 
 ```bash
 node scripts/validar.js http://localhost:8080/ validacao/ [axe.min.js]
@@ -154,7 +198,7 @@ O que elas cobrem:
 - **Abertura:** duração, exibição uma vez por sessão e botão de pular.
 - **Hero:** impacto do 20.000 (início, fim sem resíduos, texto "Mais de 20.000 eventos pelo Brasil"), autoplay silencioso, loop, revelação pelo cursor, som, play/pause e expansão na rolagem.
 - **Header e navegação:** comportamento do header e seção ativa.
-- **Mídias:** separação entre fotos, vídeos e motions, e nenhuma imagem ou poster extraído de vídeo.
+- **Mídias:** separação entre fotos, vídeos e motions; nenhuma imagem ou poster extraído de vídeo; nenhuma fotografia repetida; bloqueio de id e de arquivo duplicados.
 - **Nossa História e Soluções:** proporção das fotos e troca de foto na seleção.
 - **Galeria horizontal:** avanço junto com a rolagem e liberação da rolagem depois dela.
 - **Visualização de produção e vídeos:** reprodução, troca de vídeo e link direto.
@@ -169,11 +213,11 @@ Revisei também as larguras 1440, 1280, 768, 390 e 360 px, sem rolagem horizonta
 
 ## Materiais que ainda faltam
 
-1. Número de **WhatsApp/telefone** e **e-mail** comercial (`contato` em `dados.js`). O telefone que aparece numa arte do Instagram não foi usado porque as capturas não chegaram para conferência.
+1. WhatsApp e e-mail aplicados conforme o material oficial informado: (81) 9 8279-2866 e comercial@teloesecia.com.br.
 2. **Texto institucional** oficial para Nossa História. O texto atual, curto, foi montado a partir dos temas dos materiais oficiais e pode ser trocado em `empresa.historia`.
 3. **Nome oficial** do evento do vídeo `video-01` (hoje aparece como "Nome a confirmar").
 4. **Arquivos de motion**, com o evento de cada um.
-5. **Fotos da equipe e da operação/montagem** para Nossa História, hoje com fotos de eventos reaproveitadas, e **artes oficiais** para `assets/artes/`.
+5. **Mais fotografias**, sobretudo da equipe e da operação, das soluções sem imagem própria e mais registros por evento para a galeria, além de **artes oficiais** para `assets/artes/`.
 6. **Logo em vetor (SVG)** e códigos de cor do manual da marca. A assinatura atual foi recortada do selo de uma foto, em baixa resolução de origem.
 7. Confirmação da lista de **Soluções** e dos nomes de eventos transcritos das peças.
 8. **Endereço público do site** (`siteUrl`), para os links do PDF abrirem cada vídeo. Hoje apontam para o Instagram.

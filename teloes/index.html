@@ -33,7 +33,7 @@
 <!-- ABERTURA LED -->
 <div class="intro" id="intro" aria-hidden="true">
   <canvas class="intro__grid"></canvas>
-  <img class="intro__logo" src="assets/identidade/tc-assinatura-branca.png" alt="" width="570" height="272">
+  <img class="intro__logo" src="assets/identidade/tc-assinatura-branca.png" alt="" width="676" height="335">
   <button class="intro__skip" type="button">Pular abertura</button>
 </div>
 
@@ -43,7 +43,7 @@
 <!-- HEADER -->
 <header class="hd" id="hd">
   <a class="hd__logo" href="#inicio" aria-label="Grupo Telões & Cia — início">
-    <img src="assets/identidade/tc-assinatura-branca.png" alt="" width="570" height="272">
+    <img src="assets/identidade/tc-assinatura-branca.png" alt="" width="676" height="335">
   </a>
   <nav class="hd__nav" aria-label="Principal">
     <a href="#sobre" data-nav="sobre">Sobre</a>
@@ -63,7 +63,7 @@
 <!-- MENU MOBILE -->
 <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
   <div class="menu__bar">
-    <img src="assets/identidade/tc-assinatura-branca.png" alt="Grupo Telões & Cia" width="570" height="272">
+    <img src="assets/identidade/tc-assinatura-branca.png" alt="Grupo Telões & Cia" width="676" height="335">
     <button class="menu__close" type="button"><span class="sr">Fechar menu</span><i></i><i></i></button>
   </div>
   <nav class="menu__nav" aria-label="Menu">
@@ -87,7 +87,7 @@
   <section class="stage" id="inicio" data-sec="inicio" aria-labelledby="stage-t">
     <div class="stage__pin">
       <div class="stage__copy">
-        <p class="stage__id"><img src="assets/identidade/tc-assinatura-branca.png" alt="" width="570" height="272"><span data-txt="hero.identificacao">Grupo Telões &amp; Cia</span></p>
+        <p class="stage__id"><img src="assets/identidade/tc-assinatura-branca.png" alt="" width="676" height="335"><span data-txt="hero.identificacao">Grupo Telões &amp; Cia</span></p>
         <h1 id="stage-t" class="mk">
           <span class="mk__pre" data-mk="antes">Mais de</span>
           <span class="mk__num"><span data-mk="numero">20.000</span><span class="mk__plus" aria-hidden="true">+</span></span>
@@ -117,17 +117,15 @@
     </div>
   </section>
 
-  <!-- NOSSA HISTÓRIA — editorial fotográfico -->
+  <!-- NOSSA HISTÓRIA — editorial: fotografia + texto + caminhos -->
   <section class="about" id="sobre" data-sec="sobre" aria-labelledby="about-t">
     <div class="about__grid wrap">
-      <figure class="about__a" data-r="mask" id="about-a"></figure>
+      <div class="about__media" id="about-media"></div>
       <div class="about__txt">
         <h2 id="about-t" class="h2" data-r="title">Planejamento é trabalho de equipe.</h2>
         <div class="about__body" data-r="up" data-slot="historia"></div>
+        <nav class="about__links" data-r="up" id="about-links" aria-label="Ver o trabalho"></nav>
       </div>
-      <figure class="about__b" data-r="mask" id="about-b"></figure>
-      <div class="about__links" data-r="up" id="about-links"></div>
-      <figure class="about__c" data-r="mask" id="about-c"></figure>
     </div>
   </section>
 
@@ -154,10 +152,6 @@
           </div>
         </div>
       </div>
-      <div class="wrap works__meta" aria-hidden="true">
-        <p class="works__now" id="works-now"></p>
-        <div class="works__prog"><i id="works-bar"></i></div>
-      </div>
     </div>
   </section>
 
@@ -180,14 +174,18 @@
     </div>
   </section>
 
-  <!-- CONTATO — superfície azul que encerra o site -->
+  <!-- CONTATO — informações comerciais + fotografia -->
   <section class="ct" id="contato" data-sec="contato" aria-labelledby="ct-t">
     <div class="ct__surface" aria-hidden="true"></div>
-    <div class="wrap ct__in">
-      <img class="ct__logo" src="assets/identidade/tc-assinatura-branca.png" alt="Grupo Telões & Cia" width="570" height="272" loading="lazy" data-r="up">
-      <h2 id="ct-t" class="ct__t" data-r="title" data-txt="contato.chamada">Solicite seu orçamento</h2>
-      <p class="ct__svc" id="ct-svc" aria-live="polite" hidden></p>
-      <div class="ct__acts" id="ct-acts" data-r="up"></div>
+    <div class="wrap ct__grid">
+      <div class="ct__info">
+        <img class="ct__logo" src="assets/identidade/tc-assinatura-branca.png" alt="Grupo Telões & Cia" width="676" height="335" loading="lazy" data-r="up">
+        <h2 id="ct-t" class="ct__t" data-r="title" data-txt="contato.chamada">Solicite seu orçamento</h2>
+        <p class="ct__txt" id="ct-txt" data-r="up"></p>
+        <p class="ct__svc" id="ct-svc" aria-live="polite" hidden></p>
+        <div class="ct__acts" id="ct-acts" data-r="up"></div>
+      </div>
+      <figure class="ct__foto" id="ct-foto" data-r="mask"></figure>
     </div>
     <footer class="wrap ft">
       <span>© <span id="ano"></span> Grupo Telões &amp; Cia</span>
@@ -247,6 +245,7 @@
 
 <noscript><style>.intro,.flow{display:none}</style></noscript>
 <script src="assets/js/dados.js"></script>
+<script src="assets/js/registro.js"></script>
 <script src="assets/js/movimento.js"></script>
 <script src="assets/js/abertura.js"></script>
 <script src="assets/js/fundo.js"></script>
