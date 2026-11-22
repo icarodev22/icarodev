@@ -110,7 +110,7 @@
             '<a href="#' + rota + '/' + it.id + '" data-print-href="' + esc(linkVideo(rota, it.id)) + '" style="font-size:18px;font-weight:500;color:#fff;text-decoration:underline;text-underline-offset:6px">Assistir →</a></li>';
         }).join('') + '</ol>';
         var canal = TC.siteUrl ? '' :
-          '<div style="' + box(1320, 90, 200) + 'text-align:right"><div class="sl__qr" style="margin-left:auto"><img src="assets/qr/instagram.svg" alt="QR code do Instagram"></div>' +
+          '<div class="so-pdf" style="' + box(1320, 90, 200) + 'text-align:right"><div class="sl__qr" style="margin-left:auto"><img data-qr="assets/qr/instagram.svg" alt="QR code do Instagram"></div>' +
           '<p style="margin-top:10px;font-size:15px;color:#a3acbd">Instagram @' + esc(TC.contato.instagram) + '</p></div>';
         html.push('<section class="sl" aria-label="' + titulo + '">' +
           '<h2 class="sl__h sl__h--s" style="' + box(80, 100, 1000) + '">' + titulo + '</h2>' +
@@ -125,8 +125,8 @@
     var c = TC.contato;
     var linhas = '';
     var y = 470;
-    if (c.whatsapp) { linhas += '<p class="sl__k" style="' + box(80, y, 700, 0, 'color:rgba(255,255,255,.72)') + '">WhatsApp</p><p style="' + box(80, y + 28, 860, 0, 'font-family:var(--display);font-size:52px;font-weight:600;letter-spacing:-.02em;color:#fff') + '">' + esc(c.whatsappExibicao || c.whatsapp) + '</p>'; y += 120; }
-    if (c.email) { linhas += '<p class="sl__k" style="' + box(80, y, 700, 0, 'color:rgba(255,255,255,.72)') + '">E-mail</p><p style="' + box(80, y + 28, 860, 0, 'font-size:30px;font-weight:500;color:#fff') + '">' + esc(c.email) + '</p>'; y += 100; }
+    if (c.whatsapp) { linhas += '<p class="sl__k" style="' + box(80, y, 700, 0, 'color:rgba(255,255,255,.72)') + '">WhatsApp</p><p style="' + box(80, y + 28, 860, 0, 'font-family:var(--display);font-size:52px;font-weight:600;letter-spacing:-.02em;color:#fff') + '"><a href="https://wa.me/' + esc(c.whatsapp) + '?text=' + encodeURIComponent(c.whatsappMensagem || '') + '" style="color:inherit">' + esc(c.whatsappExibicao || c.whatsapp) + '</a></p>'; y += 120; }
+    if (c.email) { linhas += '<p class="sl__k" style="' + box(80, y, 700, 0, 'color:rgba(255,255,255,.72)') + '">E-mail</p><p style="' + box(80, y + 28, 860, 0, 'font-size:30px;font-weight:500;color:#fff') + '"><a href="mailto:' + esc(c.email) + '" style="color:inherit">' + esc(c.email) + '</a></p>'; y += 100; }
     var canaisPdf = [c.instagram ? '@' + c.instagram : '', c.site || ''].filter(Boolean).join('   ·   ');
     if (canaisPdf) linhas += '<p class="sl__s" style="' + box(80, y + 10, 860, 0, 'color:rgba(255,255,255,.85)') + '">' + esc(canaisPdf) + '</p>';
     var qrc = c.whatsapp ? 'whatsapp' : 'instagram';
@@ -134,8 +134,8 @@
       '<img src="' + LOGO + '" alt="T&amp;C" style="' + box(80, 100, 170, 0, 'height:auto;border-radius:0') + '">' +
       '<h2 class="sl__h" style="' + box(80, 290, 860, 0, 'font-size:72px') + '">' + esc(c.chamada || 'Solicite seu orçamento') + '</h2>' + linhas +
       foto(TC.porUso('contato')[0], 1010, 80, 510, 560, 24) +
-      '<div class="sl__qr" style="' + box(1010, 680, 130, 130) + '"><img src="assets/qr/' + qrc + '.svg" alt="QR code de contato"></div>' +
-      '<p class="sl__s" style="' + box(1160, 720, 360, 0, 'font-size:17px;color:rgba(255,255,255,.8)') + '">' + (c.whatsapp ? 'Aponte a câmera para abrir o WhatsApp.' : 'Aponte a câmera para abrir o Instagram.') + '</p>' +
+      '<div class="sl__qr so-pdf" style="' + box(1010, 680, 130, 130) + '"><img data-qr="assets/qr/' + qrc + '.svg" alt="QR code de contato"></div>' +
+      '<p class="sl__s so-pdf" style="' + box(1160, 720, 360, 0, 'font-size:17px;color:rgba(255,255,255,.8)') + '">' + (c.whatsapp ? 'Aponte a câmera para abrir o WhatsApp.' : 'Aponte a câmera para abrir o Instagram.') + '</p>' +
       '</section>');
 
     deck.innerHTML = html.join('');
@@ -208,7 +208,7 @@
       escala();
       view.hidden = false;
       mostrar(cur || 0);
-      document.body.style.overflow = 'hidden';
+      M.travar('apresentacao', true);
       window.TCFlow && TCFlow.pausar(true);
       window.TCPlayer && TCPlayer.pausarTodos();
       $('#pr-next').focus();
@@ -220,7 +220,7 @@
     aberto = false;
     M.transicao(function () {
       view.hidden = true;
-      document.body.style.overflow = '';
+      M.travar('apresentacao', false);
       window.TCFlow && TCFlow.pausar(false);
       if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
     });
@@ -229,7 +229,7 @@
   }
   function rota() { location.hash === '#apresentacao' ? abrir() : fechar(true); }
   addEventListener('hashchange', rota);
-  addEventListener('resize', function () { if (aberto) escala(); });
+  M.aoRedimensionar(function () { if (aberto) escala(); });
 
   $('#pr-back').addEventListener('click', function () { fechar(); });
   $('#pr-prev').addEventListener('click', function () { ir(cur - 1); });
@@ -274,11 +274,14 @@
   function prepararImpressao() {
     if (!slides.length) montar();
     $$('a[data-print-href]', deck).forEach(function (a) { a.__h = a.getAttribute('href'); a.setAttribute('href', a.dataset.printHref); });
+    // QR codes existem apenas no PDF: a imagem só é carregada no momento da exportação
+    $$('img[data-qr]', deck).forEach(function (i) { i.src = i.dataset.qr; i.loading = 'eager'; });
     document.documentElement.classList.add('printing-deck');
     view.hidden = false;
   }
   function restaurar() {
     $$('a[data-print-href]', deck).forEach(function (a) { if (a.__h) a.setAttribute('href', a.__h); });
+    $$('img[data-qr]', deck).forEach(function (i) { i.removeAttribute('src'); });
     document.documentElement.classList.remove('printing-deck');
     if (!aberto) view.hidden = true;
   }

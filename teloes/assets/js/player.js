@@ -43,7 +43,8 @@
     todos.add(this);
 
     function carregar() { if (!v.getAttribute('src')) v.src = src; v.preload = 'auto'; }
-    M.aoVer(root, function (vis) { if (vis && !v.getAttribute('src')) { v.preload = 'metadata'; v.src = src + '#t=0.1'; } }, '200px');
+    var pararObs = M.aoVer(root, function (vis) { if (vis && !v.getAttribute('src')) { v.preload = 'metadata'; v.src = src + '#t=0.1'; } }, '200px');
+    this.__pararObs = pararObs;
     function tocar() {
       carregar();
       root.classList.remove('is-err');
@@ -105,7 +106,7 @@
       if (e.key === 'f') bTela.click();
     });
   }
-  Player.prototype.destruir = function () { this.pausar(); this.video.removeAttribute('src'); this.video.load(); todos.delete(this); };
+  Player.prototype.destruir = function () { this.pausar(); if (this.__pararObs) this.__pararObs(); this.video.removeAttribute('src'); this.video.load(); todos.delete(this); };
   Player.pausarTodos = function () { todos.forEach(function (o) { o.pausar(); }); };
   window.TCPlayer = Player;
 
@@ -229,7 +230,7 @@
       stage.appendChild(atual.el);
       evEl.textContent = M.nomeEvento(it.evento);
       view.hidden = false;
-      document.body.style.overflow = 'hidden';
+      M.travar('motion', true);
       window.TCFlow && TCFlow.pausar(true);
       atual.tocar();
       setTimeout(function () { view.querySelector('.vw__x').focus(); }, 50);
@@ -237,26 +238,27 @@
     function fechar() {
       if (view.hidden) return;
       if (atual) { atual.destruir(); atual = null; }
-      view.hidden = true; document.body.style.overflow = '';
+      view.hidden = true; M.travar('motion', false);
       window.TCFlow && TCFlow.pausar(false);
       if (origem && origem.focus) origem.focus({ preventScroll: true });
     }
     view.querySelector('.vw__x').addEventListener('click', fechar);
     view.addEventListener('keydown', function (e) { if (e.key === 'Escape') fechar(); M.prenderFoco(view, e); });
     // arraste horizontal com o mouse (no toque o carrossel já é nativo)
+    var arr = null; // { row, x0, s0, moveu }
+    addEventListener('pointermove', function (e) {
+      if (!arr) return;
+      var dx = e.clientX - arr.x0; if (Math.abs(dx) > 4) arr.moveu = true;
+      arr.row.scrollLeft = arr.s0 - dx;
+    });
+    addEventListener('pointerup', function () { if (arr) { arr.row.classList.remove('is-drag'); var r = arr; setTimeout(function () { r.moveu = false; }, 0); arr = null; } });
     function arrastavel(row) {
-      var x0 = 0, s0 = 0, ativo = false, moveu = false;
+      var estado = { row: row, moveu: false };
       row.addEventListener('pointerdown', function (e) {
         if (e.pointerType !== 'mouse') return;
-        ativo = true; moveu = false; x0 = e.clientX; s0 = row.scrollLeft; row.classList.add('is-drag');
+        estado.x0 = e.clientX; estado.s0 = row.scrollLeft; estado.moveu = false; arr = estado; row.classList.add('is-drag');
       });
-      addEventListener('pointermove', function (e) {
-        if (!ativo) return;
-        var dx = e.clientX - x0; if (Math.abs(dx) > 4) moveu = true;
-        row.scrollLeft = s0 - dx;
-      });
-      addEventListener('pointerup', function () { if (ativo) { ativo = false; row.classList.remove('is-drag'); } });
-      row.addEventListener('click', function (e) { if (moveu) { e.stopPropagation(); e.preventDefault(); moveu = false; } }, true);
+      row.addEventListener('click', function (e) { if (estado.moveu) { e.stopPropagation(); e.preventDefault(); estado.moveu = false; } }, true);
     }
     grupos.forEach(function (g) {
       // o nome do evento aparece uma vez, no agrupamento; as peças não têm legenda

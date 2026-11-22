@@ -60,15 +60,21 @@
       ctx.stroke();
     });
   }
+  // o laço para de agendar quadros enquanto pausado (aba oculta ou visualização em tela cheia)
+  var rodando = false, motivos = {};
   function loop(t) {
+    if (pausado) { rodando = false; return; }
     requestAnimationFrame(loop);
-    if (pausado || t - ult < (mobile || M.leve ? 66 : 33)) return;
+    if (t - ult < (mobile || M.leve ? 66 : 33)) return;
     ult = t; desenhar(t);
   }
+  function retomar() { if (!M.reduz && !pausado && !rodando) { rodando = true; requestAnimationFrame(loop); } }
+  function atualizar() { pausado = document.hidden || Object.keys(motivos).length > 0; retomar(); }
   medir();
-  addEventListener('resize', function () { medir(); desenhar(performance.now()); });
-  addEventListener('scroll', function () { sy = scrollY; if (M.reduz) desenhar(0); }, { passive: true });
-  document.addEventListener('visibilitychange', function () { pausado = document.hidden; });
-  window.TCFlow = { pausar: function (v) { pausado = v; } };
-  if (M.reduz) desenhar(0); else requestAnimationFrame(loop);
+  M.aoRedimensionar(function () { medir(); desenhar(performance.now()); });
+  M.aoRolar(function () { sy = scrollY; if (M.reduz) desenhar(0); });
+  document.addEventListener('visibilitychange', atualizar);
+  var n = 0;
+  window.TCFlow = { pausar: function (v) { if (v) motivos['m' + (++n)] = 1; else { var k = Object.keys(motivos).pop(); if (k) delete motivos[k]; } atualizar(); } };
+  if (M.reduz) desenhar(0); else retomar();
 })();

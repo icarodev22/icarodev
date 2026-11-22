@@ -138,8 +138,8 @@ O espaçamento entre letras é de −0,03 a −0,04 em nos títulos e próximo d
 2b. **Sócios (dentro de Sobre).** Dois retratos 4:5 com cerca de 280 px de largura, centralizados e na mesma linha, com 28 px de espaço entre eles.
    - **Desktop:** ao passar o mouse, a foto ganha um zoom discreto, aparece um degradê escuro embaixo e o cargo é revelado (cerca de 350 ms). O nome fica sempre visível e o tamanho do box não muda.
    - **Mobile:** carrossel com scroll-snap, um retrato centralizado por vez e parte do próximo visível. Um toque revela o cargo e outro toque recolhe, sem atrapalhar o deslize.
-   - **Fotos:** em `assets/fotos/institucional/socios/` (originais preservados), com uso `socio`.
-   - **Shirley Florencio Resende — CEO** (`socio-01`) e **Ruy Fernandes Nogueira — COO** (`socio-02`), no bloco `socios` de `dados.js`.
+   - **Fotos:** retratos em WebP (`socio-shirley`, `socio-ruy`) em `assets/fotos/institucional/socios/`, com os originais preservados. Os retratos anteriores ficaram como `reserva`, fora do site.
+   - **Shirley Florencio Resende — CEO** e **Ruy Fernandes Nogueira — COO**, no bloco `socios` de `dados.js`.
 3. **Soluções.** Seletor editorial sobre a superfície azul. Os grupos abaixo são propostas de navegação, não departamentos oficiais:
    - **Audiovisual:** painéis de LED, projeção, sonorização e iluminação.
    - **Estruturas:** estruturas para eventos, box truss, palco e mobiliário.
@@ -200,7 +200,7 @@ node scripts/gerar_pdf.js http://localhost:8080/ apresentacao-teloes.pdf
 
 ## Validação
 
-O comando abaixo roda **88 verificações, e as 88 passam**:
+O comando abaixo roda **93 verificações, e as 93 passam**:
 
 ```bash
 node scripts/validar.js http://localhost:8080/ validacao/ [axe.min.js]
@@ -238,3 +238,33 @@ Revisei também as larguras 1440, 1280, 768, 390 e 360 px, sem rolagem horizonta
 8. **Endereço público do site** (`siteUrl`), para os links do PDF abrirem cada vídeo. Hoje apontam para o Instagram.
 9. O documento "Hyper-Saturated Fluid" e as **sete capturas do Instagram** não chegaram como anexo. A direção fluida seguiu a descrição escrita. Os dados oficiais (20.000+, serviços, frases da arte de stands, CTA, site e Instagram) vieram do texto do pedido.
 10. **Fotos reais de stands** e de **projetos/suporte técnico**, para os grupos de Soluções que hoje não têm imagem própria.
+
+## QR codes: somente no PDF
+
+- Os QR codes (Instagram no slide de Vídeos e WhatsApp no slide de Contato) **não existem no site ao vivo**. Nem a apresentação aberta na tela mostra QR codes.
+- Os elementos usam a classe `so-pdf` e a imagem só ganha `src` em `TCDeck.prepararImpressao()`, ou seja, no "Exportar PDF" e no `scripts/gerar_pdf.js`. Depois da impressão, a imagem é removida de novo.
+- No PDF, telefone, e-mail e "Assistir" são links clicáveis.
+
+## Relatório da auditoria final
+
+| Área | Problema encontrado | Correção (na origem) |
+|---|---|---|
+| Layout | `overflow-x: clip` no `body` escondia transbordamentos | Removido. Medido em 13 larguras (1920 a 320): 0 px de rolagem horizontal |
+| Hero mobile | Durante o impacto do 20.000+, o número ampliado (1,15×, a partir da borda esquerda) passava 22 a 39 px da tela | No mobile, a ampliação passou a 1,06× a partir do centro do número. Medido: 0 px de overflow em 320, 360, 375, 390 e 430 |
+| JS · rolagem | 4 listeners de `scroll` independentes, alguns com rAF próprio | Um único listener e um único rAF (`M.aoRolar`). `resize` também centralizado, com espera de 120 ms |
+| JS · observadores | Um `IntersectionObserver` novo para cada elemento. Players destruídos continuavam observados (vazamento ao trocar de vídeo) | Observador compartilhado por margem e `unobserve` no `destruir()` |
+| JS · motions | Cada carrossel adicionava 2 listeners em `window` | Um par global para todos os carrosséis |
+| JS · trava de rolagem | Menu, visualizações e apresentação mexiam em `body.overflow` cada um por conta própria. Fechar um liberava a rolagem com outro ainda aberto | `M.travar(chave)` com contagem: a rolagem só volta quando nenhuma camada está aberta |
+| Fundo animado | O canvas agendava quadros mesmo pausado (aba oculta ou visualização aberta) | O laço para de verdade e retoma só quando necessário |
+| Scripts | Carregamento síncrono no fim do `body` | `defer` em todos (a ordem é preservada) |
+| CSS | Classes sem uso (`stage__t`, `reel__hd`, `svc__none`) e regras de vídeos/motions declaradas várias vezes por remendos sucessivos | Removidas e consolidadas, com as media queries depois das regras base |
+| PDF | Lista de vídeos repetia 2 eventos na página seguinte; telefone e e-mail não eram clicáveis | Paginação de 5 por slide, sem repetir; links `wa.me` e `mailto` |
+| QR codes | Apareciam na apresentação aberta no site | Agora existem apenas no PDF |
+| Sócios | Fotos antigas | Novos retratos (WebP), 280 px, espaço de 28 px, hover e toque testados |
+
+**Verificado sem problemas:** nenhum erro de console, nenhuma requisição quebrada, nenhuma imagem deformada, nenhuma foto repetida, nenhum frame de vídeo, axe-core WCAG A/AA sem violações, CLS 0, PDF 16:9 com 9 páginas e nenhuma em branco.
+
+**Não validado por limitação do ambiente:**
+- Testes em aparelhos físicos (iOS Safari e Android Chrome reais). Usei emulação do Chromium.
+- Comportamento com conexão lenta real.
+- Cabeçalhos de cache, que dependem do servidor onde o site for hospedado.

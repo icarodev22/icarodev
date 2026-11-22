@@ -126,7 +126,7 @@ const cls = (p, sel, c) => p.evaluate(([s, k]) => document.querySelector(s).clas
   const soc = await p.evaluate(() => { const bx = [...document.querySelectorAll('.socio')].map((n) => n.getBoundingClientRect()); return { n: bx.length, larg: bx.every((r) => r.width >= 255 && r.width <= 300), linha: bx.every((r) => Math.abs(r.top - bx[0].top) < 1 && Math.abs(r.height - bx[0].height) < 1), centro: Math.abs((bx[0].left + bx[bx.length - 1].right) / 2 - innerWidth / 2) < 2 }; });
   ok('Sócios: dois boxes compactos, mesma linha e centralizados', soc.n === 2 && soc.larg && soc.linha && soc.centro, JSON.stringify(soc));
   const socd = await p.evaluate(() => [...document.querySelectorAll('.socio')].map((b) => ({ nome: b.querySelector('.socio__nome').textContent, cargo: b.querySelector('.socio__cargo').textContent, foto: b.querySelector('img').getAttribute('src').split('/').pop() })));
-  ok('Sócios: Shirley Florencio Resende (CEO) e Ruy Fernandes Nogueira (COO), cada um com sua foto', /Shirley.*CEO.*socio-01.*Ruy.*COO.*socio-02/.test(JSON.stringify(socd)), JSON.stringify(socd));
+  ok('Sócios: Shirley Florencio Resende (CEO) e Ruy Fernandes Nogueira (COO), cada um com sua foto', /Shirley.*CEO.*socio-shirley.*Ruy.*COO.*socio-ruy/.test(JSON.stringify(socd)), JSON.stringify(socd));
   // soluções
   await p.evaluate(() => document.getElementById('solucoes').scrollIntoView()); await espera(800);
   const src1 = await p.evaluate(() => document.querySelector('#svc-media img:last-child').src);
@@ -204,6 +204,11 @@ const cls = (p, sel, c) => p.evaluate(([s, k]) => document.querySelector(s).clas
   for (let i = 0; i < total; i++) { await espera(620); await shot(p, '09-slide-' + String(i + 1).padStart(2, '0')); await p.keyboard.press('ArrowRight'); }
   ok('Apresentação: teclado até o fim', (await p.textContent('#pr-n')).startsWith(String(total).padStart(2, '0')), await p.textContent('#pr-n'));
   await p.keyboard.press('Escape'); await espera(900);
+  ok('Apresentação na tela: nenhum QR code visível ou carregado', await p.evaluate(() => [...document.querySelectorAll('#deck .so-pdf, #deck .sl__qr')].every((n) => n.getClientRects().length === 0) && !document.querySelector('#deck img[src*="qr/"]')));
+  await p.evaluate(() => { window.TCDeck.prepararImpressao(); });
+  ok('Exportação PDF: QR codes carregados só durante a impressão', await p.evaluate(() => document.querySelectorAll('#deck img[src*="qr/"]').length >= 2));
+  await p.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  ok('Após exportar: QR codes saem novamente da tela', await p.evaluate(() => !document.querySelector('#deck img[src*="qr/"]') && !document.documentElement.classList.contains('printing-deck')));
   ok('Apresentação: Esc volta ao site', await p.evaluate(() => document.getElementById('apresentacao-view').hidden));
 
   // métricas e acessibilidade
@@ -264,6 +269,11 @@ const cls = (p, sel, c) => p.evaluate(([s, k]) => document.querySelector(s).clas
   await shot(m, '21-mobile-menu');
   await m.click('#menu a[href="#producoes"]'); await espera(1200);
   ok('Mobile: menu fecha ao escolher seção', !(await cls(m, '#menu', 'is-open')));
+  ok('Mobile: rolagem do fundo restaurada ao fechar o menu', await m.evaluate(() => document.body.style.overflow === ''));
+  await m.mouse.wheel(0, -300); await espera(600);
+  await m.click('.hd__menu'); await espera(600);
+  ok('Mobile: rolagem do fundo travada só com o menu aberto', await m.evaluate(() => document.body.style.overflow === 'hidden'));
+  await m.click('.menu__close'); await espera(700);
   await m.evaluate(() => document.querySelectorAll('[data-r]').forEach((n) => n.classList.add('is-in'))); await espera(900);
   await shot(m, '22-mobile-producoes');
   const car = await m.evaluate(() => { const r = document.querySelector('.wk__row'); return { snap: getComputedStyle(r).scrollSnapType, larg: r.scrollWidth > r.clientWidth, pin: getComputedStyle(document.querySelector('.works__pin')).position }; });

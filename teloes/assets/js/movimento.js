@@ -50,10 +50,36 @@
     M.$$('[data-r]', root || document).filter(filtro || Boolean).forEach(M.observar);
   };
 
-  /* ---------- visibilidade (para pausar o que está fora da tela) ---------- */
+  /* ---------- visibilidade (para carregar/pausar mídia) ----------
+     Um IntersectionObserver compartilhado por margem; retorna a função que encerra a observação. */
+  var observadores = {};
   M.aoVer = function (node, cb, margem) {
-    if (!('IntersectionObserver' in window)) { cb(true); return; }
-    new IntersectionObserver(function (es) { es.forEach(function (e) { cb(e.isIntersecting); }); }, { rootMargin: margem || '0px' }).observe(node);
+    if (!('IntersectionObserver' in window)) { cb(true); return function () {}; }
+    var m = margem || '0px', o = observadores[m];
+    if (!o) {
+      o = observadores[m] = { cbs: new Map() };
+      o.io = new IntersectionObserver(function (es) { es.forEach(function (e) { var l = o.cbs.get(e.target); if (l) l.forEach(function (f) { f(e.isIntersecting); }); }); }, { rootMargin: m });
+    }
+    if (!o.cbs.has(node)) { o.cbs.set(node, []); o.io.observe(node); }
+    o.cbs.get(node).push(cb);
+    return function () { o.cbs.delete(node); o.io.unobserve(node); };
+  };
+
+  /* ---------- rolagem e redimensionamento: um único listener e um único rAF ---------- */
+  var aoRolar = [], aoRed = [], pend = false, tRed = 0;
+  addEventListener('scroll', function () {
+    if (pend) return; pend = true;
+    requestAnimationFrame(function () { pend = false; for (var i = 0; i < aoRolar.length; i++) aoRolar[i](); });
+  }, { passive: true });
+  addEventListener('resize', function () { clearTimeout(tRed); tRed = setTimeout(function () { aoRed.forEach(function (f) { f(); }); }, 120); });
+  M.aoRolar = function (fn) { aoRolar.push(fn); };
+  M.aoRedimensionar = function (fn) { aoRed.push(fn); };
+
+  /* ---------- trava de rolagem com contagem (menu, visualizações, apresentação) ---------- */
+  var travas = {};
+  M.travar = function (chave, sim) {
+    if (sim) travas[chave] = 1; else delete travas[chave];
+    document.body.style.overflow = Object.keys(travas).length ? 'hidden' : '';
   };
 
   /* ---------- transição entre visualizações ---------- */
@@ -92,12 +118,12 @@
   };
   M.srcset = function (f) {
     if (f.tipo === 'arte') return { src: f.arquivo, srcset: '', max: f.arquivo, mini: f.arquivo };
-    var base = (f.pasta || 'assets/fotos/' + f.evento) + '/' + f.arquivo + '-';
+    var base = (f.pasta || 'assets/fotos/' + f.evento) + '/' + f.arquivo + '-', ext = f.ext || 'jpg';
     return {
-      src: base + f.larguras[Math.min(1, f.larguras.length - 1)] + '.jpg',
-      srcset: f.larguras.map(function (w) { return base + w + '.jpg ' + w + 'w'; }).join(', '),
-      max: base + f.larguras[f.larguras.length - 1] + '.jpg',
-      mini: base + f.larguras[0] + '.jpg'
+      src: base + f.larguras[Math.min(1, f.larguras.length - 1)] + '.' + ext,
+      srcset: f.larguras.map(function (w) { return base + w + '.' + ext + ' ' + w + 'w'; }).join(', '),
+      max: base + f.larguras[f.larguras.length - 1] + '.' + ext,
+      mini: base + f.larguras[0] + '.' + ext
     };
   };
 })();

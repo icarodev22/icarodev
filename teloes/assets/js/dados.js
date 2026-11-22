@@ -114,10 +114,15 @@ window.TC = {
     { id: "con-580649572", tipo: "fotografia", evento: "conexao-fuiali-3a-edicao", uso: "contato", ordem: 1,
       w: 1080, h: 720, larguras: [480, 960, 1080], cor: "#796d6a", alt: "Auditório preparado com cadeiras e materiais sobre os assentos" },
 
-    /* retratos dos sócios (institucionais, sem evento) — arquivos originais preservados */
-    { id: "socio-01", tipo: "fotografia", evento: null, pasta: "assets/fotos/institucional/socios", uso: "socio", ordem: 1,
+    /* retratos dos sócios (institucionais, sem evento) — arquivos originais preservados (WebP) */
+    { id: "socio-shirley", tipo: "fotografia", evento: null, pasta: "assets/fotos/institucional/socios", ext: "webp", uso: "socio", ordem: 1,
+      w: 1122, h: 1402, larguras: [560, 1122], cor: "#686978", alt: "Shirley Florencio Resende, CEO da Telões & Cia", posicao: "50% 22%" },
+    { id: "socio-ruy", tipo: "fotografia", evento: null, pasta: "assets/fotos/institucional/socios", ext: "webp", uso: "socio", ordem: 2,
+      w: 1086, h: 1448, larguras: [560, 1086], cor: "#493e3f", alt: "Ruy Fernandes Nogueira, COO da Telões & Cia", posicao: "50% 22%" },
+    /* retratos anteriores dos sócios — substituídos; mantidos como reserva (fora do site público) */
+    { id: "socio-01", tipo: "fotografia", evento: null, pasta: "assets/fotos/institucional/socios", uso: "reserva", ordem: 3,
       w: 941, h: 1254, larguras: [480, 941], cor: "#7f5949", alt: "Shirley Florencio Resende, CEO da Telões & Cia", posicao: "50% 35%" },
-    { id: "socio-02", tipo: "fotografia", evento: null, pasta: "assets/fotos/institucional/socios", uso: "socio", ordem: 2,
+    { id: "socio-02", tipo: "fotografia", evento: null, pasta: "assets/fotos/institucional/socios", uso: "reserva", ordem: 4,
       w: 878, h: 1171, larguras: [480, 878], cor: "#403839", alt: "Ruy Fernandes Nogueira, COO da Telões & Cia", posicao: "50% 30%" }
   ],
 
@@ -189,8 +194,8 @@ window.TC = {
    * foto: id da fotografia com uso "socio".
    */
   socios: [
-    { foto: "socio-01", nome: "Shirley Florencio Resende", cargo: "CEO" },
-    { foto: "socio-02", nome: "Ruy Fernandes Nogueira", cargo: "COO" }
+    { foto: "socio-shirley", nome: "Shirley Florencio Resende", cargo: "CEO" },
+    { foto: "socio-ruy", nome: "Ruy Fernandes Nogueira", cargo: "COO" }
   ],
 
   /* INSTITUCIONAL — vídeo de bastidores (somente no Hero) */
