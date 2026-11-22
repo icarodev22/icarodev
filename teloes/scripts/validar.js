@@ -122,6 +122,9 @@ const cls = (p, sel, c) => p.evaluate(([s, k]) => document.querySelector(s).clas
   ok('Nossa História: texto e fotografia em proporção original', hist.tituloVisivel && Math.abs(hist.ratio - 1254 / 1022) < 0.02, JSON.stringify(hist));
   ok('Nossa História: fotos dos espaços fixos sem nome de evento', await p.evaluate(() => document.querySelectorAll('.about img').length >= 1 && !/Verisure|Pharmapele|Fuiali/.test(document.getElementById('sobre').textContent)));
 
+  // sócios
+  const soc = await p.evaluate(() => { const bx = [...document.querySelectorAll('.socio')].map((n) => n.getBoundingClientRect()); return { n: bx.length, larg: bx.every((r) => r.width >= 255 && r.width <= 300), linha: bx.every((r) => Math.abs(r.top - bx[0].top) < 1 && Math.abs(r.height - bx[0].height) < 1), centro: Math.abs((bx[0].left + bx[bx.length - 1].right) / 2 - innerWidth / 2) < 2 }; });
+  ok('Sócios: dois boxes compactos, mesma linha e centralizados', soc.n === 2 && soc.larg && soc.linha && soc.centro, JSON.stringify(soc));
   // soluções
   await p.evaluate(() => document.getElementById('solucoes').scrollIntoView()); await espera(800);
   const src1 = await p.evaluate(() => document.querySelector('#svc-media img:last-child').src);

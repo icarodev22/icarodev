@@ -92,7 +92,7 @@
   };
   M.srcset = function (f) {
     if (f.tipo === 'arte') return { src: f.arquivo, srcset: '', max: f.arquivo, mini: f.arquivo };
-    var base = 'assets/fotos/' + f.evento + '/' + f.arquivo + '-';
+    var base = (f.pasta || 'assets/fotos/' + f.evento) + '/' + f.arquivo + '-';
     return {
       src: base + f.larguras[Math.min(1, f.larguras.length - 1)] + '.jpg',
       srcset: f.larguras.map(function (w) { return base + w + '.jpg ' + w + 'w'; }).join(', '),

@@ -740,3 +740,27 @@ html.boom-go .hd { animation: boom-fade 500ms var(--e-out) 950ms both; }
 .mg__it:hover { transform: translateY(-3px); }
 .mg__it video { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 @media (max-width: 860px) { .mg__row { margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); scroll-padding-inline: var(--gut); } .mg__it { height: min(62vw, 420px); max-width: 86vw; } }
+
+/* =================================================================
+   SÓCIOS — dois retratos compactos e centralizados; cargo no hover/toque
+   ================================================================= */
+.socios { margin-top: clamp(80px, 9vw, 130px); text-align: center; }
+.socios__t { margin-bottom: 22px; }
+.socios__row { display: flex; justify-content: center; gap: clamp(24px, 2.4vw, 36px); }
+.socio { position: relative; flex: none; width: clamp(260px, 21vw, 300px); aspect-ratio: 4 / 5; border-radius: var(--r-lg); overflow: hidden; background: var(--surface); text-align: left; cursor: pointer; }
+.socio img { width: 100%; height: 100%; object-fit: cover; transition: transform 350ms var(--e-out); }
+.socio::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 7, 13, 0) 45%, rgba(5, 7, 13, .82) 100%); opacity: .55; transition: opacity 350ms var(--e-out); pointer-events: none; }
+.socio__info { position: absolute; z-index: 1; left: 18px; right: 18px; bottom: 16px; display: grid; gap: 2px; }
+.socio__nome { font-family: var(--display); font-size: 17px; font-weight: 600; letter-spacing: -.02em; color: #fff; text-shadow: 0 1px 12px rgba(0, 0, 0, .35); }
+.socio__cargo { font-size: 14px; color: rgba(255, 255, 255, .86); opacity: 0; transform: translateY(6px); transition: opacity 350ms var(--e-out), transform 350ms var(--e-out); }
+.socio:hover img, .socio:focus-visible img, .socio.is-open img { transform: scale(1.03); }
+.socio:hover::after, .socio:focus-visible::after, .socio.is-open::after { opacity: 1; }
+.socio:hover .socio__cargo, .socio:focus-visible .socio__cargo, .socio.is-open .socio__cargo { opacity: 1; transform: none; }
+@media (hover: none) { .socio:hover img { transform: none; } .socio:hover::after { opacity: .55; } .socio:hover .socio__cargo { opacity: 0; transform: translateY(6px); } .socio.is-open:hover img { transform: scale(1.03); } .socio.is-open:hover::after { opacity: 1; } .socio.is-open:hover .socio__cargo { opacity: 1; transform: none; } }
+@media (max-width: 760px) {
+  .socios { padding-inline: 0; }
+  .socios__row { justify-content: flex-start; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+    padding-inline: calc((100vw - min(78vw, 320px)) / 2); scroll-padding-inline: calc((100vw - min(78vw, 320px)) / 2); }
+  .socios__row::-webkit-scrollbar { display: none; }
+  .socio { width: min(78vw, 320px); scroll-snap-align: center; }
+}

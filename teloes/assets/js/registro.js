@@ -14,7 +14,7 @@
   'use strict';
   var TC = window.TC;
   var erros = [], avisos = [];
-  var CAPACIDADE = { hero: 1, contato: 1, historia: 3 };
+  var CAPACIDADE = { hero: 1, contato: 1, historia: 3, socio: 4 };
   var IMG_OK = /\.(jpe?g|png|webp|avif)$/i, VID_OK = /\.(mp4|webm|mov)$/i;
   var SUSPEITO = /(-capa|-mini|frame|poster|thumb|screenshot|print)/i;
 
@@ -32,7 +32,7 @@
   var imagens = [];
   (TC.fotos || []).forEach(function (f) {
     f.tipo = f.tipo || 'fotografia'; f.arquivo = f.arquivo || f.id; f.uso = f.uso || 'galeria';
-    f.caminho = 'assets/fotos/' + f.evento + '/' + f.arquivo;
+    f.caminho = (f.pasta || 'assets/fotos/' + f.evento) + '/' + f.arquivo;
     imagens.push(f);
   });
   (TC.artes || []).forEach(function (a) { a.tipo = 'arte'; a.uso = a.uso || 'reserva'; a.caminho = a.arquivo; imagens.push(a); });

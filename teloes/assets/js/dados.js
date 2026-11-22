@@ -22,6 +22,7 @@
  *               "historia"          Nossa História
  *               "solucao:<id>"      foto de um grupo de Soluções (id do bloco solucoes)
  *               "contato"           fotografia da seção de contato
+ *               "socio"             retrato de sócio (Sobre) — ligado pelo bloco "socios"
  *               "reserva"           cadastrada, mas fora do site público
  *
  * Pastas por categoria:
@@ -107,7 +108,13 @@ window.TC = {
     { id: "con-580729848", tipo: "fotografia", evento: "conexao-fuiali-3a-edicao", uso: "galeria", ordem: 2,
       w: 1080, h: 721, larguras: [480, 960, 1080], cor: "#909da3", alt: "Mesa com prisma de identificação, taça e kit do participante" },
     { id: "con-580649572", tipo: "fotografia", evento: "conexao-fuiali-3a-edicao", uso: "contato", ordem: 1,
-      w: 1080, h: 720, larguras: [480, 960, 1080], cor: "#796d6a", alt: "Auditório preparado com cadeiras e materiais sobre os assentos" }
+      w: 1080, h: 720, larguras: [480, 960, 1080], cor: "#796d6a", alt: "Auditório preparado com cadeiras e materiais sobre os assentos" },
+
+    /* retratos dos sócios (institucionais, sem evento) — arquivos originais preservados */
+    { id: "socio-01", tipo: "fotografia", evento: null, pasta: "assets/fotos/institucional/socios", uso: "socio", ordem: 1,
+      w: 941, h: 1254, larguras: [480, 941], cor: "#7f5949", alt: "Retrato de sócia da Telões & Cia", posicao: "50% 35%" },
+    { id: "socio-02", tipo: "fotografia", evento: null, pasta: "assets/fotos/institucional/socios", uso: "socio", ordem: 2,
+      w: 878, h: 1171, larguras: [480, 878], cor: "#403839", alt: "Retrato de sócio da Telões & Cia", posicao: "50% 30%" }
   ],
 
   /*
@@ -150,6 +157,16 @@ window.TC = {
     marco: { antes: "Mais de", numero: "20.000", depois: "eventos pelo", destaque: "Brasil" },
     loopVideo: true                  // vídeo de bastidores em loop silencioso
   },
+
+  /*
+   * SÓCIOS — seção Sobre. Nome e cargo aguardam as informações oficiais:
+   * enquanto vazios, o site mostra "Nome a confirmar" / "Cargo a confirmar".
+   * foto: id da fotografia com uso "socio".
+   */
+  socios: [
+    { foto: "socio-01", nome: "", cargo: "" },
+    { foto: "socio-02", nome: "", cargo: "" }
+  ],
 
   /* INSTITUCIONAL — vídeo de bastidores (somente no Hero) */
   bastidores: {

@@ -211,6 +211,30 @@
     (TC.motions || []).length ? ['#motions', 'Motions', Object.keys((TC.motions || []).reduce(function (o, m) { o[m.evento] = 1; return o; }, {})).length + ' eventos'] : null
   ].forEach(function (x) { if (x) links.appendChild(el('a', { href: x[0] }, [el('b', null, [x[1], el('i', { class: 'arw', 'aria-hidden': 'true' })]), el('span', { text: x[2] })])); });
 
+  /* =================== SÓCIOS =================== */
+  (function () {
+    var row = $('#socios'), lista = (TC.socios || []).filter(function (s) { return TC.imagemPorId(s.foto) && TC.imagemPorId(s.foto).uso === 'socio'; });
+    if (!lista.length) { $('#socios-bloco').hidden = true; return; }
+    lista.forEach(function (s, k) {
+      var f = TC.imagemPorId(s.foto), u = M.srcset(f);
+      var nome = s.nome || 'Nome a confirmar', cargo = s.cargo || 'Cargo a confirmar';
+      var id = 'socio-cargo-' + k;
+      var b = el('button', { class: 'socio', type: 'button', 'aria-expanded': 'false', 'aria-controls': id }, [
+        el('img', { src: u.src, srcset: u.srcset, sizes: '(max-width: 760px) 78vw, 300px', alt: f.alt || '', width: f.w, height: f.h, loading: 'lazy', decoding: 'async', style: 'object-position:' + (f.posicao || '50% 35%') }),
+        el('span', { class: 'socio__info' }, [
+          el('span', { class: 'socio__nome', text: nome }),
+          el('span', { class: 'socio__cargo', id: id, text: cargo })
+        ])
+      ]);
+      // toque/clique alterna a revelação do cargo; o arraste do carrossel não gera clique
+      b.addEventListener('click', function () {
+        var aberto = b.classList.toggle('is-open');
+        b.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+      });
+      row.appendChild(b);
+    });
+  })();
+
   /* =================== SOLUÇÕES =================== */
   var svcList = $('#svc-list'), svcMedia = $('#svc-media'), svcAtual = -1;
   function verSol(i, focar) {
@@ -472,6 +496,7 @@
     if (!(TC.empresa.historia || []).length) falta.push('Texto institucional (Nossa História).');
     if (!ct.whatsapp) falta.push('WhatsApp — o botão de contato usa o Instagram até lá.');
     if (!ct.email) falta.push('E-mail comercial.');
+    (TC.socios || []).forEach(function (s, k) { if (!s.nome || !s.cargo) falta.push('Sócio ' + (k + 1) + ': nome e cargo oficiais.'); });
     Object.keys(TC.eventos).forEach(function (k) { if (!TC.eventos[k].nome) falta.push('Nome oficial do evento "' + k + '".'); });
     if (!(TC.motions || []).length) falta.push('Arquivos de motion (a seção fica oculta até haver arquivos).');
     if (!TC.siteUrl) falta.push('Endereço público do site (links do PDF).');
