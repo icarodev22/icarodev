@@ -705,3 +705,20 @@ html.boom-go .hd { animation: boom-fade 500ms var(--e-out) 950ms both; }
   .stage__ct { font-size: 14px; white-space: nowrap; }
 }
 @media (max-width: 400px) { .stage__ct { display: none; } }
+
+/* =================================================================
+   REGRA DE MÍDIA — sem imagens extraídas de vídeo
+   ================================================================= */
+.win { background: radial-gradient(120% 80% at 50% 0%, #1a2a52 0%, #070b16 70%); }
+.rv__th { width: auto; min-width: 64px; height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); opacity: .7; }
+.rv__th b { font-family: var(--display); font-weight: 600; color: #fff; }
+.rv__th span { position: static; padding: 0; background: none; font-size: 13px; color: var(--muted); }
+.rv__th[aria-current="true"] { opacity: 1; box-shadow: none; border-color: #fff; }
+.rv__more-row { flex-direction: column; gap: 0; overflow: visible; padding: 0; border-top: 1px solid var(--line); }
+.rv__card { width: 100% !important; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 16px; padding: 14px 2px; border-bottom: 1px solid var(--line); text-align: left; }
+.rv__card span { margin: 0; font-family: var(--display); font-size: 16px; font-weight: 500; letter-spacing: -.015em; color: var(--muted); }
+.rv__card small { font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.rv__card:hover span { color: #fff; }
+.rv__card:hover .arw { transform: translateX(4px); }
+.mg__it video { width: 100%; height: 100%; object-fit: cover; background: #000; }
+.about figure img[data-temporaria] { }

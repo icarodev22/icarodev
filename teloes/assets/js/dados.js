@@ -1,12 +1,23 @@
 /*
  * DADOS DO SITE — GRUPO TELÕES & CIA
+ *
+ * REGRA DE MÍDIA: vídeos são vídeos, fotografias são fotografias, artes são artes.
+ * Nenhuma imagem do site é gerada a partir de arquivos de vídeo (sem frames,
+ * capas ou miniaturas extraídas de MP4).
+ *
+ * Pastas por categoria:
+ *   assets/fotos/<evento>/      fotografias originais (versões 480/960/original)
+ *   assets/artes/               artes e banners oficiais
+ *   assets/videos/<evento>/     vídeos de eventos  ·  assets/videos/institucional/  bastidores
+ *   assets/motions/<evento>/    motions
+ *   assets/identidade/          assinatura T&C
  * ---------------------------------------------------------------
  * Toda a interface é montada a partir deste arquivo.
  * Regra: cada arquivo pertence a UM evento e a UM tipo de mídia.
  *   fotos   -> aparecem somente em "Produções realizadas"
  *   videos  -> aparecem somente em "Vídeos"
  *   motions -> aparecem somente em "Motions"
- * O vídeo de bastidores é institucional e fica só em "Nossa História".
+ * O vídeo de bastidores é institucional e fica só no Hero.
  *
  * Campos vazios ("" ou null) NÃO aparecem no site público.
  * Abra o site com ?revisao no endereço para ver o que falta preencher.
@@ -89,11 +100,11 @@ window.TC = {
 
   /* VÍDEOS DE EVENTOS — somente vídeos, agrupados por evento */
   videos: [
-    { id: "apaes-pe-01", evento: "congresso-apaes-pe-3", pasta: "assets/producoes/congresso-apaes-pe-3/videos",
+    { id: "apaes-pe-01", evento: "congresso-apaes-pe-3", pasta: "assets/videos/congresso-apaes-pe-3",
       w: 720, h: 1280, duracao: 18.5 },
-    { id: "corrida-pink-01", evento: "corrida-pink-2026-granado", pasta: "assets/producoes/corrida-pink-2026-granado/videos",
+    { id: "corrida-pink-01", evento: "corrida-pink-2026-granado", pasta: "assets/videos/corrida-pink-2026-granado",
       w: 720, h: 1280, duracao: 19.5 },
-    { id: "video-01", evento: "evento-nao-identificado-a", pasta: "assets/producoes/evento-nao-identificado-a/videos",
+    { id: "video-01", evento: "evento-nao-identificado-a", pasta: "assets/videos/evento-nao-identificado-a",
       w: 720, h: 1280, duracao: 36.2 }
   ],
 
@@ -101,7 +112,7 @@ window.TC = {
    * MOTIONS — conteúdo visual produzido para eventos.
    * Nenhum arquivo recebido até o momento. Modelo de entrada:
    * { id: "nome-do-arquivo", evento: "slug-do-evento",
-   *   pasta: "assets/producoes/slug-do-evento/motions",
+   *   pasta: "assets/motions/slug-do-evento",
    *   w: 1920, h: 1080, duracao: 12, loop: true, audio: false }
    * O formato (16:9, 9:16, 1:1, painel especial) é lido de w/h.
    */
@@ -123,21 +134,25 @@ window.TC = {
   },
 
   /*
-   * QUADROS DA EQUIPE — fotogramas reais do vídeo de bastidores, usados em Nossa História.
-   * rotulo: palavras que aparecem no próprio vídeo institucional.
+   * IMAGENS DO LAYOUT — espaços fixos que recebem fotografias ou artes.
+   * Cada item: { foto: "<arquivo do bloco fotos>" }  ou
+   *            { arte: "assets/artes/arquivo.jpg", w: 1600, h: 1000, alt: "..." }
+   * posicao: enquadramento (object-position) para adaptar a mesma imagem a outro corte.
+   * temporaria: true = reaproveitamento provisório de foto já existente; troque quando
+   *             chegarem fotos da equipe/operação (basta mudar a linha).
+   * Nestes espaços a foto aparece sem nome de evento, para não se passar por outra produção.
    */
-  equipe: [
-    { arquivo: "assets/institucional/equipe/equipe-reuniao.jpg", w: 720, h: 900, rotulo: "Alinhamento",
-      alt: "Equipe Telões & Cia reunida em sala, em roda" },
-    { arquivo: "assets/institucional/equipe/equipe-anotacoes.jpg", w: 720, h: 900, rotulo: "Planejamento",
-      alt: "Integrante da equipe fazendo anotações durante a reunião" },
-    { arquivo: "assets/institucional/equipe/equipe-time.jpg", w: 720, h: 900, rotulo: "Troca de ideias",
-      alt: "Integrantes da equipe com uniforme T&C sentados lado a lado" }
-  ],
+  imagens: {
+    historia: [
+      { foto: "sel-716722789", posicao: "50% 60%", temporaria: true },
+      { foto: "con-580649572", posicao: "45% 55%", temporaria: true },
+      { foto: "mul-569810158", posicao: "50% 40%", temporaria: true }
+    ]
+  },
 
-  /* INSTITUCIONAL — vídeo de bastidores (agora no Hero) */
+  /* INSTITUCIONAL — vídeo de bastidores (somente no Hero) */
   bastidores: {
-    id: "bastidores", pasta: "assets/institucional/bastidores", w: 720, h: 1280, duracao: 31.7
+    id: "bastidores", pasta: "assets/videos/institucional", w: 720, h: 1280, duracao: 31.7
   },
 
   /*
@@ -149,6 +164,7 @@ window.TC = {
      * Agrupamentos de navegação (não são nomes oficiais de departamentos).
      * itens: serviços citados na bio e nos materiais oficiais.
      * foto: só quando existe fotografia real daquele tipo de serviço; null = sem foto.
+     * As fotos atuais são reaproveitamentos temporários dos registros existentes.
      */
     { nome: "Audiovisual", foto: "mul-572602107",
       itens: ["Painéis de LED", "Projeção", "Sonorização", "Iluminação"],

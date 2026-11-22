@@ -5,28 +5,28 @@ Prepara as mídias originais da T&C para o site.
 Uso:
   python3 scripts/preparar_midias.py <pasta_fotos> <pasta_videos>
 
-- Fotos: gera versões responsivas (480 / 960 / 1440 px) em JPEG progressivo.
-  As três fotos da Seleção Pharmapele vieram com a faixa do Instagram
-  ("teloeseciaoficial · arraste para o lado") gravada na parte inferior;
-  essa faixa é removida por recorte. Nenhum outro tratamento é aplicado.
-- Vídeos: apenas remux sem recompressão (-c copy -movflags +faststart),
-  para que o navegador comece a reproduzir antes do download completo.
-  Imagem, som e duração permanecem idênticos ao arquivo enviado.
-- Capas (posters) e miniaturas são quadros reais extraídos do próprio vídeo.
-- Logo: extraída do quadro final do vídeo de bastidores (assinatura T&C
-  branca sobre preto) e convertida em PNG com transparência.
+REGRA: vídeos são vídeos, fotografias são fotografias, artes são artes.
+Este script NUNCA extrai quadros, capas ou miniaturas de arquivos de vídeo.
 
-Arquivos duplicados (ex.: "... - Copia.jpg") são ignorados.
+- Fotos  -> assets/fotos/<evento>/  versões responsivas (480 / 960 / original), JPEG progressivo.
+            As fotos da Seleção Pharmapele vieram com a faixa do Instagram gravada embaixo;
+            a faixa é removida por recorte. Nenhum outro tratamento.
+- Vídeos -> assets/videos/<evento>/  apenas remux sem recompressão (-c copy -movflags +faststart),
+            para a reprodução começar antes do download completo. Imagem e som idênticos.
+- Identidade -> assets/identidade/  assinatura T&C recortada do selo que aparece na faixa
+            do Instagram de uma FOTOGRAFIA (fonte estática), com contorno suavizado.
+Arquivos duplicados ("... - Copia.jpg") são ignorados.
 """
-import os, sys, glob, json, subprocess, shutil
-from PIL import Image, ImageFilter, ImageOps, ImageChops
+import os, sys, glob, json, subprocess
+from PIL import Image, ImageFilter, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PROD = os.path.join(ROOT, "assets", "producoes")
-INST = os.path.join(ROOT, "assets", "institucional")
+FOTOS = os.path.join(ROOT, "assets", "fotos")
+VIDEOS = os.path.join(ROOT, "assets", "videos")
+IDENT = os.path.join(ROOT, "assets", "identidade")
 
 # id (trecho do nome original) -> (evento, recorte inferior em fração)
-FOTOS = {
+MAPA_FOTOS = {
     "569810158": ("multiverso-verisure-2025", 0),
     "569656212": ("multiverso-verisure-2025", 0),
     "572602107": ("multiverso-verisure-2025", 0),
@@ -38,20 +38,16 @@ FOTOS = {
     "580649572": ("conexao-fuiali-3a-edicao", 0),
     "580729848": ("conexao-fuiali-3a-edicao", 0),
 }
-
-# trecho do nome -> (destino, nome do arquivo, segundo da capa)
-VIDEOS = {
-    "AQO7QTwn": ("producoes/congresso-apaes-pe-3/videos", "apaes-pe-01", 4.5),
-    "AQO8_P2p": ("producoes/corrida-pink-2026-granado/videos", "corrida-pink-01", 15.0),
-    "AQNIaBb4": ("producoes/evento-nao-identificado-a/videos", "video-01", 33.0),
-    "AQO3bg3n": ("institucional/bastidores", "bastidores", 27.0),
+# trecho do nome -> (subpasta em assets/videos, nome do arquivo)
+MAPA_VIDEOS = {
+    "AQO7QTwn": ("congresso-apaes-pe-3", "apaes-pe-01"),
+    "AQO8_P2p": ("corrida-pink-2026-granado", "corrida-pink-01"),
+    "AQNIaBb4": ("evento-nao-identificado-a", "video-01"),
+    "AQO3bg3n": ("institucional", "bastidores"),
 }
-
+# foto com o selo T&C na faixa do Instagram, e a caixa da assinatura dentro do selo
+FONTE_LOGO = ("716722789", (97, 1124, 187, 1176))
 SIZES = (480, 960, 1440)
-
-
-def run(*a):
-    subprocess.run(a, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def fotos(src):
@@ -59,28 +55,25 @@ def fotos(src):
     for path in sorted(glob.glob(os.path.join(src, "*.jpg"))):
         if "Copia" in os.path.basename(path):
             continue
-        key = next((k for k in FOTOS if k in path), None)
+        key = next((k for k in MAPA_FOTOS if k in path), None)
         if not key:
             print("ignorado (sem mapeamento):", path)
             continue
-        ev, crop = FOTOS[key]
-        out = os.path.join(PROD, ev, "fotos")
+        ev, crop = MAPA_FOTOS[key]
+        out = os.path.join(FOTOS, ev)
         os.makedirs(out, exist_ok=True)
         im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+        if key == FONTE_LOGO[0]:
+            logo(im)
         if crop:
             im = im.crop((0, 0, im.width, round(im.height * (1 - crop))))
-        # cor média para placeholder (evita flash branco)
         avg = im.resize((1, 1), Image.BOX).getpixel((0, 0))
         name = f"{ev[:3]}-{key}"
         larguras = [w for w in SIZES if w < im.width] + [im.width]
         for w in larguras:
             r = im if im.width <= w else im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
             r.save(os.path.join(out, f"{name}-{w}.jpg"), quality=82, progressive=True, optimize=True)
-        manifest.setdefault(ev, []).append({
-            "arquivo": name, "w": im.width, "h": im.height,
-            "larguras": larguras,
-            "cor": "#%02x%02x%02x" % avg,
-        })
+        manifest.setdefault(ev, []).append({"arquivo": name, "w": im.width, "h": im.height, "larguras": larguras, "cor": "#%02x%02x%02x" % avg})
         print("foto", ev, name, im.size)
     return manifest
 
@@ -88,52 +81,41 @@ def fotos(src):
 def videos(src):
     manifest = {}
     for path in sorted(glob.glob(os.path.join(src, "*.mp4"))):
-        key = next((k for k in VIDEOS if k in path), None)
+        key = next((k for k in MAPA_VIDEOS if k in path), None)
         if not key:
             continue
-        dest, name, t = VIDEOS[key]
-        out = os.path.join(ROOT, "assets", dest)
+        pasta, name = MAPA_VIDEOS[key]
+        out = os.path.join(VIDEOS, pasta)
         os.makedirs(out, exist_ok=True)
         mp4 = os.path.join(out, name + ".mp4")
-        run("ffmpeg", "-y", "-i", path, "-c", "copy", "-movflags", "+faststart", mp4)
-        run("ffmpeg", "-y", "-ss", str(t), "-i", path, "-frames:v", "1", "-vf", "scale=720:-2", "-q:v", "4",
-            os.path.join(out, name + "-capa.jpg"))
-        run("ffmpeg", "-y", "-ss", str(t), "-i", path, "-frames:v", "1", "-vf", "scale=240:-2", "-q:v", "5",
-            os.path.join(out, name + "-mini.jpg"))
-        info = json.loads(subprocess.check_output([
-            "ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-            "stream=width,height:format=duration", "-of", "json", mp4]))
+        subprocess.run(["ffmpeg", "-y", "-i", path, "-c", "copy", "-movflags", "+faststart", mp4],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        info = json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                                                   "stream=width,height:format=duration", "-of", "json", mp4]))
         st = info["streams"][0]
         manifest[name] = {"w": st["width"], "h": st["height"], "duracao": round(float(info["format"]["duration"]), 1)}
-        print("video", dest, name, manifest[name])
-        if name == "bastidores":
-            logo(path)
+        print("video", pasta, name, manifest[name])
     return manifest
 
 
-def logo(video):
-    """Extrai a assinatura T&C do quadro final do vídeo institucional."""
-    tmp = os.path.join(ROOT, "assets", "img", "logo", "_frame.png")
-    run("ffmpeg", "-y", "-sseof", "-1.2", "-i", video, "-frames:v", "1", tmp)
-    g = Image.open(tmp).convert("L")
-    os.remove(tmp)
-    bbox = g.point(lambda v: 255 if v > 60 else 0).getbbox()
-    pad = 8
-    g = g.crop((bbox[0] - pad, bbox[1] - pad, bbox[2] + pad, bbox[3] + pad))
-    # ampliação + suavização + limiar com rampa suave = contorno limpo
-    g = g.resize((g.width * 4, g.height * 4), Image.LANCZOS).filter(ImageFilter.GaussianBlur(2.2))
-    a = g.point(lambda v: max(0, min(255, (v - 70) * 255 // 90)))
-    d = os.path.join(ROOT, "assets", "img", "logo")
-    for nome, cor in (("tc-assinatura-branca.png", (255, 255, 255)), ("tc-assinatura-azul.png", (10, 27, 61))):
+def logo(foto):
+    """Assinatura T&C a partir do selo estático presente na faixa do Instagram da fotografia."""
+    g = foto.convert("L").crop(FONTE_LOGO[1])
+    K = 8
+    g = g.resize((g.width * K, g.height * K), Image.BICUBIC).filter(ImageFilter.GaussianBlur(3))
+    a = g.point(lambda v: max(0, min(255, (v - 140) * 255 // 40)))
+    bb = a.point(lambda v: 255 if v > 30 else 0).getbbox()
+    a = a.crop((bb[0] - 12, bb[1] - 12, bb[2] + 12, bb[3] + 12))
+    os.makedirs(IDENT, exist_ok=True)
+    for nome, cor in (("branca", (255, 255, 255)), ("azul", (10, 27, 61))):
         im = Image.new("RGBA", a.size, cor + (0,))
         im.putalpha(a)
-        im.save(os.path.join(d, nome), optimize=True)
-    print("logo", a.size)
+        im.save(os.path.join(IDENT, f"tc-assinatura-{nome}.png"), optimize=True)
+    print("identidade", a.size)
 
 
 if __name__ == "__main__":
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     m = {"fotos": fotos(sys.argv[1]), "videos": videos(sys.argv[2])}
-    with open(os.path.join(ROOT, "scripts", "manifesto-midias.json"), "w") as f:
-        json.dump(m, f, indent=1, ensure_ascii=False)
+    print(json.dumps(m, ensure_ascii=False)[:200], "...")

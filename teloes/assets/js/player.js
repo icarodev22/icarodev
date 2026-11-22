@@ -1,7 +1,7 @@
 /*
  * PLAYER, VÍDEOS e MOTIONS
  * - Um único vídeo com som/ação do visitante toca por vez.
- * - Arquivos só são requisitados no play (capa real antes disso).
+ * - Sem capas geradas: antes do play o player carrega só os metadados e mostra o próprio vídeo parado.
  * - Proporção original sempre preservada.
  * - Controles discretos sobre o rodapé do player, que se recolhem durante a reprodução.
  */
@@ -22,9 +22,10 @@
     opts = opts || {};
     var self = this;
     var src = item.pasta + '/' + item.id + '.mp4';
-    var capa = item.pasta + '/' + item.id + '-capa.jpg';
     var nome = opts.rotulo || 'vídeo';
-    var v = el('video', { playsinline: true, preload: 'none', poster: capa, 'aria-label': nome, tabindex: '-1' });
+    // sem poster: nenhuma imagem é gerada a partir do vídeo. Quando o player entra
+    // na tela, o navegador carrega só os metadados e exibe o próprio vídeo parado.
+    var v = el('video', { playsinline: true, preload: 'none', 'aria-label': nome, tabindex: '-1' });
     if (item.loop) v.loop = true;
     var big = el('button', { class: 'pl__big', type: 'button', 'aria-label': 'Reproduzir ' + nome });
     var spin = el('span', { class: 'pl__spin', 'aria-hidden': 'true' });
@@ -41,7 +42,8 @@
     this.el = root; this.video = v; this.item = item;
     todos.add(this);
 
-    function carregar() { if (!v.getAttribute('src')) { v.src = src; v.preload = 'auto'; } }
+    function carregar() { if (!v.getAttribute('src')) v.src = src; v.preload = 'auto'; }
+    M.aoVer(root, function (vis) { if (vis && !v.getAttribute('src')) { v.preload = 'metadata'; v.src = src + '#t=0.1'; } }, '200px');
     function tocar() {
       carregar();
       root.classList.remove('is-err');
@@ -147,8 +149,8 @@
       if (g.itens.length > 1) {
         thumbs = el('div', { class: 'rv__thumbs', role: 'list' });
         g.itens.forEach(function (x, k) {
-          var t = el('button', { class: 'rv__th', type: 'button', role: 'listitem', style: '--ar:' + x.w + '/' + x.h, 'aria-current': k === vi ? 'true' : 'false', 'aria-label': 'Vídeo ' + (k + 1) },
-            [el('img', { src: x.pasta + '/' + x.id + '-mini.jpg', alt: '', loading: 'lazy' }), el('span', { text: M.tempo(x.duracao) })]);
+          var t = el('button', { class: 'rv__th', type: 'button', role: 'listitem', 'aria-current': k === vi ? 'true' : 'false', 'aria-label': 'Vídeo ' + (k + 1) + ', ' + M.tempo(x.duracao) },
+            [el('b', { text: String(k + 1) }), el('span', { text: M.tempo(x.duracao) })]);
           t.addEventListener('click', function () { trocar(k, true); });
           thumbs.appendChild(t);
         });
@@ -160,8 +162,9 @@
           if (k === gi) return;
           var ov = o.itens[0];
           var c = el('button', { class: 'rv__card', type: 'button', 'aria-label': 'Ver vídeos de ' + M.nomeEvento(o.slug) }, [
-            el('img', { src: ov.pasta + '/' + ov.id + '-mini.jpg', alt: '', loading: 'lazy', style: '--ar:' + ov.w + '/' + ov.h }),
-            el('span', { text: M.nomeEvento(o.slug) })]);
+            el('span', { text: M.nomeEvento(o.slug) }),
+            el('small', { text: (o.itens.length > 1 ? o.itens.length + ' vídeos' : M.tempo(ov.duracao)) }),
+            el('i', { class: 'arw', 'aria-hidden': 'true' })]);
           c.addEventListener('click', function () { self.evento(k, 0, false, true); });
           lista.appendChild(c);
         });
@@ -243,7 +246,13 @@
       var row = el('div', { class: 'mg__row', role: 'list' });
       g.itens.forEach(function (it) {
         var b = el('button', { class: 'mg__it', type: 'button', role: 'listitem', style: '--ar:' + it.w + '/' + it.h, 'aria-label': 'Abrir motion — ' + M.nomeEvento(g.slug) },
-          [el('img', { src: it.pasta + '/' + it.id + '-capa.jpg', alt: '', loading: 'lazy' }), el('span', { text: fmt(it.w, it.h) })]);
+          [el('video', { muted: true, playsinline: true, loop: true, preload: 'none', tabindex: '-1', 'aria-hidden': 'true' }), el('span', { text: fmt(it.w, it.h) })]);
+        var pv = b.firstChild; pv.muted = true;
+        M.aoVer(b, function (vis) { if (vis && !pv.getAttribute('src')) { pv.preload = 'metadata'; pv.src = it.pasta + '/' + it.id + '.mp4#t=0.1'; } }, '200px');
+        if (!M.reduz) {
+          b.addEventListener('pointerenter', function () { var q = pv.play(); if (q && q.catch) q.catch(function () {}); });
+          b.addEventListener('pointerleave', function () { pv.pause(); });
+        }
         b.addEventListener('click', function () { abrirItem(it, b); });
         row.appendChild(b);
       });

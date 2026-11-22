@@ -129,6 +129,7 @@
   window.TCHero = { silenciar: function () { if (!hv.muted) hv.muted = true; } };
   iconesHero();
   var autoplay = !M.reduz && !((navigator.connection || {}).saveData);
+  if (!autoplay) M.aoVer(win, function (vis) { if (vis && !hv.getAttribute('src')) { hv.preload = 'metadata'; hv.src = TC.bastidores.pasta + '/' + TC.bastidores.id + '.mp4#t=0.1'; } });
   M.aoVer(win, function (vis) {
     if (vis && autoplay && !usuarioPausou) heroPlay();
     else if (!vis && !hv.paused) hv.pause();
@@ -189,11 +190,26 @@
   var corpo = $('[data-slot="historia"]');
   (TC.empresa.historia || []).forEach(function (p) { corpo.appendChild(el('p', { text: p })); });
   if (revisao && !(TC.empresa.historia || []).length) corpo.appendChild(el('p', { class: 'pend', text: '[Texto institucional da T&C — aguardando envio]' }));
-  var q = TC.equipe || [];
+  /* imagens dos espaços fixos (fotos existentes ou artes), sem nome de evento */
+  function imagemSlot(slot, sizes) {
+    if (!slot) return null;
+    var attrs;
+    if (slot.foto && fotoPorId[slot.foto]) {
+      var f = fotoPorId[slot.foto], u = M.srcset(f);
+      attrs = { src: u.src, srcset: u.srcset, sizes: sizes, alt: f.alt || '', width: f.w, height: f.h };
+    } else if (slot.arte) {
+      attrs = { src: slot.arte, alt: slot.alt || '', width: slot.w, height: slot.h };
+    } else return null;
+    attrs.loading = 'lazy'; attrs.decoding = 'async';
+    if (slot.posicao) attrs.style = 'object-position:' + slot.posicao;
+    if (slot.temporaria) attrs['data-temporaria'] = '';
+    return el('img', attrs);
+  }
+  var hs = (TC.imagens || {}).historia || [];
   ['#about-a', '#about-b', '#about-c'].forEach(function (sel, k) {
-    var f = q[k], box = $(sel);
-    if (!f) { box.hidden = true; return; }
-    box.appendChild(el('img', { src: f.arquivo, alt: f.alt || '', width: f.w, height: f.h, loading: 'lazy', decoding: 'async' }));
+    var im = imagemSlot(hs[k], k === 0 ? '(max-width: 860px) 84vw, 46vw' : '(max-width: 860px) 60vw, 26vw'), box = $(sel);
+    if (!im) { box.hidden = true; return; }
+    box.appendChild(im);
   });
   var nEv = {}; TC.fotos.forEach(function (f) { nEv[f.evento] = 1; });
   var nVid = {}; (TC.videos || []).forEach(function (v) { nVid[v.evento] = 1; });
@@ -223,7 +239,7 @@
       img = el('img', { src: u.src, srcset: u.srcset, sizes: '(min-width: 860px) 54vw, 100vw', alt: '' });
     } else {
       // sem fotografia real deste serviço: painel com a assinatura, sem imagem emprestada
-      img = el('img', { class: 'svc__none', src: 'assets/img/logo/tc-assinatura-branca.png', alt: '' });
+      img = el('img', { class: 'svc__none', src: 'assets/identidade/tc-assinatura-branca.png', alt: '' });
     }
     var antigos = $$('img', svcMedia);
     var pronto = function () {

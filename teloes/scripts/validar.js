@@ -96,19 +96,22 @@ const cls = (p, sel, c) => p.evaluate(([s, k]) => document.querySelector(s).clas
   const sep = await p.evaluate(() => ({
     videoEmProducoes: document.querySelectorAll('#producoes video').length,
     fotoEmVideos: document.querySelectorAll('#videos .wk__ph').length,
-    bastidoresFora: [...document.querySelectorAll('video')].filter((v) => /bastidores/.test(v.poster) && !v.closest('#inicio')).length,
+    bastidoresFora: [...document.querySelectorAll('video')].filter((v) => /bastidores/.test(v.getAttribute('src') || '') && !v.closest('#inicio')).length,
+    imagensDeVideo: [...document.querySelectorAll('img')].filter((i) => /-capa\.jpg|-mini\.jpg|equipe\//.test(i.src)).length + [...document.querySelectorAll('video[poster]')].length,
     eventos: document.querySelectorAll('.wk').length, fotos: document.querySelectorAll('.wk__ph').length,
     equipe: document.querySelectorAll('.about figure img').length,
   }));
   ok('Separação: Produções só com fotos', sep.videoEmProducoes === 0);
   ok('Separação: Vídeos sem fotos', sep.fotoEmVideos === 0);
   ok('Bastidores não se repete fora do Hero', sep.bastidoresFora === 0);
+  ok('Nenhuma imagem/poster extraído de vídeo no site', sep.imagensDeVideo === 0, String(sep.imagensDeVideo));
   ok('Produções: 3 eventos / 10 fotos', sep.eventos === 3 && sep.fotos === 10, JSON.stringify(sep));
 
   // nossa história
   await p.evaluate(() => document.getElementById('sobre').scrollIntoView()); await espera(1200);
   const hist = await p.evaluate(() => { const t = document.querySelector('#sobre .h2').getBoundingClientRect(), f = document.querySelector('.about__a img').getBoundingClientRect(); return { tituloVisivel: t.top > 0 && t.bottom < innerHeight, ratio: f.width / f.height }; });
   ok('Nossa História: texto e fotografia principal em proporção', hist.tituloVisivel && Math.abs(hist.ratio - 0.8) < 0.02, JSON.stringify(hist));
+  ok('Nossa História: fotos dos espaços fixos sem nome de evento', await p.evaluate(() => document.querySelectorAll('.about img').length === 3 && !/Verisure|Pharmapele|Fuiali/.test(document.getElementById('sobre').textContent)));
 
   // soluções
   await p.evaluate(() => document.getElementById('solucoes').scrollIntoView()); await espera(800);
@@ -151,7 +154,7 @@ const cls = (p, sel, c) => p.evaluate(([s, k]) => document.querySelector(s).clas
   await p.evaluate(() => document.getElementById('videos').scrollIntoView()); await espera(900);
   const abas = await p.$$eval('#videos [role=tab]', (t) => t.map((x) => x.textContent));
   ok('Vídeos: seletor de eventos', abas.length === 3, abas.join(' | '));
-  ok('Vídeos: nada baixado antes do play', !(await p.evaluate(() => document.querySelector('#reel video').getAttribute('src'))));
+  ok('Vídeos: antes do play só metadados (o próprio vídeo, sem capa gerada)', await p.evaluate(() => { const v = document.querySelector('#reel video'); return v.preload === 'metadata' && !v.poster; }));
   const prop = await p.evaluate(() => { const r = document.querySelector('#reel .pl').getBoundingClientRect(); return { r: r.width / r.height, h: r.height }; });
   ok('Vídeos: player vertical na proporção 9:16', Math.abs(prop.r - 9 / 16) < 0.01 && prop.h <= 900 * 0.75, JSON.stringify(prop));
   await p.click('#videos [role=tab]:nth-child(2)'); await espera(700);
@@ -195,7 +198,7 @@ const cls = (p, sel, c) => p.evaluate(([s, k]) => document.querySelector(s).clas
   const mp = await mctx.newPage();
   await mp.route('**/assets/js/dados.js', async (r) => {
     const resp = await r.fetch(); let t = await resp.text();
-    t += '\nwindow.TC.motions=[{id:"apaes-pe-01",evento:"congresso-apaes-pe-3",pasta:"assets/producoes/congresso-apaes-pe-3/videos",w:720,h:1280,duracao:18.5,loop:true}];';
+    t += '\nwindow.TC.motions=[{id:"apaes-pe-01",evento:"congresso-apaes-pe-3",pasta:"assets/videos/congresso-apaes-pe-3",w:720,h:1280,duracao:18.5,loop:true}];';
     r.fulfill({ response: resp, body: t });
   });
   await mp.goto(BASE + '?semabertura'); await espera(800);

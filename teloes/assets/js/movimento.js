@@ -91,7 +91,7 @@
     return e && e.nome ? e.nome : 'Nome a confirmar';
   };
   M.srcset = function (f) {
-    var base = 'assets/producoes/' + f.evento + '/fotos/' + f.arquivo + '-';
+    var base = 'assets/fotos/' + f.evento + '/' + f.arquivo + '-';
     return {
       src: base + f.larguras[Math.min(1, f.larguras.length - 1)] + '.jpg',
       srcset: f.larguras.map(function (w) { return base + w + '.jpg ' + w + 'w'; }).join(', '),

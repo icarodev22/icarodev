@@ -24,7 +24,7 @@
   function img(src, alt, x, y, w, h, extra) { return '<img src="' + src + '" alt="' + esc(alt) + '" style="' + box(x, y, w, h, 'object-fit:cover;' + (extra || '')) + '" loading="lazy">'; }
   function nome(slug) { return esc(M.nomeEvento(slug)); }
   function comp(slug) { var e = TC.eventos[slug] || {}; return e.complemento ? esc(e.complemento) : ''; }
-  var LOGO = 'assets/img/logo/tc-assinatura-branca.png';
+  var LOGO = 'assets/identidade/tc-assinatura-branca.png';
   function rodape(n) {
     return '<div class="sl__foot"><span style="display:flex;align-items:center;gap:16px"><img src="' + LOGO + '" alt="">Grupo Telões &amp; Cia</span><span>' + String(n).padStart(2, '0') + '</span></div>';
   }
@@ -38,11 +38,10 @@
     var cliente = ''; try { cliente = localStorage.getItem('tc-apres-cliente') || ''; } catch (e) {}
     var H = TC.hero || {}, b = TC.bastidores, mk = H.marco || {};
 
-    // 1 · capa — o palco + a janela de bastidores, como no site
+    // 1 · capa — fotografia real + marco institucional
     html.push('<section class="sl" aria-label="Capa">' +
       foto(porId[H.foto] || TC.fotos[0], 40, 40, 1520, 820, 28) +
       '<div style="' + box(40, 40, 1520, 820, 'border-radius:28px;background:linear-gradient(90deg,rgba(6,9,15,.86) 0%,rgba(6,9,15,.5) 38%,rgba(6,9,15,0) 62%),linear-gradient(0deg,rgba(6,9,15,.6),rgba(6,9,15,0) 45%)') + '"></div>' +
-      img(b.pasta + '/' + b.id + '-capa.jpg', 'Bastidores da equipe', 1230, 290, 290, 516, 'border-radius:20px;box-shadow:0 0 0 1px rgba(255,255,255,.18)') +
       '<img src="' + LOGO + '" alt="T&amp;C" style="' + box(110, 110, 150, 0, 'height:auto;border-radius:0') + '">' +
       '<p class="sl__k" style="' + box(110, 300, 700) + '">Apresentação comercial</p>' +
       (mk.numero ? '<h2 style="' + box(110, 400, 1000) + 'font-family:var(--display);color:#fff;margin:0">' +
@@ -54,15 +53,19 @@
       '<p class="sl__s" style="' + box(110, 784, 700) + '">Grupo Telões &amp; Cia · ' + esc(data) + '</p>' +
       '</section>');
 
-    // 2 · nossa história — quadros reais da equipe
-    var q = TC.equipe || [];
+    // 2 · nossa história — fotografias dos espaços fixos (imagens.historia)
+    var q = ((TC.imagens || {}).historia || []).map(function (sl) {
+      if (sl.foto && porId[sl.foto]) { var f = porId[sl.foto]; return { arquivo: M.srcset(f).max, alt: f.alt, pos: sl.posicao }; }
+      if (sl.arte) return { arquivo: sl.arte, alt: sl.alt || '', pos: sl.posicao };
+      return null;
+    }).filter(Boolean);
     var hist = (TC.empresa.historia || [])[0] || 'Antes de cada produção, a equipe Telões & Cia se reúne para alinhar o trabalho.';
     html.push('<section class="sl" aria-label="Nossa história">' +
       '<h2 class="sl__h sl__h--s" style="' + box(80, 120, 600) + '">Planejamento é<br>trabalho de equipe.</h2>' +
       '<p class="sl__p" style="' + box(80, 300, 560) + '">' + esc(hist) + '</p>' +
-      (q[0] ? img(q[0].arquivo, q[0].alt, 760, 80, 420, 525, 'border-radius:22px') : '') +
-      (q[1] ? img(q[1].arquivo, q[1].alt, 1200, 80, 320, 400, 'border-radius:22px') : '') +
-      (q[2] ? img(q[2].arquivo, q[2].alt, 1200, 500, 320, 300, 'border-radius:22px;object-position:50% 40%') : '') +
+      (q[0] ? img(q[0].arquivo, q[0].alt, 760, 80, 420, 525, 'border-radius:22px;object-position:' + (q[0].pos || '50% 50%')) : '') +
+      (q[1] ? img(q[1].arquivo, q[1].alt, 1200, 80, 320, 400, 'border-radius:22px;object-position:' + (q[1].pos || '50% 50%')) : '') +
+      (q[2] ? img(q[2].arquivo, q[2].alt, 1200, 500, 320, 300, 'border-radius:22px;object-position:' + (q[2].pos || '50% 50%')) : '') +
       rodape(++n) + '</section>');
 
     // 3 · soluções
@@ -97,24 +100,22 @@
       html.push('<section class="sl" aria-label="' + nome(slug) + '">' + s + rodape(++n) + '</section>');
     });
 
-    // vídeos / motions — capa real + link de reprodução
+    // vídeos / motions — lista editorial com link de reprodução (sem imagens extraídas dos vídeos)
     function slideMidia(tipo, itens, titulo, frase) {
       if (!itens.length) return;
       var grupos = [], idx = {};
       itens.forEach(function (it) { if (!(it.evento in idx)) { idx[it.evento] = grupos.length; grupos.push({ slug: it.evento, itens: [] }); } grupos[idx[it.evento]].itens.push(it); });
       for (var p = 0; p < grupos.length; p += 4) {
-        var gs = grupos.slice(p, p + 4), colW = 300, gap = 60;
-        var cols = gs.map(function (g, k) {
-          var it = g.itens[0], x = 80 + k * (colW + gap);
-          var th = Math.min(480, Math.round(colW * it.h / it.w)), tw = Math.round(th * it.w / it.h);
-          var rota = tipo === 'motions' ? 'motion' : 'video';
-          return '<div style="' + box(x, 230, colW, 600) + '">' +
-            '<a href="#' + rota + '/' + it.id + '" data-print-href="' + esc(linkVideo(rota, it.id)) + '" style="display:block;position:relative;width:' + tw + 'px;height:' + th + 'px">' +
-            '<img src="' + it.pasta + '/' + it.id + '-capa.jpg" alt="" style="width:100%;height:100%;border-radius:20px">' +
-            '<span style="position:absolute;left:16px;bottom:16px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.22)"><i style="position:absolute;left:18px;top:14px;border-left:14px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent"></i></span></a>' +
-            '<p style="margin-top:18px;font-family:var(--display);font-weight:600;font-size:21px;letter-spacing:-.02em;line-height:1.25;color:#fff">' + nome(g.slug) + '</p>' +
-            '<p style="margin-top:4px;font-size:16px;color:#6f788c">' + (g.itens.length > 1 ? g.itens.length + ' arquivos · ' : '') + M.tempo(it.duracao) + '</p></div>';
-        }).join('');
+        var gs = grupos.slice(p, p + 6);
+        var rota = tipo === 'motions' ? 'motion' : 'video';
+        var cols = '<ol style="' + box(80, 270, 1120) + '">' + gs.map(function (g, k) {
+          var it = g.itens[0];
+          return '<li style="display:grid;grid-template-columns:70px 1fr 160px 200px;align-items:baseline;gap:20px;padding:24px 0;border-top:1px solid rgba(170,188,225,.16)">' +
+            '<span style="font-size:18px;color:#6f788c;font-variant-numeric:tabular-nums">' + String(p + k + 1).padStart(2, '0') + '</span>' +
+            '<span style="font-family:var(--display);font-weight:600;font-size:30px;letter-spacing:-.03em;line-height:1.2;color:#fff">' + nome(g.slug) + (comp(g.slug) ? '<span style="display:block;font-family:var(--sans);font-weight:400;font-size:18px;letter-spacing:0;color:#a3acbd;margin-top:4px">' + comp(g.slug) + '</span>' : '') + '</span>' +
+            '<span style="font-size:18px;color:#a3acbd;font-variant-numeric:tabular-nums">' + (g.itens.length > 1 ? g.itens.length + ' vídeos' : M.tempo(it.duracao)) + '</span>' +
+            '<a href="#' + rota + '/' + it.id + '" data-print-href="' + esc(linkVideo(rota, it.id)) + '" style="font-size:18px;font-weight:500;color:#fff;text-decoration:underline;text-underline-offset:6px">Assistir →</a></li>';
+        }).join('') + '</ol>';
         var canal = TC.siteUrl ? '' :
           '<div style="' + box(1320, 90, 200) + 'text-align:right"><div class="sl__qr" style="margin-left:auto"><img src="assets/qr/instagram.svg" alt="QR code do Instagram"></div>' +
           '<p style="margin-top:10px;font-size:15px;color:#a3acbd">Instagram @' + esc(TC.contato.instagram) + '</p></div>';
