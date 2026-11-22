@@ -78,7 +78,11 @@ window.TC = {
     "conexao-fuiali-3a-edicao": { nome: "Conexão Fuiali", complemento: "3ª edição" },
     "congresso-apaes-pe-3": { nome: "3º Congresso Estadual das APAEs/PE", complemento: "" },
     "corrida-pink-2026-granado": { nome: "Corrida Pink 2026", complemento: "Granado" },
-    "evento-nao-identificado-a": { nome: null, complemento: "" }
+    "evento-nao-identificado-a": { nome: null, complemento: "" },
+    // transcritos das peças visíveis nos vídeos recebidos (painel, backdrop e portal de entrada)
+    "innovation-meeting-br": { nome: "Innovation Meeting BR", complemento: "" },
+    "workshop-lkcursos-4a-edicao": { nome: "International Workshop LKcursos", complemento: "4ª edição" },
+    "cpiis-2": { nome: "II Congresso Pernambucano de Inovação & Integração em Saúde", complemento: "CPIIS" }
   },
 
   /*
@@ -112,9 +116,9 @@ window.TC = {
 
     /* retratos dos sócios (institucionais, sem evento) — arquivos originais preservados */
     { id: "socio-01", tipo: "fotografia", evento: null, pasta: "assets/fotos/institucional/socios", uso: "socio", ordem: 1,
-      w: 941, h: 1254, larguras: [480, 941], cor: "#7f5949", alt: "Retrato de sócia da Telões & Cia", posicao: "50% 35%" },
+      w: 941, h: 1254, larguras: [480, 941], cor: "#7f5949", alt: "Shirley Florencio Resende, CEO da Telões & Cia", posicao: "50% 35%" },
     { id: "socio-02", tipo: "fotografia", evento: null, pasta: "assets/fotos/institucional/socios", uso: "socio", ordem: 2,
-      w: 878, h: 1171, larguras: [480, 878], cor: "#403839", alt: "Retrato de sócio da Telões & Cia", posicao: "50% 30%" }
+      w: 878, h: 1171, larguras: [480, 878], cor: "#403839", alt: "Ruy Fernandes Nogueira, COO da Telões & Cia", posicao: "50% 30%" }
   ],
 
   /*
@@ -131,7 +135,28 @@ window.TC = {
     { id: "corrida-pink-01", tipo: "video", evento: "corrida-pink-2026-granado", pasta: "assets/videos/corrida-pink-2026-granado",
       w: 720, h: 1280, duracao: 19.5, ordem: 1 },
     { id: "video-01", tipo: "video", evento: "evento-nao-identificado-a", pasta: "assets/videos/evento-nao-identificado-a",
-      w: 720, h: 1280, duracao: 36.2, ordem: 1 }
+      w: 720, h: 1280, duracao: 36.2, ordem: 1 },
+
+    // lote recebido em 22/11 — arquivos originais, nomes preservados (já otimizados para streaming)
+    { id: "innovation-meeting-br-01", tipo: "video", evento: "innovation-meeting-br", pasta: "assets/videos/innovation-meeting-br",
+      arquivo: "SaveClip.App_AQP0zidTGo7_kcDoReREIQY02GriRMOBYxxEncq3yPl_drxJmj2kN0-ybvCWLSpPjUGnvdvkyJyODITp3R5GC5O9054CtHN0VojHxIo.mp4",
+      w: 720, h: 1280, duracao: 13.3, ordem: 1 },
+    { id: "workshop-lkcursos-01", tipo: "video", evento: "workshop-lkcursos-4a-edicao", pasta: "assets/videos/workshop-lkcursos-4a-edicao",
+      arquivo: "SaveClip.App_AQOqtOtuPkTpqeC4rfdv9PdqEz0PjuN01L9YD8L_b2r7nIPs4bHinBKT-MewKU4KC3UmpHAgQ2sS7MGICmEo_B_tFMu0u81bHH29S_w.mp4",
+      w: 720, h: 1280, duracao: 27.6, ordem: 1 },
+    { id: "cpiis-2-01", tipo: "video", evento: "cpiis-2", pasta: "assets/videos/cpiis-2",
+      arquivo: "SaveClip.App_AQPHlsHavrBjfcNfFuVzT0e2PSwLfgsFeCanSpSy8oLDWVmD6DgV86hYwkC8_XsKhvK84nsW7-Vjjg5EHaD0dLRpdHuErZLi4i8KAQY.mp4",
+      w: 720, h: 1280, duracao: 10.8, ordem: 1 },
+
+    // AGUARDANDO IDENTIFICAÇÃO DO EVENTO — cadastrados, mas fora do site público (pendente: true)
+    { id: "pendente-jornada-recife-expo", tipo: "video", evento: null, pendente: true, pasta: "assets/videos/a-identificar",
+      arquivo: "SaveClip.App_AQNT3IwG2PmpBTsxEwTXQhjU8LFHDlmiPbu6qsHcy1fSsLQQTOn1QF0h1EzSb5qua7WtKz8P-6S3YRlzUIsAuzp0rOsyW0nQNdhgXIk.mp4",
+      w: 720, h: 1280, duracao: 24.2, ordem: 1,
+      nota: "Recife Expo Center; credenciamento com 'Jornada…' (nome cortado) e patrocínio Diex Mídia." },
+    { id: "pendente-riomar-montagem", tipo: "video", evento: null, pendente: true, pasta: "assets/videos/a-identificar",
+      arquivo: "SaveClip.App_AQNosLEqn4nBUVuTAiKeXwUn6UjnSV5mdwvCPi7la2s3OnY3GM4Ljut0yD-TthDlIHuE8a_pgWeJaciWTav0RrRY5LcKT_UJwYFVE5k.mp4",
+      w: 720, h: 1280, duracao: 25.1, ordem: 1,
+      nota: "Montagem e público; abre com 'RioMar Eventos' (local/marca, não o nome do evento)." }
   ],
 
   /*
@@ -164,8 +189,8 @@ window.TC = {
    * foto: id da fotografia com uso "socio".
    */
   socios: [
-    { foto: "socio-01", nome: "", cargo: "" },
-    { foto: "socio-02", nome: "", cargo: "" }
+    { foto: "socio-01", nome: "Shirley Florencio Resende", cargo: "CEO" },
+    { foto: "socio-02", nome: "Ruy Fernandes Nogueira", cargo: "COO" }
   ],
 
   /* INSTITUCIONAL — vídeo de bastidores (somente no Hero) */

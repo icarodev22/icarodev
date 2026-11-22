@@ -73,6 +73,13 @@ Roda antes do site e checa:
 
 O que falhar sai do site público e aparece no console e no modo `?revisao`.
 
+### Vídeos aguardando identificação
+
+Vídeos e motions com `pendente: true` (ou sem `evento`) ficam cadastrados e guardados em `assets/videos/a-identificar/`, mas **não aparecem no site**. A lista aparece no modo `?revisao`. Para publicar um deles:
+1. Cadastre o evento.
+2. Mova o arquivo para a pasta do evento.
+3. Preencha `evento` e remova `pendente`.
+
 ### Cadastrar novos materiais
 
 1. **Identificar o tipo:** fotografia, arte, vídeo ou motion.
@@ -128,11 +135,11 @@ O espaçamento entre letras é de −0,03 a −0,04 em nos títulos e próximo d
    - Ao rolar, o recorte se expande, o vídeo ganha destaque e a imagem recua para revelar a seção seguinte.
    - No mobile, a composição é própria, com o vídeo visível sem rolar.
 2. **Nossa História.** Grid editorial: fotografia à esquerda, texto e caminhos (Produções e Vídeos) à direita, alinhados pela base. Com 2 ou 3 imagens cadastradas em `historia`, a composição se ajusta sozinha.
-2b. **Sócios (dentro de Sobre).** Dois retratos 4:5 com 260 a 300 px de largura, centralizados e na mesma linha, com 24 a 36 px de espaço entre eles.
+2b. **Sócios (dentro de Sobre).** Dois retratos 4:5 com cerca de 280 px de largura, centralizados e na mesma linha, com 28 px de espaço entre eles.
    - **Desktop:** ao passar o mouse, a foto ganha um zoom discreto, aparece um degradê escuro embaixo e o cargo é revelado (cerca de 350 ms). O nome fica sempre visível e o tamanho do box não muda.
    - **Mobile:** carrossel com scroll-snap, um retrato centralizado por vez e parte do próximo visível. Um toque revela o cargo e outro toque recolhe, sem atrapalhar o deslize.
    - **Fotos:** em `assets/fotos/institucional/socios/` (originais preservados), com uso `socio`.
-   - **Nome e cargo:** ficam no bloco `socios` de `dados.js`. Enquanto estiverem vazios, aparecem como "Nome a confirmar" e "Cargo a confirmar".
+   - **Shirley Florencio Resende — CEO** (`socio-01`) e **Ruy Fernandes Nogueira — COO** (`socio-02`), no bloco `socios` de `dados.js`.
 3. **Soluções.** Seletor editorial sobre a superfície azul. Os grupos abaixo são propostas de navegação, não departamentos oficiais:
    - **Audiovisual:** painéis de LED, projeção, sonorização e iluminação.
    - **Estruturas:** estruturas para eventos, box truss, palco e mobiliário.
@@ -166,7 +173,7 @@ A **apresentação comercial** (`#apresentacao` ou o link no header) tem 8 slide
 | Área | Conteúdo |
 |---|---|
 | Produções | 5 fotografias (uso `galeria`) de 3 eventos: Multiverso Verisure, Seleção Pharmapele 2026, Conexão Fuiali |
-| Vídeos | 3 vídeos: 3º Congresso Estadual das APAEs/PE, Corrida Pink 2026, evento sem nome confirmado |
+| Vídeos | 6 vídeos públicos em 6 eventos: 3º Congresso Estadual das APAEs/PE, Corrida Pink 2026, Innovation Meeting BR, International Workshop LKcursos (4ª edição), II Congresso Pernambucano de Inovação & Integração em Saúde (CPIIS) e 1 evento sem nome confirmado. Mais 2 vídeos cadastrados como pendentes, fora do site |
 | Motions | Nenhum arquivo recebido |
 | Hero | Vídeo de bastidores (não se repete em outro lugar) |
 | Nossa História | Uma fotografia própria da posição `historia` (sem repetir as da galeria) |
@@ -193,7 +200,7 @@ node scripts/gerar_pdf.js http://localhost:8080/ apresentacao-teloes.pdf
 
 ## Validação
 
-O comando abaixo roda **84 verificações, e as 84 passam**:
+O comando abaixo roda **88 verificações, e as 88 passam**:
 
 ```bash
 node scripts/validar.js http://localhost:8080/ validacao/ [axe.min.js]
@@ -224,7 +231,9 @@ Revisei também as larguras 1440, 1280, 768, 390 e 360 px, sem rolagem horizonta
 4. **Arquivos de motion**, com o evento de cada um.
 5. **Mais fotografias**, sobretudo da equipe e da operação, das soluções sem imagem própria e mais registros por evento para a galeria, além de **artes oficiais** para `assets/artes/`.
 6. **Logo em vetor (SVG)** e códigos de cor do manual da marca. A assinatura atual foi recortada do selo de uma foto, em baixa resolução de origem.
-7. **Nome e cargo oficiais dos dois sócios** (bloco `socios` em `dados.js`).
+7. **Eventos de 2 vídeos** em `assets/videos/a-identificar/`:
+   - credenciamento "Jornada…" no Recife Expo Center, com patrocínio Diex Mídia;
+   - montagem que abre com a marca "RioMar Eventos".
 8. Confirmação da lista de **Soluções** e dos nomes de eventos transcritos das peças.
 8. **Endereço público do site** (`siteUrl`), para os links do PDF abrirem cada vídeo. Hoje apontam para o Instagram.
 9. O documento "Hyper-Saturated Fluid" e as **sete capturas do Instagram** não chegaram como anexo. A direção fluida seguiu a descrição escrita. Os dados oficiais (20.000+, serviços, frases da arte de stands, CTA, site e Instagram) vieram do texto do pedido.

@@ -125,6 +125,8 @@ const cls = (p, sel, c) => p.evaluate(([s, k]) => document.querySelector(s).clas
   // sócios
   const soc = await p.evaluate(() => { const bx = [...document.querySelectorAll('.socio')].map((n) => n.getBoundingClientRect()); return { n: bx.length, larg: bx.every((r) => r.width >= 255 && r.width <= 300), linha: bx.every((r) => Math.abs(r.top - bx[0].top) < 1 && Math.abs(r.height - bx[0].height) < 1), centro: Math.abs((bx[0].left + bx[bx.length - 1].right) / 2 - innerWidth / 2) < 2 }; });
   ok('Sócios: dois boxes compactos, mesma linha e centralizados', soc.n === 2 && soc.larg && soc.linha && soc.centro, JSON.stringify(soc));
+  const socd = await p.evaluate(() => [...document.querySelectorAll('.socio')].map((b) => ({ nome: b.querySelector('.socio__nome').textContent, cargo: b.querySelector('.socio__cargo').textContent, foto: b.querySelector('img').getAttribute('src').split('/').pop() })));
+  ok('Sócios: Shirley Florencio Resende (CEO) e Ruy Fernandes Nogueira (COO), cada um com sua foto', /Shirley.*CEO.*socio-01.*Ruy.*COO.*socio-02/.test(JSON.stringify(socd)), JSON.stringify(socd));
   // soluções
   await p.evaluate(() => document.getElementById('solucoes').scrollIntoView()); await espera(800);
   const src1 = await p.evaluate(() => document.querySelector('#svc-media img:last-child').src);
@@ -177,7 +179,10 @@ const cls = (p, sel, c) => p.evaluate(([s, k]) => document.querySelector(s).clas
   // vídeos
   await p.evaluate(() => document.getElementById('videos').scrollIntoView()); await espera(900);
   const abas = await p.$$eval('#videos [role=tab]', (t) => t.map((x) => x.textContent));
-  ok('Vídeos: seletor de eventos', abas.length === 3, abas.join(' | '));
+  ok('Vídeos: seletor com um agrupamento por evento publicado', abas.length === 6 && abas.includes('Innovation Meeting BR') && abas.includes('International Workshop LKcursos') && abas.includes('II Congresso Pernambucano de Inovação & Integração em Saúde'), abas.join(' | '));
+  ok('Vídeos: arquivos sem evento identificado ficam fora do site', await p.evaluate(() => !document.querySelector('video[src*="a-identificar"]') && (window.TC.pendentes || []).length === 2 && !window.TC.videos.some((v) => v.pendente)));
+  ok('Vídeos: nenhum motion na aba Vídeos e nenhum vídeo na aba Motions', await p.evaluate(() => window.TC.videos.every((v) => v.tipo === 'video') && window.TC.motions.every((m) => m.tipo === 'motion')));
+  ok('Vídeos: só o player principal existe (sem pré-carregar todos os vídeos)', await p.evaluate(() => document.querySelectorAll('#reel video').length === 1));
   ok('Vídeos: antes do play só metadados (o próprio vídeo, sem capa gerada)', await p.evaluate(() => { const v = document.querySelector('#reel video'); return v.preload === 'metadata' && !v.poster; }));
   const prop = await p.evaluate(() => { const r = document.querySelector('#reel .pl').getBoundingClientRect(); return { r: r.width / r.height, h: r.height }; });
   ok('Vídeos: player vertical na proporção 9:16', Math.abs(prop.r - 9 / 16) < 0.01 && prop.h <= 900 * 0.75, JSON.stringify(prop));

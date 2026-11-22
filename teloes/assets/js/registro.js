@@ -62,6 +62,10 @@
     (TC[par[0]] || []).forEach(function (v) {
       v.tipo = par[1];
       if (!idUnico(v, par[1])) { v.__fora = true; return; }
+      if (v.pendente || !v.evento) {
+        avisos.push(par[1] + ' "' + v.id + '" aguardando identificação do evento — fora do site público' + (v.nota ? ' (' + v.nota + ')' : '') + '.');
+        v.__fora = true; TC.pendentes = (TC.pendentes || []).concat(v); return;
+      }
       eventoOk(v, par[1]);
       v.src = v.pasta + '/' + (v.arquivo || (v.id + '.mp4'));
       var arq = v.src;

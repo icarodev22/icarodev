@@ -746,8 +746,8 @@ html.boom-go .hd { animation: boom-fade 500ms var(--e-out) 950ms both; }
    ================================================================= */
 .socios { margin-top: clamp(80px, 9vw, 130px); text-align: center; }
 .socios__t { margin-bottom: 22px; }
-.socios__row { display: flex; justify-content: center; gap: clamp(24px, 2.4vw, 36px); }
-.socio { position: relative; flex: none; width: clamp(260px, 21vw, 300px); aspect-ratio: 4 / 5; border-radius: var(--r-lg); overflow: hidden; background: var(--surface); text-align: left; cursor: pointer; }
+.socios__row { display: flex; justify-content: center; gap: 28px; }
+.socio { position: relative; flex: none; width: clamp(260px, 20vw, 280px); aspect-ratio: 4 / 5; border-radius: var(--r-lg); overflow: hidden; background: var(--surface); text-align: left; cursor: pointer; }
 .socio img { width: 100%; height: 100%; object-fit: cover; transition: transform 350ms var(--e-out); }
 .socio::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 7, 13, 0) 45%, rgba(5, 7, 13, .82) 100%); opacity: .55; transition: opacity 350ms var(--e-out); pointer-events: none; }
 .socio__info { position: absolute; z-index: 1; left: 18px; right: 18px; bottom: 16px; display: grid; gap: 2px; }
