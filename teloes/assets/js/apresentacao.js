@@ -97,8 +97,9 @@
       if (!itens.length) return;
       var grupos = [], idx = {};
       itens.forEach(function (it) { if (!(it.evento in idx)) { idx[it.evento] = grupos.length; grupos.push({ slug: it.evento, itens: [] }); } grupos[idx[it.evento]].itens.push(it); });
-      for (var p = 0; p < grupos.length; p += 4) {
-        var gs = grupos.slice(p, p + 6);
+      var POR = 5; // linhas por slide: paginação sem repetir eventos
+      for (var p = 0; p < grupos.length; p += POR) {
+        var gs = grupos.slice(p, p + POR);
         var rota = tipo === 'motions' ? 'motion' : 'video';
         var cols = '<ol style="' + box(80, 270, 1120) + '">' + gs.map(function (g, k) {
           var it = g.itens[0];
