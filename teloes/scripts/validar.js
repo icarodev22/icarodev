@@ -70,6 +70,12 @@ const cls = (p, sel, c) => p.evaluate(([s, k]) => document.querySelector(s).clas
   await p.click('#win-play'); await espera(200);
   ok('Hero: play/pause', await p.evaluate(() => document.getElementById('stage-video').paused));
   await p.click('#win-play');
+  // carrossel do Hero
+  const car0 = await p.evaluate(() => ({ n: document.querySelectorAll('#stage-slides .stage__photo').length, on: [...document.querySelectorAll('#stage-slides .stage__photo')].findIndex((x) => x.classList.contains('is-on')) }));
+  await espera(6800);
+  const car1 = await p.evaluate(() => ({ on: [...document.querySelectorAll('#stage-slides .stage__photo')].findIndex((x) => x.classList.contains('is-on')), visiveis: [...document.querySelectorAll('#stage-slides .stage__photo.is-on')].length, credito: document.getElementById('stage-credit').textContent }));
+  ok('Hero: carrossel com 5 slides, troca automática por crossfade (~6 s)', car0.n === 5 && car1.on !== car0.on && car1.visiveis === 1, JSON.stringify([car0, car1]));
+  ok('Hero: textos e botões preservados durante o carrossel', await p.evaluate(() => /20\.000/.test(document.querySelector('.mk__num').textContent) && !!document.querySelector('.stage__ctas a[href="#producoes"]') && !!document.querySelector('.stage__ct')));
   await p.evaluate(() => scrollTo(0, innerHeight * 0.3)); await espera(500);
   const tr = await p.evaluate(() => getComputedStyle(document.getElementById('stage-frame')).getPropertyValue('--it'));
   ok('Hero: recorte se expande na rolagem', parseFloat(tr) < 76, '--it ' + tr);
@@ -137,7 +143,14 @@ const cls = (p, sel, c) => p.evaluate(([s, k]) => document.querySelector(s).clas
   await p.click('.svc__it.is-on .svc__det a'); await espera(900);
   ok('Soluções: contato recebe o serviço escolhido', /Cenografia e stands/.test(await p.textContent('#ct-svc')));
   await p.evaluate(() => document.getElementById('solucoes').scrollIntoView()); await espera(400);
-  await p.click('#svc-4'); await espera(900);
+  await p.click('#svc-3'); await espera(1000);
+  ok('Soluções: Comunicação visual com imagem própria', await p.evaluate(() => /arte-saint-gobain-ambiente/.test(document.querySelector('#svc-media img:last-child').src)));
+  await p.click('#svc-4'); await espera(1000);
+  ok('Soluções: Projetos e suporte técnico com imagem própria', await p.evaluate(() => /arte-aaprev-operacao/.test(document.querySelector('#svc-media img:last-child').src)));
+  const areaSvc = await p.evaluate(() => { const m = document.getElementById('svc-media').getBoundingClientRect(); return Math.round(m.width) + 'x' + Math.round(m.height); });
+  await p.click('#svc-0'); await espera(1000);
+  ok('Soluções: mesma área de imagem em todas as categorias', areaSvc === await p.evaluate(() => { const m = document.getElementById('svc-media').getBoundingClientRect(); return Math.round(m.width) + 'x' + Math.round(m.height); }), areaSvc);
+  await p.click('#svc-1'); await espera(900);
   ok('Soluções: grupo sem foto real não usa foto de outro serviço', await p.evaluate(() => !!document.querySelector('#svc-media .svc__type:last-child') && !document.querySelector('#svc-media img:last-child:not(.svc__type-logo)')));
   const ctd = await p.evaluate(() => ({
     wa: (document.querySelector('#ct-acts a.cta') || {}).href || '',
@@ -298,6 +311,7 @@ const cls = (p, sel, c) => p.evaluate(([s, k]) => document.querySelector(s).clas
   await r.goto(BASE); await espera(700);
   ok('Reduzido: sem abertura', !(await cls(r, 'html', 'com-abertura')));
   ok('Reduzido: sem animação do 20.000 e composição final visível', await r.evaluate(() => !/boom/.test(document.documentElement.className) && getComputedStyle(document.querySelector('.mk__num')).opacity === '1'));
+  ok('Reduzido: carrossel parado no primeiro slide', await r.evaluate(() => document.querySelectorAll('#stage-slides .stage__photo').length === 1));
   ok('Reduzido: hero não inicia vídeo sozinho', await r.evaluate(() => document.getElementById('stage-video').paused));
   ok('Reduzido: galeria sem fixação (rolagem nativa)', await r.evaluate(() => getComputedStyle(document.querySelector('.works__pin')).position !== 'sticky'));
   await rc.close();

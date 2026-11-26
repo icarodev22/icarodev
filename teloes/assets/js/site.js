@@ -92,14 +92,71 @@
     n.textContent = '';
     String(v).split('\n').forEach(function (t, i) { if (i) n.appendChild(el('br')); n.appendChild(document.createTextNode(t)); });
   });
-  var hf = TC.porUso('hero')[0];
-  if (hf) {
-    var u0 = M.srcset(hf), img0 = $('#stage-photo');
-    if (img0.getAttribute('src') !== u0.max) { img0.src = u0.max; img0.srcset = u0.srcset; }
-    img0.alt = hf.alt;
-    var e0 = TC.eventos[hf.evento] || {};
-    $('#stage-credit').textContent = M.nomeEvento(hf.evento) + (e0.complemento ? ' · ' + e0.complemento : '');
+  /* ---- CARROSSEL DO HERO ----
+     Slides = imagens com uso "hero" (ordem crescente). O 1º já está no HTML (aparece no
+     carregamento, sem JS também). Os demais são criados depois do carregamento, cada um
+     pré-decodificado antes de entrar. Crossfade a cada 6 s, só enquanto o Hero está visível
+     e a aba está ativa. Com movimento reduzido, permanece no 1º slide. */
+  var slidesBox = $('#stage-slides'), credito = $('#stage-credit');
+  function creditoDe(m) {
+    if (!m) return '';
+    if (m.credito !== undefined) return m.credito || '';
+    if (!m.evento) return '';
+    var e = TC.eventos[m.evento] || {};
+    return M.nomeEvento(m.evento) + (e.complemento ? ' · ' + e.complemento : '');
   }
+  function posicoes(n, m) {
+    if (m.posicao) n.style.setProperty('--op', m.posicao);
+    if (m.posicaoMobile) n.style.setProperty('--opm', m.posicaoMobile);
+  }
+  var heroLista = TC.porUso('hero'), slides = [], atualSlide = 0;
+  if (heroLista.length) {
+    var hf = heroLista[0], u0 = M.srcset(hf), img0 = $('#stage-photo');
+    if (img0.getAttribute('src') !== u0.max) { img0.src = u0.max; img0.srcset = u0.srcset; }
+    img0.alt = hf.alt; posicoes(img0, hf);
+    slides.push({ el: img0, m: hf, pronto: Promise.resolve() });
+    frame0().dataset.sombra = hf.sombra || '';
+    credito.textContent = creditoDe(hf); credito.hidden = !credito.textContent;
+  }
+  function criarSlides() {
+    heroLista.slice(1).forEach(function (m) {
+      var u = M.srcset(m);
+      var im = el('img', { class: 'stage__photo', src: u.max, srcset: u.srcset || null, sizes: '100vw', alt: '', 'aria-hidden': 'true', decoding: 'async' });
+      posicoes(im, m);
+      slidesBox.appendChild(im);
+      var pronto = (im.decode ? im.decode() : Promise.resolve()).catch(function () { return Promise.reject(); });
+      slides.push({ el: im, m: m, pronto: pronto });
+    });
+  }
+  function mostrarSlide(k) {
+    var de = slides[atualSlide], para = slides[k];
+    para.pronto.then(function () {
+      para.el.classList.add('is-on'); de.el.classList.remove('is-on');
+      frame0().dataset.sombra = para.m.sombra || '';
+      // o texto alternativo acompanha o slide visível
+      de.el.setAttribute('aria-hidden', 'true'); de.el.alt = '';
+      para.el.removeAttribute('aria-hidden'); para.el.alt = para.m.alt || '';
+      atualSlide = k;
+      credito.classList.add('is-troca');
+      setTimeout(function () { credito.textContent = creditoDe(para.m); credito.hidden = !credito.textContent; credito.classList.remove('is-troca'); }, 400);
+    }, function () {
+      // imagem indisponível: sai do rodízio sem deixar o Hero vazio
+      slides.splice(k, 1); if (atualSlide > k) atualSlide--;
+    });
+  }
+  var heroVisivel = true, tSlide = 0, INTERVALO = 6000;
+  function agendar() {
+    clearTimeout(tSlide);
+    if (M.reduz || slides.length < 2 || !heroVisivel || document.hidden) return;
+    tSlide = setTimeout(function () { mostrarSlide((atualSlide + 1) % slides.length); agendar(); }, INTERVALO);
+  }
+  if (heroLista.length > 1 && !M.reduz) {
+    var iniciar = function () { criarSlides(); agendar(); };
+    if (document.readyState === 'complete') setTimeout(iniciar, 400); else addEventListener('load', function () { setTimeout(iniciar, 400); }, { once: true });
+    M.aoVer(frame0(), function (vis) { heroVisivel = vis; agendar(); });
+    document.addEventListener('visibilitychange', agendar);
+  }
+  function frame0() { return document.getElementById('stage-frame'); }
 
   var stage = $('.stage'), frame = $('#stage-frame'), win = $('#stage-win'), hv = $('#stage-video');
   var bP = $('#win-play'), bS = $('#win-som'), IC = window.TCIcones;
@@ -251,7 +308,7 @@
     var img, antigos = Array.prototype.slice.call(svcMedia.children);
     if (f) {
       var u = M.srcset(f);
-      img = el('img', { src: u.src, srcset: u.srcset, sizes: '(min-width: 860px) 54vw, 100vw', alt: '' });
+      img = el('img', { src: u.src, srcset: u.srcset || null, sizes: '(min-width: 860px) 54vw, 100vw', alt: '', style: f.posicao ? 'object-position:' + f.posicao : null });
     } else {
       // sem imagem própria: composição tipográfica com os serviços do grupo (nenhuma foto emprestada)
       img = el('div', { class: 'svc__type' }, [
@@ -279,7 +336,9 @@
       s.citacao ? el('p', { class: 'svc__cit', text: '“' + s.citacao + '”' }) : null,
       el('p', { text: s.texto }), cta])]);
     b.addEventListener('click', function () { verSol(i); });
-    if (!M.toque) b.addEventListener('pointerenter', function () { verSol(i); });
+    // seleção por hover só com movimento real do mouse (pointermove); evita trocar de item
+    // quando a lista se desloca sob o cursor parado ao abrir a descrição de outro serviço
+    if (!M.toque) b.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) verSol(i); });
     b.addEventListener('keydown', function (e) {
       var n = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
       if (n) { e.preventDefault(); verSol((i + n + TC.solucoes.length) % TC.solucoes.length, true); }

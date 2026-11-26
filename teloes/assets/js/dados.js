@@ -18,7 +18,7 @@
  *   ordem     ordem de exibição dentro do evento/galeria
  *   uso       (fotos e artes) onde a imagem aparece. Valores possíveis:
  *               "galeria"           Produções realizadas (padrão)
- *               "hero"              fotografia principal do Hero
+ *               "hero"              slides do carrossel do Hero (ordem = sequência; o 1º aparece no carregamento)
  *               "historia"          Nossa História
  *               "solucao:<id>"      foto de um grupo de Soluções (id do bloco solucoes)
  *               "contato"           fotografia da seção de contato
@@ -95,7 +95,7 @@ window.TC = {
       w: 1440, h: 1440, larguras: [480, 960, 1440], cor: "#575152", alt: "Entrada do evento com painéis de LED e a marca Verisure" },
     { id: "mul-571804588", tipo: "fotografia", evento: "multiverso-verisure-2025", uso: "galeria", ordem: 2,
       w: 1440, h: 1440, larguras: [480, 960, 1440], cor: "#4b2f31", alt: "Participantes com bastões luminosos durante a convenção" },
-    { id: "mul-569656212", tipo: "fotografia", evento: "multiverso-verisure-2025", uso: "hero", ordem: 1,
+    { id: "mul-569656212", tipo: "fotografia", evento: "multiverso-verisure-2025", uso: "hero", ordem: 1, posicao: "50% 58%", posicaoMobile: "40% 55%",
       w: 1440, h: 1440, larguras: [480, 960, 1440], cor: "#2d2117", alt: "Plenária lotada diante do palco com telões laterais" },
     { id: "mul-572602107", tipo: "fotografia", evento: "multiverso-verisure-2025", uso: "solucao:audiovisual", ordem: 1,
       w: 1440, h: 1440, larguras: [480, 960, 1440], cor: "#631d31", alt: "Palestrante no palco com painel de LED ao fundo" },
@@ -131,7 +131,36 @@ window.TC = {
    * Modelo: { id: "arte-stand-01", tipo: "arte", evento: null, arquivo: "assets/artes/stand-01.jpg",
    *           w: 1080, h: 1350, ordem: 1, uso: "solucao:cenografia-stands", alt: "..." }
    */
-  artes: [],
+  artes: [
+    /*
+     * Artes oficiais do Instagram (originais intactos em assets/artes/originais/).
+     * Cada arte é usada uma única vez: do original foi recortada só a área da fotografia,
+     * sem a faixa "teloeseciaoficial · arraste para o lado" nem a moldura do card.
+     * credito: texto legível na própria imagem; null quando não há nome de evento visível.
+     * posicao / posicaoMobile: enquadramento (object-position) no desktop e no celular.
+     * sombra: "forte" reforça o escurecimento sob o texto do Hero em fotos muito claras.
+     */
+    { id: "arte-convencao-plenaria", tipo: "arte", evento: null, origem: "IMG_2083.jpeg", pasta: "assets/artes", uso: "hero", ordem: 2,
+      w: 1122, h: 1040, larguras: [960, 1122], cor: "#40292b", posicao: "50% 62%", posicaoMobile: "45% 55%", credito: null,
+      alt: "Plenária de convenção com participantes de camiseta branca e iluminação laranja no teto" },
+    { id: "arte-aaprev-palco", tipo: "arte", evento: null, origem: "IMG_2081.jpeg", pasta: "assets/artes", uso: "hero", ordem: 3,
+      w: 800, h: 867, larguras: [800], cor: "#3f384c", posicao: "50% 30%", posicaoMobile: "55% 35%", sombra: "forte",
+      credito: "AAPREV · Associação dos Advogados Previdenciaristas de Pernambuco",
+      alt: "Palco com painel de LED da AAPREV e plateia" },
+    { id: "arte-cpiis-portais", tipo: "arte", evento: null, origem: "IMG_2080.jpeg", pasta: "assets/artes", uso: "hero", ordem: 4,
+      w: 1080, h: 698, larguras: [960, 1080], cor: "#34393f", posicao: "50% 50%", posicaoMobile: "60% 50%", credito: null,
+      alt: "Portais hexagonais iluminados em LED sobre carpete azul" },
+    { id: "arte-jornada-dermatologia-palco", tipo: "arte", evento: null, origem: "IMG_2085.jpeg", pasta: "assets/artes", uso: "hero", ordem: 5,
+      w: 1932, h: 1285, larguras: [960, 1440, 1932], cor: "#9b8e7a", posicao: "55% 40%", posicaoMobile: "72% 45%", sombra: "forte",
+      credito: "Pernambucana 2026 · 35ª Jornada de Dermatologia",
+      alt: "Palestrante no púlpito diante do painel da 35ª Jornada de Dermatologia" },
+    { id: "arte-saint-gobain-ambiente", tipo: "arte", evento: null, origem: "IMG_2082.jpeg", pasta: "assets/artes", uso: "solucao:comunicacao-visual", ordem: 1,
+      w: 1254, h: 1010, larguras: [960, 1254], cor: "#351211", posicao: "60% 50%",
+      alt: "Ambiente com banners Saint-Gobain, Cebrace e Chryso iluminados em vermelho" },
+    { id: "arte-aaprev-operacao", tipo: "arte", evento: null, origem: "IMG_2084.jpeg", pasta: "assets/artes", uso: "solucao:projetos-suporte", ordem: 1,
+      w: 856, h: 876, larguras: [856], cor: "#3d3e56", posicao: "50% 55%",
+      alt: "Técnicos operando mesa de luz e sistemas diante do palco com painel de LED" }
+  ],
 
   /* VÍDEOS DE EVENTOS — somente vídeos, agrupados por evento */
   videos: [

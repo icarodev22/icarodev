@@ -14,7 +14,7 @@
   'use strict';
   var TC = window.TC;
   var erros = [], avisos = [];
-  var CAPACIDADE = { hero: 1, contato: 1, historia: 3, socio: 4 };
+  var CAPACIDADE = { hero: 8, contato: 1, historia: 3, socio: 4 };
   var IMG_OK = /\.(jpe?g|png|webp|avif)$/i, VID_OK = /\.(mp4|webm|mov)$/i;
   var SUSPEITO = /(-capa|-mini|frame|poster|thumb|screenshot|print)/i;
 
@@ -35,13 +35,17 @@
     f.caminho = (f.pasta || 'assets/fotos/' + f.evento) + '/' + f.arquivo;
     imagens.push(f);
   });
-  (TC.artes || []).forEach(function (a) { a.tipo = 'arte'; a.uso = a.uso || 'reserva'; a.caminho = a.arquivo; imagens.push(a); });
+  (TC.artes || []).forEach(function (a) {
+    a.tipo = 'arte'; a.uso = a.uso || 'reserva';
+    if (a.pasta) { a.arquivo = a.arquivo || a.id; a.caminho = a.pasta + '/' + a.arquivo; } else a.caminho = a.arquivo;
+    imagens.push(a);
+  });
 
   imagens.forEach(function (m) {
     var onde = m.tipo === 'arte' ? 'arte' : 'fotografia';
     if (!idUnico(m, onde)) { m.uso = 'reserva'; return; }
     eventoOk(m, onde);
-    if (m.tipo === 'arte' && !IMG_OK.test(m.arquivo || '')) { erros.push('arte "' + m.id + '" não é um arquivo de imagem.'); m.uso = 'reserva'; return; }
+    if (m.tipo === 'arte' && !IMG_OK.test(m.pasta ? '.' + (m.ext || 'jpg') : (m.arquivo || ''))) { erros.push('arte "' + m.id + '" não é um arquivo de imagem.'); m.uso = 'reserva'; return; }
     if (SUSPEITO.test(m.caminho) || /assets\/(videos|motions)\//.test(m.caminho)) {
       erros.push('"' + m.id + '" parece imagem extraída de vídeo/motion — bloqueada.'); m.uso = 'reserva'; return;
     }
@@ -81,7 +85,10 @@
     return ea !== eb ? ea - eb : (a.ordem || 0) - (b.ordem || 0);
   }
   TC.imagens = imagens;
-  TC.porUso = function (uso) { return imagens.filter(function (m) { return m.uso === uso; }).sort(ordenar); };
+  TC.porUso = function (uso) {
+    var l = imagens.filter(function (m) { return m.uso === uso; });
+    return uso === 'galeria' ? l.sort(ordenar) : l.sort(function (a, b) { return (a.ordem || 0) - (b.ordem || 0); });
+  };
   TC.galeria = TC.porUso('galeria').filter(function (m) { return m.tipo === 'fotografia'; });
   TC.videos.sort(ordenar); TC.motions.sort(ordenar);
   (TC.solucoes || []).forEach(function (s) { var m = TC.porUso('solucao:' + s.id)[0]; s.foto = m ? m.id : null; });

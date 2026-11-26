@@ -117,7 +117,7 @@
     return e && e.nome ? e.nome : 'Nome a confirmar';
   };
   M.srcset = function (f) {
-    if (f.tipo === 'arte') return { src: f.arquivo, srcset: '', max: f.arquivo, mini: f.arquivo };
+    if (f.tipo === 'arte' && !f.larguras) return { src: f.arquivo, srcset: '', max: f.arquivo, mini: f.arquivo };
     var base = (f.pasta || 'assets/fotos/' + f.evento) + '/' + f.arquivo + '-', ext = f.ext || 'jpg';
     return {
       src: base + f.larguras[Math.min(1, f.larguras.length - 1)] + '.' + ext,

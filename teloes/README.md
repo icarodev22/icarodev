@@ -200,7 +200,7 @@ node scripts/gerar_pdf.js http://localhost:8080/ apresentacao-teloes.pdf
 
 ## Validação
 
-O comando abaixo roda **93 verificações, e as 93 passam**:
+O comando abaixo roda **99 verificações, e as 99 passam**:
 
 ```bash
 node scripts/validar.js http://localhost:8080/ validacao/ [axe.min.js]
@@ -268,3 +268,29 @@ Revisei também as larguras 1440, 1280, 768, 390 e 360 px, sem rolagem horizonta
 - Testes em aparelhos físicos (iOS Safari e Android Chrome reais). Usei emulação do Chromium.
 - Comportamento com conexão lenta real.
 - Cabeçalhos de cache, que dependem do servidor onde o site for hospedado.
+
+## Carrossel do Hero
+
+- Os slides são as imagens com `uso: "hero"` em `dados.js`, na ordem do campo `ordem`. Hoje são 5:
+  1. Plenária do Multiverso Verisure (a foto original do Hero, que aparece no carregamento);
+  2. Convenção com iluminação laranja;
+  3. AAPREV;
+  4. Portais hexagonais em LED;
+  5. 35ª Jornada de Dermatologia.
+- O 1º slide já está no HTML, então o Hero nunca aparece vazio, nem sem JavaScript. Os demais são criados depois do carregamento e decodificados antes de entrar, sem flash.
+- A troca é um crossfade de 1,6 s a cada 6 s, em loop. O carrossel pausa quando o Hero sai da tela ou a aba fica oculta. **Com movimento reduzido, fica parado no 1º slide.**
+- A legenda discreta no canto do Hero acompanha o slide e só aparece quando há nome de evento legível na própria imagem (AAPREV e Jornada de Dermatologia).
+- Cada slide tem enquadramento próprio no desktop e no celular (`posicao` / `posicaoMobile`).
+- **Legibilidade:** a camada escura foi reforçada só na região do texto. As fotos mais claras recebem um reforço extra, ativado por slide com `sombra: "forte"`. O contraste foi medido no fundo atrás de cada bloco de texto, em 5 resoluções (1920 a 1024): no mínimo **5,7:1 no texto pequeno** e **11,2:1 no número 20.000+**.
+- A abertura LED, a animação do 20.000+, o vídeo de bastidores, os botões e o layout continuam iguais.
+
+## Artes do Instagram (assets/artes/)
+
+- Os originais estão intactos em `assets/artes/originais/` (IMG_2080 a IMG_2085).
+- De cada arte foi recortada **uma única área de fotografia**, sem a faixa "teloeseciaoficial · arraste para o lado" e sem a moldura do card. Nas colagens, fiquei com a foto principal. Nenhuma arte foi dividida em várias imagens.
+- **Distribuição, sem repetir nenhuma:**
+  - IMG_2082 (banners Saint-Gobain): Soluções › Comunicação visual;
+  - IMG_2084 (operação técnica AAPREV): Soluções › Projetos e suporte técnico;
+  - IMG_2083, 2081, 2080 e 2085: slides 2 a 5 do Hero.
+- O grupo **Estruturas** continua com a composição tipográfica, porque ainda não tem foto própria.
+- **Soluções:** o destaque por hover passou a reagir só ao movimento real do mouse. Antes, ao abrir a descrição de um serviço, a lista se deslocava sob o cursor parado e selecionava o item seguinte sozinha.
