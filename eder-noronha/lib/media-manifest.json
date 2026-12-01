@@ -1,0 +1,124 @@
+{
+  "hero-boat": {
+    "width": 1440,
+    "height": 1795,
+    "files": [
+      {
+        "w": 640,
+        "name": "hero-boat-640.webp"
+      },
+      {
+        "w": 960,
+        "name": "hero-boat-960.webp"
+      },
+      {
+        "w": 1440,
+        "name": "hero-boat-1440.webp"
+      }
+    ]
+  },
+  "portrait-hood": {
+    "width": 1081,
+    "height": 1621,
+    "files": [
+      {
+        "w": 480,
+        "name": "portrait-hood-480.webp"
+      },
+      {
+        "w": 800,
+        "name": "portrait-hood-800.webp"
+      },
+      {
+        "w": 1080,
+        "name": "portrait-hood-1080.webp"
+      }
+    ]
+  },
+  "portrait-presskit": {
+    "width": 853,
+    "height": 1280,
+    "files": [
+      {
+        "w": 480,
+        "name": "portrait-presskit-480.webp"
+      },
+      {
+        "w": 853,
+        "name": "portrait-presskit-853.webp"
+      }
+    ]
+  },
+  "exp-deck-crowd": {
+    "width": 1440,
+    "height": 1440,
+    "files": [
+      {
+        "w": 600,
+        "name": "exp-deck-crowd-600.webp"
+      },
+      {
+        "w": 900,
+        "name": "exp-deck-crowd-900.webp"
+      },
+      {
+        "w": 1200,
+        "name": "exp-deck-crowd-1200.webp"
+      }
+    ]
+  },
+  "exp-boat-decks": {
+    "width": 1440,
+    "height": 1795,
+    "files": [
+      {
+        "w": 600,
+        "name": "exp-boat-decks-600.webp"
+      },
+      {
+        "w": 900,
+        "name": "exp-boat-decks-900.webp"
+      },
+      {
+        "w": 1200,
+        "name": "exp-boat-decks-1200.webp"
+      }
+    ]
+  },
+  "exp-dance": {
+    "width": 1440,
+    "height": 1440,
+    "files": [
+      {
+        "w": 600,
+        "name": "exp-dance-600.webp"
+      },
+      {
+        "w": 900,
+        "name": "exp-dance-900.webp"
+      },
+      {
+        "w": 1200,
+        "name": "exp-dance-1200.webp"
+      }
+    ]
+  },
+  "exp-booth": {
+    "width": 1440,
+    "height": 1440,
+    "files": [
+      {
+        "w": 600,
+        "name": "exp-booth-600.webp"
+      },
+      {
+        "w": 900,
+        "name": "exp-booth-900.webp"
+      },
+      {
+        "w": 1200,
+        "name": "exp-booth-1200.webp"
+      }
+    ]
+  }
+}
