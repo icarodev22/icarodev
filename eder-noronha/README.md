@@ -8,10 +8,15 @@ npm install
 npm run dev          # http://localhost:3000
 ```
 
-## Build de produção (estático)
+## Build de produção
 ```bash
-npm run build        # gera out/
-npm start            # serve out/ em http://localhost:4173
+npm run build        # build nativo do Next.js em .next/ (o mesmo da Vercel)
+npm start            # next start em http://localhost:3000
+```
+Export estático opcional (testes, pré-visualização, hospedagem estática):
+```bash
+npm run build:static # gera out/
+npm run preview      # serve out/ em http://localhost:4173
 ```
 
 ## HTML autônomo (um arquivo, abre sem servidor)
@@ -22,14 +27,14 @@ CSS, fontes, imagens, JavaScript e o vídeo do hero (MP4, até 16 MB; acima diss
 
 ## Testes
 ```bash
-npm run build && npm run standalone
+npm run build:static && npm run standalone
 npm test             # Playwright: site exportado + HTML autônomo
 ```
 
 ## Publicar na Vercel
-1. Suba esta pasta para um repositório Git e importe-o na Vercel (o framework Next.js é detectado; `vercel.json` aponta a saída para `out/`).
+1. Importe o repositório na Vercel. Framework Preset: **Next.js**; Root Directory: a pasta do projeto (`eder-noronha` neste repositório); Build Command, Output Directory e Install Command nos padrões (sem override). Não defina Output Directory como `out` — o build nativo usa `.next`.
 2. Ou, pela CLI: `npx vercel` (pré-visualização) e `npx vercel --prod`.
-3. Alternativa sem build: arraste a pasta `out/` para qualquer hospedagem estática.
+3. Alternativa sem Vercel: `npm run build:static` e envie a pasta `out/` para qualquer hospedagem estática.
 
 ## Imagens e vídeo
 Os originais ficam intactos em `originals/`. Para regenerar os derivados WebP:

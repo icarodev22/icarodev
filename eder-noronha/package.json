@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "images": "node scripts/optimize-images.mjs",
     "build": "next build",
-    "start": "node scripts/serve.mjs out",
+    "start": "next start",
+    "build:static": "node scripts/build-static.mjs",
+    "preview": "node scripts/serve.mjs out",
+    "images": "node scripts/optimize-images.mjs",
     "standalone": "node scripts/build-standalone.mjs",
     "test": "playwright test --trace off",
     "typecheck": "tsc --noEmit",

@@ -59,7 +59,7 @@ Diretrizes permanentes para quem (pessoa ou agente) for editar este projeto.
 ## Fluxo de trabalho
 1. `npm install`
 2. `npm run dev` para desenvolver.
-3. `npm run build` → export estático em `out/` (Vercel).
-4. `npm test` → Playwright (site exportado + HTML autônomo). Rode `npm run build` e `npm run standalone` antes.
+3. `npm run build` → build nativo do Next.js em `.next/` (Vercel). `npm run build:static` → export estático em `out/` (testes e hospedagem estática). Não configurar `outputDirectory: "out"` nem `output: "export"` fixo: quebra o deploy na Vercel (`routes-manifest.json` não encontrado).
+4. `npm test` → Playwright (site exportado + HTML autônomo). Rode `npm run build:static` e `npm run standalone` antes.
 5. `npm run standalone` → `dist/eder-noronha.html` (tudo embutido).
 - Validar sempre em 1440×900, 768×1024, 390×844 e 320×720.
