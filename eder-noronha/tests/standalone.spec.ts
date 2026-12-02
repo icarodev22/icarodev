@@ -30,7 +30,7 @@ test.describe("HTML autônomo", () => {
         expect(sw).toBeLessThanOrEqual(iw);
       }
       // Todas as imagens embutidas carregam (inclusive as de carregamento tardio)
-      const imgs = page.locator("main img:not(.video__thumb)");
+      const imgs = page.locator("main img:not(.video__thumb), main img.video__thumb--presskit");
       const n = await imgs.count();
       expect(n).toBe(9);
       for (let i = 0; i < n; i++) {
