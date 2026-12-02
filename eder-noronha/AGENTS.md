@@ -32,7 +32,7 @@ Diretrizes permanentes para quem (pessoa ou agente) for editar este projeto.
   - Hero: **vídeo** `originals/video/IMG_4963.MOV` (fora do Git: 125 MB). A foto `SaveClip.App_583103528…` fica por baixo apenas como fallback.
   - Sobre: `IMG_0370.png` (retrato recortado, jaqueta azul).
   - Experiências (galeria única): `663189702`, `584279306`, `655413791`, `583103528` (antiga foto do hero), `655228562`.
-  - Mídia/Presskit: `@guilhermedsgn - EDER PRESSKIT-62…png` (retrato recortado, capa do card).
+  - Mídia/Presskit: capa com `655228562` (o artista na cabine, foto inteira, enquadrada nele) — repetida da galeria Experiências a pedido do cliente. O retrato recortado `@guilhermedsgn - EDER PRESSKIT-62…png` não é mais usado no site.
   - Contrate: `IMG_0087.JPG` recortado (roupa preta) → `assets/cutouts/IMG_0087-recorte.png`, gerado por `scripts/cutout.py` (modelo de cor do fundo + GrabCut + alpha matting + descontaminação de cor; sem IA generativa, sem retoque). A marca d'água fazia parte do fundo removido.
   - `SaveClip.App_655413791… (1).jpg` é duplicata byte a byte → descartada.
 - Não retocar rostos, roupas, acessórios ou cores. Movimento sempre da foto inteira (escala/translação), nunca deformação.

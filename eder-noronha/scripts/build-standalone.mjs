@@ -7,11 +7,10 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..")
 const manifest = JSON.parse(await readFile(path.join(root, "lib", "media-manifest.json"), "utf8"));
 
 // Uma largura por imagem, equilibrando nitidez e peso do arquivo.
-const pick = { "hero-boat": 1440, "portrait-hood": 800, "portrait-presskit": 853, "portrait-black": 800, default: 900 };
+const pick = { "hero-boat": 1440, "portrait-hood": 800, "portrait-black": 800, default: 900 };
 const keyMap = {
   heroBoat: "hero-boat",
   portraitHood: "portrait-hood",
-  portraitPresskit: "portrait-presskit",
   portraitBlack: "portrait-black",
   expDeckCrowd: "exp-deck-crowd",
   expBoatDecks: "exp-boat-decks",

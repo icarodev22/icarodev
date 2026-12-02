@@ -97,7 +97,8 @@ function VideoCard({ video, index }: { video: Video; index: number }) {
 }
 
 function PresskitCard() {
-  const { portraitPresskit: p } = media;
+  // Capa: fotografia da galeria Experiências com o artista em foco na cabine.
+  const { expBooth: p } = media;
   return (
     <article className="video video--presskit" aria-labelledby="presskit-titulo">
       <div className="video__frame">
@@ -109,10 +110,10 @@ function PresskitCard() {
           aria-label={`${presskit.title} — ${presskit.cta} (abre em nova aba)`}
         >
           <img
-            className="video__portrait"
+            className="video__thumb video__thumb--presskit"
             src={p.src}
             srcSet={p.srcSet}
-            sizes="(min-width: 900px) 24vw, 60vw"
+            sizes="(min-width: 900px) 46vw, 92vw"
             width={p.width}
             height={p.height}
             loading="lazy"

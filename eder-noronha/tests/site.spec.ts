@@ -56,14 +56,15 @@ test("imagens: hero prioritária, demais com carregamento tardio e srcset", asyn
   await expect(hero).toHaveAttribute("loading", "eager");
   await expect(hero).toHaveAttribute("fetchpriority", "high");
   await expect(hero).toHaveAttribute("srcset", /640w.*960w.*1440w/);
-  const lazy = page.locator("main img:not(.hero__img):not(.video__thumb)");
+  const lazy = page.locator("main img:not(.hero__img):not(.video__thumb), main img.video__thumb--presskit");
   const n = await lazy.count();
   expect(n).toBe(8); // retrato Sobre, 5 fotos da galeria, capa do presskit, retrato Contrate
   for (let i = 0; i < n; i++) {
     await expect(lazy.nth(i)).toHaveAttribute("loading", "lazy");
     await expect(lazy.nth(i)).toHaveAttribute("srcset", /w,/);
   }
-  // Nenhuma foto repetida entre seções (a foto do hero é só fallback do vídeo)
+  // Nenhuma foto repetida entre seções (a foto do hero é só fallback do vídeo;
+  // a capa do presskit repete uma foto da galeria a pedido do cliente)
   const srcs = await page.$$eval("main img:not(.video__thumb):not(.hero__img)", (els) =>
     els.map((e) => (e as HTMLImageElement).getAttribute("src")),
   );
@@ -291,7 +292,7 @@ test("mídia: presskit abre a pasta do Drive em nova aba, sem ícone de play", a
   for (const sz of sizes) expect(sz).toEqual(sizes[0]);
   // capa com retrato oficial carregado; sem botão de reprodução
   await section.locator(".video--presskit").scrollIntoViewIfNeeded();
-  await expect.poll(() => section.locator(".video__portrait").evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(() => section.locator(".video__thumb--presskit").evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
   await expect(section.locator(".video--presskit button")).toHaveCount(0);
   await expect(section.locator(".video--presskit path[d^='M8 5.5']")).toHaveCount(0);
 });

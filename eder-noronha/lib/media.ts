@@ -24,7 +24,6 @@ function build(key: Key): Media {
 export const media = {
   heroBoat: build("hero-boat"),
   portraitHood: build("portrait-hood"),
-  portraitPresskit: build("portrait-presskit"),
   portraitBlack: build("portrait-black"),
   expDeckCrowd: build("exp-deck-crowd"),
   expBoatDecks: build("exp-boat-decks"),
