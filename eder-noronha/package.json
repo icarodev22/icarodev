@@ -9,7 +9,8 @@
     "start": "node scripts/serve.mjs out",
     "standalone": "node scripts/build-standalone.mjs",
     "test": "playwright test --trace off",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "video": "node scripts/optimize-video.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "5.1.0",

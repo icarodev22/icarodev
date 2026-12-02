@@ -35,6 +35,24 @@
       }
     ]
   },
+  "portrait-black": {
+    "width": 1268,
+    "height": 2370,
+    "files": [
+      {
+        "w": 480,
+        "name": "portrait-black-480.webp"
+      },
+      {
+        "w": 800,
+        "name": "portrait-black-800.webp"
+      },
+      {
+        "w": 1268,
+        "name": "portrait-black-1268.webp"
+      }
+    ]
+  },
   "portrait-presskit": {
     "width": 853,
     "height": 1280,

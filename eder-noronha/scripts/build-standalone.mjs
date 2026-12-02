@@ -7,11 +7,12 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..")
 const manifest = JSON.parse(await readFile(path.join(root, "lib", "media-manifest.json"), "utf8"));
 
 // Uma largura por imagem, equilibrando nitidez e peso do arquivo.
-const pick = { "hero-boat": 1440, "portrait-hood": 800, "portrait-presskit": 853, default: 900 };
+const pick = { "hero-boat": 1440, "portrait-hood": 800, "portrait-presskit": 853, "portrait-black": 800, default: 900 };
 const keyMap = {
   heroBoat: "hero-boat",
   portraitHood: "portrait-hood",
   portraitPresskit: "portrait-presskit",
+  portraitBlack: "portrait-black",
   expDeckCrowd: "exp-deck-crowd",
   expBoatDecks: "exp-boat-decks",
   expDance: "exp-dance",
@@ -28,12 +29,35 @@ for (const [js, key] of Object.entries(keyMap)) {
     `  ${js}: { src: "data:image/webp;base64,${b64}", srcSet: "", width: ${m.width}, height: ${m.height} },`,
   );
 }
+// Vídeo do hero: embute só o MP4 (H.264 toca no Chrome, Safari e Edge) se couber no limite.
+const MAX_VIDEO_MB = Number(process.env.MAX_VIDEO_MB || 16);
+let heroVideoTs = "null";
+let heroVideoData = "";
+try {
+  const vm = JSON.parse(await readFile(path.join(root, "lib", "video-manifest.json"), "utf8")).hero;
+  if (vm) {
+    const files = await Promise.all(["desktop", "mobile"].map((k) => readFile(path.join(root, "public", vm[k].mp4))));
+    const mb = files.reduce((a, b) => a + b.length, 0) / 1048576;
+    if (mb <= MAX_VIDEO_MB) {
+      const uri = (b) => `data:video/mp4;base64,${b.toString("base64")}`;
+      // Cada MP4 entra uma única vez; o campo webm aponta para a mesma string.
+      heroVideoData = `const VD = "${uri(files[0])}";\nconst VM = "${uri(files[1])}";\n`;
+      const v = (k, c) => `{ mp4: ${c}, webm: ${c}, width: ${vm[k].width}, height: ${vm[k].height} }`;
+      heroVideoTs = `{ desktop: ${v("desktop", "VD")}, mobile: ${v("mobile", "VM")} }`;
+    } else console.log(`vídeo (${mb.toFixed(1)} MB) acima de ${MAX_VIDEO_MB} MB: HTML autônomo usa a foto do hero`);
+  }
+} catch {}
+
 const genDir = path.join(root, "standalone", ".gen");
 await mkdir(genDir, { recursive: true });
 const genMedia = path.join(genDir, "media.ts");
 await writeFile(
   genMedia,
-  `export type Media = { src: string; srcSet: string; width: number; height: number };\nexport const media = {\n${entries.join("\n")}\n};\nexport type MediaKey = keyof typeof media;\n`,
+  `export type Media = { src: string; srcSet: string; width: number; height: number };\nexport const media = {\n${entries.join("\n")}\n};\nexport type MediaKey = keyof typeof media;\n` +
+    `export type VideoSource = { mp4: string; webm: string; width: number; height: number };\n` +
+    `export type HeroVideo = { desktop: VideoSource; mobile: VideoSource } | null;\n` +
+    heroVideoData +
+    `export const heroVideo: HeroVideo = ${heroVideoTs};\n`,
 );
 
 const result = await build({

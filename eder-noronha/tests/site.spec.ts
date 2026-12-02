@@ -22,7 +22,7 @@ for (const vp of viewports) {
   test(`layout ${vp.width}x${vp.height}: sem rolagem horizontal e seções presentes`, async ({ page }) => {
     await page.setViewportSize(vp);
     await open(page);
-    for (const id of ["inicio", "sobre", "experiencias", "open-performance", "contrate"]) {
+    for (const id of ["inicio", "sobre", "experiencias", "midia", "contrate"]) {
       await expect(page.locator(`#${id}`)).toHaveCount(1);
     }
     for (const y of [0, 0.25, 0.5, 0.75, 1]) {
@@ -58,13 +58,15 @@ test("imagens: hero prioritária, demais com carregamento tardio e srcset", asyn
   await expect(hero).toHaveAttribute("srcset", /640w.*960w.*1440w/);
   const lazy = page.locator("main img:not(.hero__img):not(.video__thumb)");
   const n = await lazy.count();
-  expect(n).toBe(6);
+  expect(n).toBe(8); // retrato Sobre, 5 fotos da galeria, capa do presskit, retrato Contrate
   for (let i = 0; i < n; i++) {
     await expect(lazy.nth(i)).toHaveAttribute("loading", "lazy");
     await expect(lazy.nth(i)).toHaveAttribute("srcset", /w,/);
   }
-  // Nenhuma foto repetida entre seções
-  const srcs = await page.$$eval("main img:not(.video__thumb)", (els) => els.map((e) => (e as HTMLImageElement).getAttribute("src")));
+  // Nenhuma foto repetida entre seções (a foto do hero é só fallback do vídeo)
+  const srcs = await page.$$eval("main img:not(.video__thumb):not(.hero__img)", (els) =>
+    els.map((e) => (e as HTMLImageElement).getAttribute("src")),
+  );
   expect(new Set(srcs).size).toBe(srcs.length);
 });
 
@@ -89,13 +91,26 @@ test("navegação desktop: âncoras levam às seções", async ({ page }) => {
   for (const [label, id] of [
     ["Sobre", "sobre"],
     ["Experiências", "experiencias"],
-    ["Open Performance", "open-performance"],
+    ["Mídia", "midia"],
     ["Contrate", "contrate"],
   ]) {
     await page.locator(".site-header__nav").getByRole("link", { name: label, exact: true }).click();
     await page.waitForTimeout(1200);
     const top = await page.locator(`#${id}`).evaluate((el) => el.getBoundingClientRect().top);
     expect(Math.abs(top)).toBeLessThan(4);
+  }
+});
+
+test("hero não fica preso atrás das seções seguintes (regressão iOS)", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  for (const id of ["experiencias", "midia", "contrate"]) {
+    await page.locator(`#${id}`).evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + scrollY + 120));
+    await page.waitForTimeout(500);
+    // o elemento no meio da tela pertence à seção, não ao hero
+    const inHero = await page.evaluate(() => !!document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest(".hero"));
+    expect(inHero).toBe(false);
+    await expect(page.locator(".hero")).toHaveClass(/is-away/);
   }
 });
 
@@ -226,7 +241,7 @@ test("vídeos: player montado só após o clique e foco devolvido ao fechar", as
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page);
   await expect(page.locator("iframe")).toHaveCount(0);
-  await page.locator("#open-performance").scrollIntoViewIfNeeded();
+  await page.locator("#midia").scrollIntoViewIfNeeded();
   await page.waitForTimeout(500);
   await expect(page.locator("iframe")).toHaveCount(0);
 
@@ -245,9 +260,69 @@ test("vídeos: player montado só após o clique e foco devolvido ao fechar", as
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "Reproduzir Vídeo 02" })).toBeFocused();
 
+  await page.getByRole("button", { name: "Reproduzir Entrevista" }).click();
+  await expect(page.locator("iframe")).toHaveAttribute("src", /embed\/tysgvx1yg6Q\?autoplay=1/);
+  await page.getByRole("button", { name: "Fechar vídeo" }).click();
+  await expect(page.getByRole("button", { name: "Reproduzir Entrevista" })).toBeFocused();
+
   const yt = page.getByRole("link", { name: /Assistir no YouTube/ });
+  await expect(yt).toHaveCount(3);
   await expect(yt.nth(0)).toHaveAttribute("href", "https://youtu.be/LB9kG_nRxTM");
   await expect(yt.nth(1)).toHaveAttribute("href", "https://youtu.be/pOR49ChSOf8");
+  await expect(yt.nth(2)).toHaveAttribute("href", "https://youtu.be/tysgvx1yg6Q");
+});
+
+test("mídia: presskit abre a pasta do Drive em nova aba, sem ícone de play", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page);
+  const section = page.locator("#midia");
+  await expect(section.getByRole("heading", { level: 2 })).toHaveText("Mídia");
+  const drive = "https://drive.google.com/drive/folders/1cVhb5xjUe6iaZt-VsrJOIFKOfbuVcZKi";
+  const cover = section.getByRole("link", { name: /Presskit — Acessar fotos/ });
+  await expect(cover).toHaveAttribute("href", drive);
+  await expect(cover).toHaveAttribute("target", "_blank");
+  await expect(section.getByRole("link", { name: /^Acessar fotos/ })).toHaveAttribute("href", drive);
+  await expect(section.locator(".video--presskit .video__cover")).toContainText("Presskit");
+  // mesmas dimensões dos cards de vídeo
+  const sizes = await section.locator(".video__frame").evaluateAll((els) =>
+    els.map((e) => [Math.round(e.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().height)]),
+  );
+  expect(sizes).toHaveLength(4);
+  for (const sz of sizes) expect(sz).toEqual(sizes[0]);
+  // capa com retrato oficial carregado; sem botão de reprodução
+  await section.locator(".video--presskit").scrollIntoViewIfNeeded();
+  await expect.poll(() => section.locator(".video__portrait").evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  await expect(section.locator(".video--presskit button")).toHaveCount(0);
+  await expect(section.locator(".video--presskit path[d^='M8 5.5']")).toHaveCount(0);
+});
+
+test("hero: vídeo mudo, em loop, sem controles e com a foto como fallback", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page);
+  const video = page.locator(".hero__video");
+  await expect(video).toHaveCount(1);
+  await expect(page.locator(".hero__img")).toBeVisible();
+  const st = await video.evaluate((v: HTMLVideoElement) => ({
+    muted: v.muted, loop: v.loop, controls: v.controls, inline: v.playsInline, src: v.currentSrc || v.src,
+  }));
+  expect(st).toMatchObject({ muted: true, loop: true, controls: false, inline: true });
+  expect(st.src).toMatch(/hero-desktop\.(webm|mp4)$/);
+  // Toca de verdade (o tempo avança) e aparece por cima da foto
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 10000 }).toBeGreaterThan(0.5);
+  await expect(video).toHaveClass(/is-playing/);
+  // Pausa quando o hero sai da tela
+  await page.locator("#experiencias").evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + scrollY));
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+});
+
+test("hero: enquadramento mobile usa o vídeo vertical", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  await open(page);
+  await expect
+    .poll(() => page.locator(".hero__video").evaluate((v: HTMLVideoElement) => v.currentSrc || v.src))
+    .toMatch(/hero-mobile\.(webm|mp4)$/);
+  await ctx.close();
 });
 
 test("contatos e créditos", async ({ page }) => {
@@ -271,6 +346,8 @@ test("prefers-reduced-motion: versão estável", async ({ browser }) => {
   await page.goto("/");
   await expect(page.locator(".dive")).toBeHidden({ timeout: 500 });
   await expect(page.locator(".pin-spacer")).toHaveCount(0);
+  // vídeo não toca: fica a fotografia estável
+  expect(await page.locator(".hero__video").evaluate((v: HTMLVideoElement) => v.paused && !v.currentSrc)).toBe(true);
   const op = await page.locator("#sobre .sr-word").first().evaluate((el) => getComputedStyle(el).opacity);
   expect(op).toBe("1");
   await page.mouse.move(100, 100);

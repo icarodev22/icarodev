@@ -4,15 +4,17 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
-const src = (f) => path.join(root, "originals", f);
+const src = (f) => (f.startsWith("assets/") ? path.join(root, f) : path.join(root, "originals", f));
 const out = path.join(root, "public", "img");
 
 // Fonte única de verdade: cada foto aparece uma vez no site.
 // SaveClip.App_655413791 (1).jpg é duplicata byte a byte e foi descartada.
-// IMG_0087.JPG traz marca d'água de terceiros; preservada só nos originais.
+// IMG_0087.JPG: usado em Contrate a partir do recorte assets/cutouts/IMG_0087-recorte.png
+// (gerado por scripts/cutout.py; a marca d'água fazia parte do fundo removido).
 const jobs = [
   { key: "hero-boat", file: "SaveClip.App_583103528_18079824068178154_2843486769423977683_n.jpg", widths: [640, 960, 1440], q: 74 },
   { key: "portrait-hood", file: "IMG_0370.png", widths: [480, 800, 1080], q: 80, alpha: true },
+  { key: "portrait-black", file: "assets/cutouts/IMG_0087-recorte.png", widths: [480, 800, 1268], q: 82, alpha: true },
   { key: "portrait-presskit", file: "@guilhermedsgn - EDER PRESSKIT-62-PhotoRoom.png-PhotoRoom.png", widths: [480, 853], q: 80, alpha: true },
   { key: "exp-deck-crowd", file: "SaveClip.App_663189702_18568503250024127_6754227997835600587_n.jpg", widths: [600, 900, 1200], q: 72 },
   { key: "exp-boat-decks", file: "SaveClip.App_584279306_18079824050178154_7065667542860470426_n.jpg", widths: [600, 900, 1200], q: 72 },

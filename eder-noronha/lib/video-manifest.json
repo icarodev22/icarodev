@@ -1,0 +1,16 @@
+{
+  "hero": {
+    "desktop": {
+      "mp4": "/video/hero-desktop.mp4",
+      "webm": "/video/hero-desktop.webm",
+      "width": 1920,
+      "height": 1080
+    },
+    "mobile": {
+      "mp4": "/video/hero-mobile.mp4",
+      "webm": "/video/hero-mobile.webm",
+      "width": 900,
+      "height": 1600
+    }
+  }
+}

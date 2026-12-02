@@ -9,7 +9,7 @@ const Arrow = () => (
 );
 
 export default function Booking() {
-  const { portraitPresskit: p } = media;
+  const { portraitBlack: p } = media;
   return (
     <section id="contrate" className="book" data-theme="dark" aria-labelledby="contrate-titulo">
       <div className="book__wrap">
@@ -41,12 +41,12 @@ export default function Booking() {
           <img
             src={p.src}
             srcSet={p.srcSet}
-            sizes="(min-width: 900px) 30vw, 70vw"
+            sizes="(min-width: 900px) 34vw, 78vw"
             width={p.width}
             height={p.height}
             loading="lazy"
             decoding="async"
-            alt="Retrato oficial de Eder Noronha sorrindo, com jaqueta azul-marinho estampada de punhos vermelhos."
+            alt="Retrato oficial de Eder Noronha sorrindo, com blusa preta de gola e relógio prateado."
           />
         </figure>
       </div>

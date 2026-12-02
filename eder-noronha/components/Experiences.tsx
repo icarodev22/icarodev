@@ -25,6 +25,12 @@ const items: Item[] = [
     alt: "Eder Noronha dança em primeiro plano enquanto o público celebra de braços para cima no deck ensolarado.",
   },
   {
+    key: "heroBoat",
+    ar: 4 / 5,
+    focus: "50% 50%",
+    alt: "Vista aberta da lancha em movimento: o rastro branco no mar, os equipamentos de DJ no deck, um saxofonista e outras embarcações ao fundo.",
+  },
+  {
     key: "expBooth",
     ar: 1,
     focus: "50% 55%",

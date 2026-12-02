@@ -18,7 +18,7 @@ npm start            # serve out/ em http://localhost:4173
 ```bash
 npm run standalone   # gera dist/eder-noronha.html
 ```
-CSS, fontes, imagens e JavaScript ficam embutidos. Só os vídeos do YouTube dependem de conexão.
+CSS, fontes, imagens, JavaScript e o vídeo do hero (MP4, até 16 MB; acima disso fica a foto) ficam embutidos. Só os vídeos do YouTube e o presskit no Drive dependem de conexão.
 
 ## Testes
 ```bash
@@ -31,10 +31,18 @@ npm test             # Playwright: site exportado + HTML autônomo
 2. Ou, pela CLI: `npx vercel` (pré-visualização) e `npx vercel --prod`.
 3. Alternativa sem build: arraste a pasta `out/` para qualquer hospedagem estática.
 
-## Imagens
+## Imagens e vídeo
 Os originais ficam intactos em `originals/`. Para regenerar os derivados WebP:
 ```bash
 npm run images
+```
+Vídeo do hero (requer ffmpeg com zscale, libx264 e libvpx-vp9). O original `originals/video/IMG_4963.MOV` (125 MB) não vai para o Git; coloque-o nessa pasta antes de rodar:
+```bash
+npm run video
+```
+Recorte do retrato de Contrate (requer Python com opencv-python-headless, pymatting e scipy):
+```bash
+python3 scripts/cutout.py originals/IMG_0087.JPG assets/cutouts/IMG_0087-recorte.png 1600
 ```
 
 ## Estrutura

@@ -19,14 +19,23 @@ export const manifesto = {
   ],
 };
 
+// Seção Mídia. Títulos oficiais dos vídeos não confirmados: mantidos "Vídeo 01/02".
 export const videos = [
-  { id: "LB9kG_nRxTM", title: "Vídeo 01", url: "https://youtu.be/LB9kG_nRxTM" },
-  { id: "pOR49ChSOf8", title: "Vídeo 02", url: "https://youtu.be/pOR49ChSOf8" },
+  { id: "LB9kG_nRxTM", title: "Vídeo 01", eyebrow: "Open Performance", url: "https://youtu.be/LB9kG_nRxTM" },
+  { id: "pOR49ChSOf8", title: "Vídeo 02", eyebrow: "Open Performance", url: "https://youtu.be/pOR49ChSOf8" },
+  { id: "tysgvx1yg6Q", title: "Entrevista", eyebrow: "", url: "https://youtu.be/tysgvx1yg6Q" },
 ];
+
+// Pasta oficial do presskit (link enviado, em forma canônica de pasta do Google Drive).
+export const presskit = {
+  title: "Presskit",
+  cta: "Acessar fotos",
+  url: "https://drive.google.com/drive/folders/1cVhb5xjUe6iaZt-VsrJOIFKOfbuVcZKi",
+};
 
 export const nav = [
   { href: "#sobre", label: "Sobre" },
   { href: "#experiencias", label: "Experiências" },
-  { href: "#open-performance", label: "Open Performance" },
+  { href: "#midia", label: "Mídia" },
   { href: "#contrate", label: "Contrate" },
 ];

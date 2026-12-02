@@ -32,7 +32,7 @@ test.describe("HTML autônomo", () => {
       // Todas as imagens embutidas carregam (inclusive as de carregamento tardio)
       const imgs = page.locator("main img:not(.video__thumb)");
       const n = await imgs.count();
-      expect(n).toBe(7);
+      expect(n).toBe(9);
       for (let i = 0; i < n; i++) {
         await imgs.nth(i).scrollIntoViewIfNeeded();
         await expect.poll(() => imgs.nth(i).evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);

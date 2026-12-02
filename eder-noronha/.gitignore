@@ -9,3 +9,6 @@ next-env.d.ts
 .env*
 .DS_Store
 dist/
+
+# Vídeo original (125 MB, acima do limite do GitHub): guardar fora do Git
+originals/video/*.MOV

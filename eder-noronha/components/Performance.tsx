@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { videos } from "@/lib/content";
+import { presskit, videos } from "@/lib/content";
+import { media } from "@/lib/media";
 
 type Video = (typeof videos)[number];
 
@@ -68,7 +69,7 @@ function VideoCard({ video, index }: { video: Video; index: number }) {
               />
             )}
             <span className="video__label" aria-hidden="true">
-              <span className="video__eyebrow">Open Performance</span>
+              {video.eyebrow && <span className="video__eyebrow">{video.eyebrow}</span>}
               <span className="video__name">{video.title}</span>
             </span>
             <span className="video__play" aria-hidden="true">
@@ -95,17 +96,67 @@ function VideoCard({ video, index }: { video: Video; index: number }) {
   );
 }
 
+function PresskitCard() {
+  const { portraitPresskit: p } = media;
+  return (
+    <article className="video video--presskit" aria-labelledby="presskit-titulo">
+      <div className="video__frame">
+        <a
+          className="video__cover"
+          href={presskit.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${presskit.title} — ${presskit.cta} (abre em nova aba)`}
+        >
+          <img
+            className="video__portrait"
+            src={p.src}
+            srcSet={p.srcSet}
+            sizes="(min-width: 900px) 24vw, 60vw"
+            width={p.width}
+            height={p.height}
+            loading="lazy"
+            decoding="async"
+            alt=""
+          />
+          <span className="video__label" aria-hidden="true">
+            <span className="video__name">{presskit.title}</span>
+          </span>
+          <span className="video__play video__play--link" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22">
+              <path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+        </a>
+      </div>
+      <div className="video__meta">
+        <h3 className="video__title sr-only" id="presskit-titulo">
+          {presskit.title}
+        </h3>
+        <a className="text-link" href={presskit.url} target="_blank" rel="noopener noreferrer">
+          {presskit.cta}
+          <span className="sr-only"> (abre em nova aba)</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
+            <path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </a>
+      </div>
+    </article>
+  );
+}
+
 export default function Performance() {
   return (
-    <section id="open-performance" className="perf" data-theme="light" aria-labelledby="perf-titulo">
+    <section id="midia" className="perf" data-theme="light" aria-labelledby="midia-titulo">
       <div className="perf__wrap">
-        <h2 className="section-title perf__title" id="perf-titulo">
-          Open <em>Performance</em>
+        <h2 className="section-title perf__title" id="midia-titulo">
+          Mídia
         </h2>
         <div className="perf__grid">
           {videos.map((v, i) => (
             <VideoCard key={v.id} video={v} index={i} />
           ))}
+          <PresskitCard />
         </div>
       </div>
     </section>

@@ -1,16 +1,22 @@
 "use client";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { gsap, MOTION_OK, useIsoLayoutEffect } from "@/lib/gsap";
-import { media } from "@/lib/media";
+import { heroVideo, media } from "@/lib/media";
 
 /**
  * Hero — Ocean Perspective.
- * A foto se move como um bloco (escala/translação), nunca é distorcida.
- * Rolagem: pin curto, identidade sobe em outro ritmo, aproximação
- * controlada; a seção Sobre sobe com borda em onda (máscara orgânica).
+ * Vídeo em loop, mudo e sem controles; a fotografia original fica por baixo
+ * como fallback (enquanto o vídeo carrega, se o autoplay for bloqueado, com
+ * movimento reduzido ou economia de dados).
+ *
+ * Rolagem: a mídia fica em camada fixa recortada pelo próprio hero
+ * (clip-path), então parece parada enquanto a seção Sobre sobe por cima com a
+ * borda em onda. Sem pin do ScrollTrigger, que travava a camada no iOS Safari.
+ * A mídia se move sempre como um bloco (escala/translação), nunca é distorcida.
  */
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   useIsoLayoutEffect(() => {
     const el = root.current;
@@ -32,22 +38,14 @@ export default function Hero() {
         )
         .fromTo(".hero__fade", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out", stagger: 0.08 }, 0.35);
 
-      // Rolagem: o hero fica fixo enquanto o manifesto sobe por cima,
-      // com aproximação controlada e a identidade em outro ritmo.
+      // Rolagem: aproximação controlada e identidade em ritmo mais lento que a página.
       gsap
         .timeline({
           defaults: { ease: "none" },
-          scrollTrigger: {
-            trigger: el,
-            start: "top top",
-            end: "+=100%",
-            pin: true,
-            pinSpacing: false,
-            scrub: 0.5,
-          },
+          scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: 0.5 },
         })
         .to(".hero__zoom", { scale: 1.14 }, 0)
-        .to(".hero__content", { yPercent: -22 }, 0)
+        .to(".hero__content", { yPercent: 38 }, 0)
         .to(".hero__content", { opacity: 0, duration: 0.35 }, 0.3);
     });
 
@@ -75,6 +73,92 @@ export default function Hero() {
     return () => mm.revert();
   }, []);
 
+  // Fora da tela, a camada fixa deixa de ser pintada (economiza GPU no mobile).
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => el.classList.toggle("is-away", !e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Vídeo: escolhe o enquadramento (desktop/mobile) e o formato suportado,
+  // só toca enquanto o hero está visível.
+  useEffect(() => {
+    const v = videoRef.current;
+    const el = root.current;
+    const hv = heroVideo;
+    if (!v || !el || !hv) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const portrait = window.matchMedia("(max-aspect-ratio: 1/1)");
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (reduce.matches || conn?.saveData) return;
+
+    v.muted = true;
+    v.defaultMuted = true;
+    v.setAttribute("muted", "");
+    v.playsInline = true;
+    const mp4 = v.canPlayType('video/mp4; codecs="avc1.640029"') !== "";
+    let visible = true;
+    let current = "";
+
+    // No desktop, o vídeo pede a identidade à esquerda (o Morro do Pico fica à direita).
+    // Aplicado por trás do First Dive; se o vídeo falhar, volta à composição da foto.
+    el.classList.add("hero--video");
+    const fallback = () => {
+      v.classList.remove("is-playing");
+      el.classList.remove("hero--video");
+    };
+    const play = () => {
+      v.play().catch((err: DOMException) => {
+        // NotAllowedError: autoplay bloqueado (ex.: modo de economia de energia no iOS)
+        if (err?.name === "NotAllowedError") fallback();
+      });
+    };
+    const choose = () => {
+      const variant = portrait.matches ? hv.mobile : hv.desktop;
+      const url = mp4 ? variant.mp4 : variant.webm;
+      if (url === current) return;
+      current = url;
+      v.classList.remove("is-playing");
+      v.src = url;
+      v.load();
+      if (visible) play();
+    };
+    const onPlaying = () => {
+      el.classList.add("hero--video");
+      v.classList.add("is-playing");
+    };
+    v.addEventListener("playing", onPlaying);
+    v.addEventListener("error", fallback);
+    choose();
+    portrait.addEventListener("change", choose);
+
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) play();
+      else v.pause();
+    });
+    io.observe(el);
+    const onVisibility = () => {
+      if (document.hidden) v.pause();
+      else if (visible) play();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      io.disconnect();
+      portrait.removeEventListener("change", choose);
+      document.removeEventListener("visibilitychange", onVisibility);
+      v.removeEventListener("playing", onPlaying);
+      v.removeEventListener("error", fallback);
+      v.pause();
+      v.removeAttribute("src");
+      v.load();
+      el.classList.remove("hero--video");
+    };
+  }, []);
+
   const { heroBoat } = media;
 
   return (
@@ -94,6 +178,21 @@ export default function Hero() {
               loading="eager"
               decoding="async"
             />
+            {heroVideo && (
+              <video
+                ref={videoRef}
+                className="hero__video"
+                muted
+                loop
+                playsInline
+                autoPlay={false}
+                preload="none"
+                disablePictureInPicture
+                disableRemotePlayback
+                aria-hidden="true"
+                tabIndex={-1}
+              />
+            )}
           </div>
         </div>
       </div>
@@ -125,7 +224,6 @@ export default function Hero() {
           </div>
         </div>
       </div>
-
     </section>
   );
 }
