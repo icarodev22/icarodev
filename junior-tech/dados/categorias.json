@@ -1,0 +1,92 @@
+{
+  "_leia": "Ordem das categorias = ordem no site. banner: arquivo em imagens-originais/banners (sem extensão). foco: enquadramento 0–100 (desktop = posição horizontal; celular e miniatura = centro do recorte). filtros: filtros específicos exibidos na página da categoria, quando houver dados. wa: como a categoria aparece na mensagem de WhatsApp.",
+
+  "porPagina": 12,
+
+  "rotulosFiltros": {
+    "categoria": "Categoria",
+    "preco": "Faixa de preço",
+    "marca": "Marca",
+    "cor": "Cor",
+    "disponibilidade": "Disponibilidade",
+    "conexao": "Tipo de conexão",
+    "potencia": "Potência",
+    "comprimento": "Comprimento do cabo",
+    "compatibilidade": "Compatibilidade",
+    "marcaAparelho": "Marca do aparelho",
+    "modeloAparelho": "Modelo do aparelho",
+    "material": "Material",
+    "tipoFone": "Com fio ou sem fio",
+    "formato": "Formato",
+    "volume": "Volume",
+    "familiaOlfativa": "Família olfativa",
+    "concentracao": "Concentração",
+    "tipo": "Tipo de produto"
+  },
+
+  "categorias": {
+    "capinhas": {
+      "nome": "Capinhas",
+      "descricao": "Capinhas e películas para o seu modelo de celular.",
+      "banner": "capinhas",
+      "alt": "Capinhas de celular transparente, laranja e preta sobre base escura",
+      "foco": { "desktop": 70, "celular": 72, "miniatura": 68 },
+      "filtros": ["marcaAparelho", "modeloAparelho", "material"],
+      "wa": "capinhas e películas"
+    },
+    "carregadores": {
+      "nome": "Carregadores e cabos",
+      "descricao": "Carregadores de tomada, veiculares, cabos e power bank.",
+      "banner": "carregadores",
+      "alt": "Carregador branco, carregador preto com entradas USB e USB-C e cabo trançado sobre a mesa",
+      "foco": { "desktop": 70, "celular": 70, "miniatura": 72 },
+      "filtros": ["conexao", "potencia", "comprimento", "compatibilidade"],
+      "wa": "carregadores e cabos"
+    },
+    "fones": {
+      "nome": "Fones de ouvido",
+      "descricao": "Fones Bluetooth, com fio, esportivos e headsets.",
+      "banner": "fones-e-caixas",
+      "alt": "Headphone preto e fone sem fio com estojo ao lado de caixas de som",
+      "foco": { "desktop": 74, "celular": 94, "miniatura": 88 },
+      "filtros": ["tipoFone", "conexao", "formato"],
+      "wa": "fones de ouvido"
+    },
+    "sons": {
+      "nome": "Caixas de som",
+      "descricao": "Caixas de som Bluetooth compactas e portáteis.",
+      "banner": "fones-e-caixas",
+      "alt": "Caixas de som Bluetooth com detalhes em laranja sobre base de madeira",
+      "foco": { "desktop": 62, "celular": 66, "miniatura": 60 },
+      "filtros": ["conexao", "formato"],
+      "wa": "caixas de som"
+    },
+    "smartwatches": {
+      "nome": "Smartwatches",
+      "descricao": "Relógios smartwatch e pulseiras.",
+      "banner": "smartwatches",
+      "alt": "Três relógios smartwatch, rosa e pretos, sobre base escura com luz laranja",
+      "foco": { "desktop": 70, "celular": 70, "miniatura": 64 },
+      "filtros": ["formato", "compatibilidade"],
+      "wa": "smartwatches e relógios"
+    },
+    "perfumes": {
+      "nome": "Perfumes",
+      "descricao": "Perfumes masculinos, femininos e unissex.",
+      "banner": "perfumes",
+      "alt": "Três frascos de perfume sobre pedra com fundo laranja",
+      "foco": { "desktop": 76, "celular": 78, "miniatura": 76 },
+      "filtros": ["volume", "familiaOlfativa", "concentracao"],
+      "wa": "perfumes"
+    },
+    "outros": {
+      "nome": "Outros produtos",
+      "descricao": "Suportes veiculares e outros acessórios para celular.",
+      "banner": "outros-provisorio",
+      "alt": "",
+      "foco": { "desktop": 70, "celular": 72, "miniatura": 72 },
+      "filtros": ["tipo", "compatibilidade"],
+      "wa": "outros acessórios"
+    }
+  }
+}

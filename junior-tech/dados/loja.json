@@ -1,0 +1,111 @@
+{
+  "_leia": "Dados comerciais da Júnior Tech. Tudo que aparece no site (cabeçalho, rodapé, páginas institucionais, mensagens de WhatsApp e dados para o Google) sai deste arquivo. Campo null = ainda não confirmado: não aparece no site. Depois de editar: npm run build.",
+
+  "nome": "Júnior Tech",
+  "site": "https://junior-tech-loja.vercel.app",
+
+  "empresa": {
+    "_leia": "Dados cadastrais. Preencher somente com informação conferida no cartão CNPJ.",
+    "nomeFantasia": "Júnior Tech",
+    "razaoSocial": null,
+    "cnpj": null,
+    "email": null
+  },
+
+  "whatsapp": {
+    "numero": "5581981387537",
+    "exibicao": "(81) 98138-7537",
+    "mensagemPadrao": "Olá! Vim pelo site da Júnior Tech."
+  },
+
+  "instagram": {
+    "usuario": "juniortech_oficial",
+    "url": "https://instagram.com/juniortech_oficial"
+  },
+
+  "unidade": {
+    "_leia": "Unidade ativa: somente Km 10, Aldeia. Endereço completo e CEP pendentes de confirmação.",
+    "nome": "Km 10, Aldeia",
+    "logradouro": null,
+    "numero": null,
+    "referencia": "Em frente ao Empório de Aldeia",
+    "bairro": "Aldeia",
+    "cidade": null,
+    "estado": "PE",
+    "cep": null,
+    "mapa": "https://www.google.com/maps/search/?api=1&query=Emp%C3%B3rio+de+Aldeia+Km+10",
+    "horarios": [{ "dias": [1, 2, 3, 4, 5, 6], "abre": "08:00", "fecha": "18:00" }],
+    "horarioTexto": "Segunda a sábado, das 8h às 18h",
+    "fusoHorario": "America/Recife",
+    "foto": "fachada",
+    "fotoAlt": "Fachada da loja Júnior Tech, com letreiro iluminado e porta de vidro",
+    "video": "/assets/media/inauguracao.mp4",
+    "videoLegenda": "Inauguração da loja"
+  },
+
+  "pagamento": {
+    "_leia": "Marque confirmado: true somente nas modalidades confirmadas pela loja. Não informar parcelas, descontos ou taxas sem confirmação.",
+    "modalidades": [
+      { "id": "pix", "nome": "Pix", "confirmado": false, "condicoes": null },
+      { "id": "credito", "nome": "Cartão de crédito", "confirmado": false, "condicoes": null },
+      { "id": "debito", "nome": "Cartão de débito", "confirmado": false, "condicoes": null },
+      { "id": "dinheiro", "nome": "Dinheiro", "confirmado": false, "condicoes": null },
+      { "id": "parcelamento", "nome": "Parcelamento", "confirmado": false, "condicoes": null }
+    ],
+    "avisoPendente": "As formas e condições de pagamento serão confirmadas pelo nosso atendimento."
+  },
+
+  "entrega": {
+    "_leia": "Texto exibido perto do botão de compra. Ajustar quando as condições de entrega forem definidas.",
+    "texto": "Retirada na loja ou entrega, combinadas com o atendimento."
+  },
+
+  "politicas": {
+    "_leia": "aprovadas: false exibe o aviso de minuta em todas as páginas institucionais. Mudar para true somente após validação da Júnior Tech (e, quando necessário, de profissional jurídico) e informar a data.",
+    "aprovadas": false,
+    "dataRevisao": "2026-12-03",
+    "garantiaContratual": null,
+    "trocaPorPreferencia": null,
+    "prazoReembolso": null,
+    "retencaoConversas": null
+  },
+
+  "privacidade": {
+    "_leia": "Inventário de cookies, armazenamento local e serviços externos. categoria: necessario | preferencias | analise | marketing. Se houver item que não seja 'necessario', o aviso de consentimento é ativado automaticamente.",
+    "tecnologias": [
+      { "nome": "juniortech-sacola", "tipo": "Armazenamento local (localStorage)", "categoria": "necessario", "finalidade": "Guardar os produtos, variações e quantidades da sacola neste navegador.", "duracao": "Até você remover os itens ou limpar os dados do navegador.", "fornecedor": "Júnior Tech (primário)" }
+    ],
+    "servicosExternos": [
+      { "nome": "WhatsApp (Meta)", "uso": "Abre a conversa com a loja com a mensagem do pedido ou do orçamento. A mensagem só é enviada se você tocar em enviar no WhatsApp." },
+      { "nome": "Vercel", "uso": "Hospedagem do site. Registra dados técnicos de acesso (como endereço IP, data e navegador) para operação e segurança." },
+      { "nome": "Google Maps", "uso": "Abre a localização da loja somente quando você toca em “Como chegar”." },
+      { "nome": "Instagram (Meta)", "uso": "Abre o perfil da loja somente quando você toca no link." }
+    ]
+  },
+
+  "diferenciais": [
+    { "titulo": "Loja física em Aldeia", "texto": "Veja o produto de perto e tire dúvidas pessoalmente no Km 10." },
+    { "titulo": "Assistência técnica própria", "texto": "Reparo de celular, computador e notebook no mesmo endereço." },
+    { "titulo": "Pedido direto pelo WhatsApp", "texto": "Monte a sacola e envie em um toque. Sem cadastro e sem senha." }
+  ],
+
+  "abertura": ["carregadores", "capinhas", "fones", "smartwatches", "perfumes"],
+
+  "assistencia": {
+    "banner": "assistencia-provisorio",
+    "alt": "",
+    "foco": { "desktop": 66, "celular": 66, "miniatura": 66 },
+    "aparelhos": [
+      { "id": "celular", "nome": "Celular", "servicos": ["Troca de tela", "Troca de bateria", "Reparo de conector de carga", "Troca de câmera", "Troca de botões", "Manutenção geral e diagnóstico"] },
+      { "id": "notebook", "nome": "Notebook", "servicos": ["Diagnóstico de notebook", "Formatação e manutenção", "Upgrade de memória e SSD", "Limpeza interna e troca de pasta térmica"] },
+      { "id": "computador", "nome": "Computador", "servicos": ["Formatação e manutenção", "Upgrade de memória e SSD", "Limpeza interna e troca de pasta térmica"] }
+    ]
+  },
+
+  "futuro": {
+    "_leia": "Cada bloco só aparece quando tiver conteúdo real. Nunca preencher com exemplos.",
+    "fotosLoja": [],
+    "equipe": [],
+    "avaliacoes": []
+  }
+}

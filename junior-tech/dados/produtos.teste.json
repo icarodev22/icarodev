@@ -1,0 +1,13 @@
+[
+  { "id": "teste-cabo-usb-c", "categoria": "carregadores", "nome": "[TESTE] Cabo USB-C 1 m", "marca": "Marca Teste", "modelo": "TST-1M", "codigo": "TST0002",
+    "preco": 19.90, "precoAnterior": 24.90, "disponivel": true, "cadastro": "2026-12-01",
+    "fotos": ["carregadores/carregador-usb-c-20w", "capinhas/capinha-transparente-reforcada"],
+    "atributos": { "conexao": "USB-C", "comprimento": "1 m", "cor": "Preto" },
+    "especificacoes": [{ "nome": "Comprimento", "valor": "1 m" }, { "nome": "Conector", "valor": "USB-C" }],
+    "compatibilidade": ["Aparelhos com entrada USB-C"], "embalagem": ["1 cabo"], "garantia": "Garantia do fabricante de teste: informação fictícia." },
+  { "id": "teste-capinha-cores", "categoria": "capinhas", "nome": "[TESTE] Capinha com cores", "preco": 29.90, "disponivel": true, "cadastro": "2026-12-02",
+    "fotos": ["capinhas/capinha-transparente-reforcada"], "atributos": { "material": "Silicone", "marcaAparelho": "Samsung" },
+    "variacoes": { "rotulo": "Cor", "filtro": "cor", "opcoes": ["Preta", "Transparente", { "nome": "Laranja", "preco": 34.90 }, { "nome": "Rosa", "disponivel": false }] } },
+  { "id": "teste-fone-sem-preco", "categoria": "fones", "nome": "[TESTE] Fone sem preço", "preco": null, "atributos": { "tipoFone": "Com fio", "conexao": "P2" } },
+  { "id": "teste-indisponivel", "categoria": "carregadores", "nome": "[TESTE] Power Bank indisponível", "preco": 99.90, "disponivel": false, "atributos": { "conexao": "USB-C", "potencia": "10W" } }
+]

@@ -1,0 +1,53 @@
+[
+  {
+    "id": "capinha-transparente-reforcada",
+    "categoria": "capinhas",
+    "nome": "Capinha Transparente Reforçada",
+    "preco": 29.90,
+    "descricao": "Capinha transparente com acabamento flexível e bordas reforçadas, ideal para preservar a aparência original do aparelho e auxiliar na proteção contra impactos cotidianos.",
+    "fotos": ["capinhas/capinha-transparente-reforcada"],
+    "atributos": { "material": "TPU", "cor": "Transparente", "marcaAparelho": "Apple" },
+    "caracteristicas": ["Material: TPU", "Cor: transparente", "Bordas reforçadas", "Compatibilidade: selecione o modelo do aparelho"],
+    "variacoes": { "rotulo": "Modelo do aparelho", "filtro": "modeloAparelho", "opcoes": ["iPhone 13", "iPhone 14", "iPhone 15"] }
+  },
+  {
+    "id": "carregador-usb-c-20w",
+    "categoria": "carregadores",
+    "nome": "Carregador USB-C 20W",
+    "preco": 59.90,
+    "descricao": "Carregador compacto com conexão USB-C, ideal para carregar dispositivos compatíveis durante a rotina. Seu formato facilita o transporte e a utilização em diferentes ambientes.",
+    "fotos": ["carregadores/carregador-usb-c-20w"],
+    "atributos": { "potencia": "20W", "conexao": "USB-C", "cor": "Branco", "formato": "Compacto" },
+    "caracteristicas": ["Potência: 20W", "Conexão: USB-C", "Cor: branco", "Formato compacto"]
+  },
+  {
+    "id": "fone-bluetooth-wireless",
+    "categoria": "fones",
+    "nome": "Fone Bluetooth Wireless",
+    "preco": 99.90,
+    "descricao": "Fones de ouvido sem fio com design compacto, acabamento preto e estojo de carregamento. Uma opção prática para ouvir músicas e acompanhar atividades do cotidiano.",
+    "fotos": ["fones/fone-bluetooth-wireless"],
+    "atributos": { "conexao": "Bluetooth", "tipoFone": "Sem fio", "formato": "Intra-auricular", "cor": "Preto" },
+    "caracteristicas": ["Conexão: Bluetooth", "Formato: intra-auricular", "Cor: preto", "Estojo de carregamento"]
+  },
+  {
+    "id": "caixa-de-som-bluetooth-portatil",
+    "categoria": "sons",
+    "nome": "Caixa de Som Bluetooth Portátil",
+    "preco": 149.90,
+    "descricao": "Caixa de som portátil com acabamento em tecido e design cilíndrico. Desenvolvida para facilitar o transporte e a reprodução de músicas em diferentes ambientes.",
+    "fotos": ["caixas-de-som/caixa-de-som-bluetooth-portatil"],
+    "atributos": { "conexao": "Bluetooth", "cor": "Preto", "formato": "Cilíndrico" },
+    "caracteristicas": ["Conexão: Bluetooth", "Cor: preto", "Formato cilíndrico", "Alça para transporte", "Controles físicos"]
+  },
+  {
+    "id": "smartwatch-sport-black",
+    "categoria": "smartwatches",
+    "nome": "Smartwatch Sport Black",
+    "preco": 179.90,
+    "descricao": "Relógio inteligente com design esportivo, tela retangular e pulseira ajustável. Combina uma estética moderna com praticidade para o uso cotidiano.",
+    "fotos": ["smartwatches/smartwatch-sport-black"],
+    "atributos": { "formato": "Tela retangular", "cor": "Preto" },
+    "caracteristicas": ["Tela retangular", "Cor: preto", "Pulseira de silicone", "Fechamento ajustável"]
+  }
+]

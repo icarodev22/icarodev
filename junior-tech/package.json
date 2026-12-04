@@ -1,15 +1,17 @@
 {
   "name": "junior-tech-loja",
   "private": true,
-  "version": "2.0.0",
+  "version": "3.0.0",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:demo": "node scripts/build.mjs --demo",
+    "build:teste": "node scripts/build.mjs --teste",
     "imagens": "node scripts/imagens.mjs",
     "preview": "node scripts/servidor.mjs",
+    "preview:demo": "node scripts/servidor.mjs --demo",
     "test": "node tests/e2e.mjs",
-    "perf": "node tests/perf.mjs",
-    "build:teste": "node scripts/build.mjs --teste"
+    "perf": "node tests/perf.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

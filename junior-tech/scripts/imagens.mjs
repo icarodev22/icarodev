@@ -8,19 +8,23 @@ import { readdir, mkdir, stat, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { CATEGORIAS } from '../dados/catalogo.js';
-import { LOJA } from '../dados/loja.js';
+import { readFileSync } from 'node:fs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SRC = path.join(ROOT, 'imagens-originais');
 const OUT = path.join(ROOT, 'public/assets/img');
 const FORCE = process.argv.includes('--force');
+const json = (f) => JSON.parse(readFileSync(path.join(ROOT, 'dados', f), 'utf8'));
+const LOJA = json('loja.json');
+// categorias + assistência técnica (mesmo padrão de banner e recortes)
+const CATEGORIAS = { ...json('categorias.json').categorias, 'assistencia-tecnica': LOJA.assistencia };
 
 const Q = { avif: { quality: 52, effort: 6 }, webp: { quality: 80, effort: 6 } };
 const BANNER_W = [800, 1280, 2000];               // desktop/tablet: arte inteira (3:1)
 const MOBILE = { w: [480, 800], ratio: 16 / 10 }; // celular: recorte próprio por categoria
 const THUMB = { w: [360, 560], ratio: 4 / 5 };    // miniatura da categoria
-const PROD_W = [360, 720];
+const PROD_W = [400, 800];   // catálogo e página do produto (AVIF + WebP)
+const ZOOM_W = 1200;         // ampliação sob demanda (somente WebP, nunca maior que o original)
 
 const report = [];
 const isImg = (f) => /\.(jpe?g|png|webp|avif|tiff?)$/i.test(f);
@@ -81,17 +85,29 @@ async function banners() {
   }
 }
 
-async function produtos(dir = path.join(SRC, 'produtos'), out = path.join(OUT, 'p')) {
-  await mkdir(out, { recursive: true });
-  for (const f of (await readdir(dir).catch(() => [])).filter(isImg)) {
-    const name = f.replace(/\.[^.]+$/, '');
-    const src = path.join(dir, f);
-    for (const w of PROD_W) {
-      await emit(sharp(src).resize({ width: w, height: w, fit: 'contain', background: '#f3f3f1' }), path.join(out, `${name}-${w}`), src);
+/* Fotos de produto: imagens-originais/produtos/<pasta>/<arquivo>
+   → public/assets/products/<pasta>/<arquivo>-400|800.(avif|webp) e -1200.webp
+   Quadradas, sem ampliar além do tamanho original. */
+async function produtos() {
+  const dir = path.join(SRC, 'produtos');
+  for (const sub of (await readdir(dir, { withFileTypes: true }).catch(() => [])).filter((d) => d.isDirectory())) {
+    const out = path.join(ROOT, 'public/assets/products', sub.name);
+    await mkdir(out, { recursive: true });
+    for (const f of (await readdir(path.join(dir, sub.name))).filter(isImg)) {
+      const name = f.replace(/\.[^.]+$/, '');
+      const src = path.join(dir, sub.name, f);
+      const { width: W, height: H } = await sharp(src).metadata();
+      const side = Math.min(W, H);
+      const sq = () => sharp(src).resize({ width: side, height: side, fit: 'cover' });
+      for (const w of PROD_W.filter((w) => w <= side)) await emit(sq().resize(w, w), path.join(out, `${name}-${w}`), src);
+      const z = path.join(out, `${name}-${ZOOM_W}.webp`);
+      if (!(await fresh(src, z))) {
+        const buf = await sq().resize(Math.min(ZOOM_W, side), Math.min(ZOOM_W, side)).webp({ quality: 84, effort: 6 }).toBuffer();
+        await writeFile(z, buf); report.push([path.relative(ROOT, z), buf.length]);
+      }
     }
   }
 }
-export { produtos as gerarFotosProdutos };
 
 async function marca() {
   const dir = path.join(SRC, 'marca');

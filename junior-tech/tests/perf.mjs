@@ -1,6 +1,7 @@
 /* =========================================================
-   Performance · npm run perf   (requer npm run build)
-   Mede o build de produção em Chromium com limitação de CPU e rede
+   Performance · npm run perf   (requer npm run build e npm run build:demo)
+   Mede o build de produção (início e categoria) e o demonstrativo
+   (catálogo com produtos e página de produto) em Chromium com limitação de CPU e rede
    (simulação via DevTools Protocol; não substitui aparelho físico).
    ========================================================= */
 import { createRequire } from 'node:module';
@@ -12,7 +13,7 @@ let pw;
 try { pw = require('playwright'); } catch { pw = require(require.resolve('playwright', { paths: ['/opt/node-tools/node_modules'] })); }
 const { chromium, devices } = pw;
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const BASE = 'http://localhost:4183';
+const BASES = { publico: 'http://localhost:4184', demo: 'http://localhost:4185' };
 const RUNS = Number(process.env.RUNS || 3);
 
 const NET = {
@@ -26,9 +27,10 @@ const PERFIS = [
   { nome: 'Android intermediário', ctx: devices['Pixel 7'], cpu: 4, net: '4G lento' },
   { nome: 'Android de entrada', ctx: { viewport: { width: 360, height: 640 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: devices['Galaxy S9+'].userAgent }, cpu: 6, net: '3G' }
 ];
-const PAGINAS = ['/', '/carregadores/'];
+const PAGINAS = [['publico', '/'], ['publico', '/carregadores/'], ['demo', '/capinhas/'], ['demo', '/produto/caixa-de-som-bluetooth-portatil/']];
 
-const server = spawn('node', ['scripts/servidor.mjs', '--port', '4183'], { cwd: ROOT, stdio: 'ignore' });
+const servers = [spawn('node', ['scripts/servidor.mjs', '--port', '4184'], { cwd: ROOT, stdio: 'ignore' }),
+  spawn('node', ['scripts/servidor.mjs', '--demo', '--port', '4185'], { cwd: ROOT, stdio: 'ignore' })];
 await new Promise((r) => setTimeout(r, 600));
 const browser = await chromium.launch();
 
@@ -40,7 +42,8 @@ const OBS = () => {
   new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__m.lt += Math.max(0, e.duration - 50); window.__m.ltn++; })).observe({ type: 'longtask', buffered: true });
 };
 
-async function medir(perfil, url) {
+async function medir(perfil, [modo, url]) {
+  const BASE = BASES[modo];
   const ctx = await browser.newContext(perfil.ctx);
   const p = await ctx.newPage();
   const cdp = await ctx.newCDPSession(p);
@@ -95,9 +98,10 @@ async function medir(perfil, url) {
 const med = (a) => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
 const linhas = [];
 for (const perfil of PERFIS) {
-  for (const url of PAGINAS) {
+  for (const pg of PAGINAS) {
+    const url = (pg[0] === 'demo' ? 'demo ' : '') + pg[1];
     const rs = [];
-    for (let i = 0; i < RUNS; i++) rs.push(await medir(perfil, url));
+    for (let i = 0; i < RUNS; i++) rs.push(await medir(perfil, pg));
     const r = {
       perfil: `${perfil.nome} (CPU ${perfil.cpu}x, ${perfil.net})`, url,
       FCP: Math.round(med(rs.map((x) => x.fcp))), LCP: Math.round(med(rs.map((x) => x.lcp))),
@@ -105,7 +109,7 @@ for (const perfil of PERFIS) {
       TBT: Math.round(med(rs.map((x) => x.tbt))), KB: Math.round(med(rs.map((x) => x.bytes)) / 1024),
       JS: (med(rs.map((x) => x.js)) / 1024).toFixed(1), heapMB: (med(rs.map((x) => x.heap)) / 1048576).toFixed(1),
       rolagem: `${med(rs.map((x) => x.scroll.longos))}/${med(rs.map((x) => x.scroll.quadros))} quadros >50ms (pior ${med(rs.map((x) => x.scroll.pior))}ms)`,
-      LCPel: rs[0].lcpEl && String(rs[0].lcpEl).replace(BASE, '').slice(0, 48),
+      LCPel: rs[0].lcpEl && String(rs[0].lcpEl).replace(/^http:\/\/localhost:\d+/, '').slice(0, 48),
       erros: rs.flatMap((x) => x.errs).length
     };
     linhas.push(r);
@@ -113,7 +117,7 @@ for (const perfil of PERFIS) {
   }
 }
 await browser.close();
-server.kill();
+servers.forEach((s) => s.kill());
 
 const metas = (r) => [r.LCP <= 2500 ? 'ok' : 'ACIMA', Number(r.CLS) <= 0.1 ? 'ok' : 'ACIMA', r.INP <= 200 ? 'ok' : 'ACIMA'];
 console.log('\n| Perfil | Página | FCP | LCP | CLS | INP* | TBT | Transferência | JS | Heap | Rolagem |');

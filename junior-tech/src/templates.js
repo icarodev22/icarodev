@@ -27,6 +27,13 @@ const P = {
   home: '<path d="M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z"/>',
   grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
   ig: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/>',
+  filter: '<path d="M4 6.5h16M7 12h10M10 17.5h4"/>',
+  zoom: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/>',
+  shield: '<path d="M12 3.5 5 6v5.5c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
+  card: '<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M3.5 10h17M7 14.5h3"/>',
+  box: '<path d="M4 8 12 4l8 4v8l-8 4-8-4z"/><path d="m4 8 8 4 8-4M12 12v8"/>',
+  swap: '<path d="M7 7h11l-3-3M17 17H6l3 3"/>',
+  copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>',
   tool: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3.5 17.5l3 3 5.8-5.8a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.6-.4-.4-2.6z"/>'
 };
 const WA = '<path fill="currentColor" stroke="none" d="M12 2.2A9.8 9.8 0 0 0 3.6 17l-1.4 4.8 5-1.3A9.8 9.8 0 1 0 12 2.2zm0 17.9c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.1 8.1 0 1 1 12 20.1zm4.5-6c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1.1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/>';
@@ -64,21 +71,23 @@ export function thumbPicture(c) {
     '</picture>';
 }
 
-export function productPicture(foto, alt, { sizes = '(min-width: 1280px) 290px, (min-width: 768px) 30vw, 46vw', eager = false } = {}) {
-  const b = `/assets/img/p/${foto}`;
+/* Foto de produto: 400 (catálogo) e 800 (página do produto). 1200 só na ampliação. */
+export const fotoSrc = (foto, w, fmt = 'webp') => `/assets/products/${foto}-${w}.${fmt}`;
+export function productPicture(foto, alt, { sizes = '(min-width: 1280px) 290px, (min-width: 768px) 30vw, 48vw', eager = false, high = false, attrs = '' } = {}) {
   return '<picture>' +
-    `<source type="image/avif" srcset="${srcset(b, [360, 720], 'avif')}" sizes="${sizes}">` +
-    `<source type="image/webp" srcset="${srcset(b, [360, 720], 'webp')}" sizes="${sizes}">` +
-    `<img src="${b}-360.webp" alt="${esc(alt)}" width="720" height="720" ${eager ? '' : 'loading="lazy" '}decoding="async">` +
+    `<source type="image/avif" srcset="${fotoSrc(foto, 400, 'avif')} 400w, ${fotoSrc(foto, 800, 'avif')} 800w" sizes="${sizes}">` +
+    `<source type="image/webp" srcset="${fotoSrc(foto, 400)} 400w, ${fotoSrc(foto, 800)} 800w" sizes="${sizes}">` +
+    `<img src="${fotoSrc(foto, 400)}" alt="${esc(alt)}" width="800" height="800"${eager ? '' : ' loading="lazy"'}${high ? ' fetchpriority="high"' : ''} decoding="async"${attrs}>` +
     '</picture>';
 }
+export const productHref = (p) => `/produto/${p.id}/`;
 
 /* ---------- Mensagens de WhatsApp ---------- */
 export const msgCategoria = (c) => c
   ? `Olá! Gostaria de consultar os produtos disponíveis na categoria de ${c.wa} da Júnior Tech.`
   : 'Olá! Gostaria de consultar os produtos disponíveis na Júnior Tech.';
 export const msgProduto = (p) =>
-  `Olá! Vi no site da Júnior Tech o produto "${p.nome}"${p.modelo ? ` (modelo ${p.modelo})` : ''}. Gostaria de consultar preço e disponibilidade.`;
+  `Olá! Vi no site da Júnior Tech o produto "${p.nome}"${p.modelo ? ` (modelo ${p.modelo})` : ''}. Gostaria de consultar a disponibilidade.`;
 
 /* ---------- Preço ---------- */
 export function priceHTML(p) {
@@ -93,24 +102,31 @@ export function priceHTML(p) {
 }
 
 /* ---------- Card de produto ---------- */
-export function productCard(p, cats) {
-  const cat = cats[p.cat];
-  const href = `/${p.cat}/?produto=${encodeURIComponent(p.id)}`;
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+export function variacaoResumo(p) {
+  if (!p.variacoes) return '';
+  const r = p.variacoes.rotulo.toLowerCase();
+  const n = p.variacoes.opcoes.length;
+  if (/^cor/.test(r)) return plural(n, 'cor', 'cores');
+  if (/modelo/.test(r)) return plural(n, 'modelo', 'modelos');
+  return `${plural(n, 'opção', 'opções')} de ${r}`;
+}
+export function productCard(p, cats, i = 0) {
+  const href = productHref(p);
   const media = p.fotos.length
     ? productPicture(p.fotos[0], p.nome)
-    : `<span class="pc-nophoto" aria-hidden="true"><span class="mono">${esc(cat.nome)}</span><b>${esc(p.marca || p.nome)}</b><span class="mono">Foto em breve</span></span>`;
-  const meta = [p.modelo, p.variacoes ? `${p.variacoes.opcoes.length} ${p.variacoes.opcoes.length === 1 ? 'opção' : 'opções'} de ${p.variacoes.rotulo.toLowerCase()}` : null].filter(Boolean);
+    : `<span class="pc-nophoto" aria-hidden="true"><span class="mono">${esc(cats[p.cat].nome)}</span><b>${esc(p.marca || p.nome)}</b><span class="mono">Foto em breve</span></span>`;
+  const meta = [p.marca, variacaoResumo(p)].filter(Boolean);
   const stock = p.disponivel === true ? '<p class="pc-stock">Disponível</p>' : p.disponivel === false ? '<p class="pc-stock off">Indisponível</p>' : '';
   const add = p.disponivel === false
     ? `<button type="button" class="pc-add" disabled aria-label="${esc(p.nome)} indisponível">${icon('bag')}</button>`
     : p.variacoes
       ? `<button type="button" class="pc-add" data-quick="${esc(p.id)}" aria-label="Escolher ${esc(p.variacoes.rotulo.toLowerCase())} de ${esc(p.nome)}">${icon('plus')}</button>`
       : `<button type="button" class="pc-add" data-add="${esc(p.id)}" aria-label="Adicionar ${esc(p.nome)} à sacola">${icon('plus')}</button>`;
-  return `<article class="pc" data-id="${esc(p.id)}">` +
-    `<a class="pc-media" href="${href}" data-quick="${esc(p.id)}" tabindex="-1" aria-hidden="true">${media}${p.off ? `<span class="pc-badge">−${p.off}%</span>` : ''}</a>` +
+  return `<article class="pc" data-id="${esc(p.id)}" style="--i:${i % 12}">` +
+    `<a class="pc-media" href="${href}" tabindex="-1" aria-hidden="true" data-vt="${esc(p.id)}">${media}${p.off ? `<span class="pc-badge">−${p.off}%</span>` : ''}</a>` +
     '<div class="pc-body">' +
-    (p.marca ? `<p class="pc-brand mono">${esc(p.marca)}</p>` : '') +
-    `<h3 class="pc-name"><a href="${href}" data-quick="${esc(p.id)}">${esc(p.nome)}</a></h3>` +
+    `<h3 class="pc-name"><a href="${href}" data-vt="${esc(p.id)}">${esc(p.nome)}</a></h3>` +
     (meta.length ? `<p class="pc-meta">${esc(meta.join(' · '))}</p>` : '') +
     `<div class="pc-foot"><p class="pc-price">${priceHTML(p)}</p>${add}</div>` +
     stock +
