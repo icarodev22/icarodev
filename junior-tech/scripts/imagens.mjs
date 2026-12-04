@@ -8,9 +8,10 @@ import { readdir, mkdir, stat, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'imagens-originais');
 const OUT = path.join(ROOT, 'public/assets/img');
 const FORCE = process.argv.includes('--force');
@@ -173,7 +174,7 @@ async function marca() {
 }
 
 function kb(n) { return (n / 1024).toFixed(1).padStart(7) + ' KB'; }
-if (process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]))) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   await banners();
   await produtos();
   await marca();

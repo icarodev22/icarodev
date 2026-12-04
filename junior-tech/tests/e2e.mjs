@@ -12,13 +12,14 @@ import { spawn } from 'node:child_process';
 import { readdir, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 let pw;
 try { pw = require('playwright'); } catch { pw = require(require.resolve('playwright', { paths: ['/opt/node-tools/node_modules'] })); }
 const { chromium, devices } = pw;
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = 'http://localhost:4181', DEM = 'http://localhost:4182', TST = 'http://localhost:4183';
 const WA = '5581981387537';
 const json = async (f) => JSON.parse(await readFile(path.join(ROOT, f), 'utf8'));

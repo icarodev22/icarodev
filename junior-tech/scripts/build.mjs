@@ -12,11 +12,12 @@ import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { normalizar } from '../src/normalizar.js';
 import { criarPaginas, HEAD_SCRIPT, SPEC_RULES } from '../src/pagina.js';
 import { productHref } from '../src/templates.js';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const json = async (f) => JSON.parse(await readFile(path.join(ROOT, 'dados', f), 'utf8'));
 const MODO = process.argv.includes('--teste') ? 'teste' : (process.argv.includes('--demo') || process.env.JT_DEMO === '1') ? 'demo' : 'publico';
 const OUT = path.join(ROOT, process.argv.includes('--teste') ? 'dist-teste' : process.argv.includes('--demo') ? 'dist-demo' : 'dist');
