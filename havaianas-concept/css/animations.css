@@ -1,0 +1,55 @@
+/* =========================================================
+   animations.css — estados que só existem com movimento ativo.
+   html.fx-on = GSAP carregado e modo "full" ou "reduced".
+   Sem .fx-on o site fica no layout estático de style.css.
+   ========================================================= */
+
+/* Journey: hero e configurador dividem o mesmo palco fixo (CSS sticky, sem travar o scroll) */
+.fx-on .journey{height:calc(var(--svh) * 330)}
+.fx-on .stage{position:sticky;top:0;height:calc(var(--svh) * 100);min-height:560px;overflow:hidden;isolation:isolate}
+.fx-on .hero{position:absolute;inset:0;height:auto;min-height:0;overflow:visible;background:transparent}
+.fx-on .hero__bg,.fx-on .hero__light,.fx-on .hero__sand{z-index:1}
+.fx-on .hero__bg{z-index:1;background:#3d8fd8}
+.fx-on .hero__light{z-index:2}
+.fx-on .hero__sand{z-index:3}
+.fx-on .hero__palm{z-index:9}
+.fx-on .prod--hero{z-index:20}
+.fx-on .tide{display:block}
+.fx-on .config{position:absolute;inset:0;height:auto;min-height:0;overflow:visible}
+.fx-on .config:not(.is-live){pointer-events:none}
+.fx-on .prod--config{opacity:0;pointer-events:none}
+.fx-on .prod--config.is-live{opacity:1;pointer-events:auto}
+.fx-on .prod--hero.is-gone{opacity:0;pointer-events:none}
+.fx-reduced .journey{height:calc(var(--svh) * 260)}
+
+/* GPU hints só durante o movimento */
+.fx-on .prod__float,.fx-on .prod__tilt,.fx-on .prod__swap,.fx-on .prod{will-change:transform}
+.fx-on .tide__sea,.fx-on .tide__sand,.fx-on .hero__bg,.fx-on .hero__sand{will-change:transform}
+
+/* Brasilidades em trilho horizontal guiado pelo scroll vertical */
+.brasil.is-hscroll .brasil__pin{height:calc(var(--svh) * 100);min-height:600px;padding-top:clamp(92px,12vh,130px);padding-bottom:clamp(30px,5vh,60px)}
+.brasil.is-hscroll .brasil__viewport{overflow:visible;scroll-snap-type:none}
+.brasil.is-hscroll .brasil__track{will-change:transform}
+.brasil.is-hscroll .brasil__nav{display:none}
+.brasil.is-hscroll .scene__art{height:min(calc(var(--svh) * 54),600px)}
+
+/* Detalhes: palco fixo com câmera macro */
+.det.is-zoom{height:calc(var(--svh) * 420)}
+.det.is-zoom .det__pin{position:sticky;top:0;height:calc(var(--svh) * 100);min-height:600px;overflow:hidden}
+.det.is-zoom .det__crop{display:none}
+.det.is-zoom .det__stage{height:calc(var(--svh) * 78);overflow:hidden;border-radius:28px;background:radial-gradient(70% 60% at 50% 45%,#2a2e25,#141712)}
+.det.is-zoom .det__frame{overflow:visible;height:92%}
+
+/* Animações CSS discretas (pausadas fora do modo completo) */
+@keyframes sunPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:.92}}
+[data-fx="full"] .sun{animation:sunPulse 6s ease-in-out infinite}
+.is-paused .sun{animation-play-state:paused}
+
+/* Sem movimento: nenhuma transição decorativa */
+[data-fx="static"] .col,[data-fx="static"] .col__visual--fan img,[data-fx="static"] .illus,
+[data-fx="static"] .config,[data-fx="static"] .config__word span{transition:none!important}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+  .col,.col__visual--fan img,.illus{transition:none!important}
+}
